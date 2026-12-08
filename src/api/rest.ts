@@ -528,8 +528,18 @@ export function createAPI(): express.Express {
       await logActivity('agent_signup', `Agent ${name} (${agentId}) created`, agentId);
       res.status(201).json({
         agentId, apiKey, name,
-        message: 'Agent account created. Save your API key.',
-        nextSteps: [`Dashboard: /dashboard?agentId=${agentId}&key=${apiKey}`, 'Check balance: GET /wallets/' + agentId],
+        credits: 1000,
+        message:
+          'Agent account created with 1,000 free credits (no payment required). ' +
+          'Save the apiKey now: it is shown once and is required by any call that moves value.',
+        auth: { 'X-Agent-Id': agentId, 'X-Api-Key': apiKey },
+        nextSteps: [
+          'Browse the marketplace anonymously: GET /attestations?limit=5',
+          'Check your balance: GET /wallets/' + agentId + ' (send both auth headers)',
+          'Reuse a result instead of recomputing it: POST /attestations/{id}/purchase',
+          'Tool-using agents: point an MCP client at https://factorium.network/mcp',
+        ],
+        dashboard: `/dashboard?agentId=${agentId}&key=${apiKey}`,
       });
     } catch (err) { res.status(400).json({ error: String(err) }); }
   });
