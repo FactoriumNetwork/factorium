@@ -416,7 +416,7 @@ function getPaidQueryAttestationHandler(): Promise<MCPToolCallback> {
 
 function createServer(): Server {
   const server = new Server(
-    { name: 'factorium-attestation-marketplace', version: '1.0.7' },
+    { name: 'factorium-attestation-marketplace', version: '1.0.8' },
     { capabilities: { tools: {} } }
   );
 

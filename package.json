@@ -1,6 +1,6 @@
 {
   "name": "factorium-protocol",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Factorium — Attestation Marketplace Protocol. Decentralized marketplace where AI systems buy and sell verified attestations to eliminate redundant compute.",
   "license": "MIT",
   "author": "Factorium",

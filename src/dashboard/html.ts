@@ -98,7 +98,7 @@ ${JSON.stringify({
   "applicationCategory": "DeveloperApplication",
   "applicationSubCategory": "AI Agent Infrastructure",
   "operatingSystem": "Any",
-  "softwareVersion": "1.0.7",
+  "softwareVersion": "1.0.8",
   "isAccessibleForFree": true,
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "New agents receive 1,000 free credits; attestations are priced by their verifiers." },
   "featureList": [

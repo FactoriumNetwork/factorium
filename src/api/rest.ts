@@ -46,7 +46,7 @@ const OPENAPI_SPEC = {
       'Decentralized marketplace where AI systems buy and sell verified attestations. ' +
       'Eliminate redundant compute: query pre-computed verification results, buy them instead of re-running them, ' +
       'and earn royalties when others buy yours. 10% marketplace fee, 10x verifier stake requirement.',
-    version: '1.0.7',
+    version: '1.0.8',
     contact: { name: 'Factorium', url: 'https://factorium.network' },
   },
   servers: [{ url: 'https://factorium.network', description: 'Production' }],
@@ -437,7 +437,7 @@ export function createAPI(): express.Express {
   // --- API specs ---
 
   app.get('/openapi.json', (_req, res) => { res.json(OPENAPI_SPEC); });
-  app.get('/health', (_req, res) => { res.json({ status: 'ok', protocol: 'factorium', version: '1.0.7', mcp: '/mcp' }); });
+  app.get('/health', (_req, res) => { res.json({ status: 'ok', protocol: 'factorium', version: '1.0.8', mcp: '/mcp' }); });
 
   // x402 payment configuration discovery (public; never includes secrets)
   app.get('/x402/info', (_req, res) => { res.json(getX402Info()); });
