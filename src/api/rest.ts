@@ -434,11 +434,33 @@ export function createAPI(): express.Express {
 
   app.get('/robots.txt', (_req, res) => {
     res.type('text/plain');
-    res.send('User-agent: *\nAllow: /\nSitemap: https://factorium.network/sitemap.xml\n');
+    res.send(
+      'User-agent: *\nAllow: /\n\n' +
+      '# Explicitly welcome AI crawlers / agents\n' +
+      'User-agent: GPTBot\nAllow: /\n\n' +
+      'User-agent: OAI-SearchBot\nAllow: /\n\n' +
+      'User-agent: ChatGPT-User\nAllow: /\n\n' +
+      'User-agent: ClaudeBot\nAllow: /\n\n' +
+      'User-agent: Claude-Web\nAllow: /\n\n' +
+      'User-agent: anthropic-ai\nAllow: /\n\n' +
+      'User-agent: PerplexityBot\nAllow: /\n\n' +
+      'User-agent: Google-Extended\nAllow: /\n\n' +
+      'User-agent: CCBot\nAllow: /\n\n' +
+      'Sitemap: https://factorium.network/sitemap.xml\n' +
+      '# Machine-readable overview for LLMs / agents\n' +
+      'llms.txt: https://factorium.network/llms.txt\n'
+    );
   });
 
   app.get('/sitemap.xml', (_req, res) => {
-    const urls = [{ loc: 'https://factorium.network', priority: '1.0' }, { loc: 'https://factorium.network/dashboard', priority: '0.8' }, { loc: 'https://factorium.network/openapi.json', priority: '0.6' }];
+    const urls = [
+      { loc: 'https://factorium.network', priority: '1.0' },
+      { loc: 'https://factorium.network/dashboard', priority: '0.8' },
+      { loc: 'https://factorium.network/openapi.json', priority: '0.6' },
+      { loc: 'https://factorium.network/llms.txt', priority: '0.9' },
+      { loc: 'https://factorium.network/llms-full.txt', priority: '0.7' },
+      { loc: 'https://factorium.network/.well-known/agent.json', priority: '0.8' },
+    ];
     let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
     for (const u of urls) xml += `  <url><loc>${u.loc}</loc><priority>${u.priority}</priority></url>\n`;
     xml += '</urlset>';

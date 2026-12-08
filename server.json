@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.factoriumnetwork/factorium",
+  "title": "Factorium — Attestation Marketplace",
+  "description": "Buy and sell verified AI attestations: deepfake, fact-check, code audit, identity. MCP + REST.",
+  "repository": {
+    "url": "https://github.com/FactoriumNetwork/factorium",
+    "source": "github"
+  },
+  "version": "1.0.7",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://factorium.network/mcp"
+    }
+  ]
+}
