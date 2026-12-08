@@ -538,7 +538,15 @@ export function createMCPHttpTransport(): StreamableHTTPServerTransport {
   });
 }
 
+/**
+ * Connect a transport to its own Server instance.
+ *
+ * A Protocol may only ever be connected to a single transport (the SDK throws
+ * "Already connected to a transport" otherwise), so every HTTP session needs a
+ * fresh Server. Sharing one instance means only the first initialize after a
+ * restart succeeds and every later session gets a 500.
+ */
 export async function createAndConnectMCPTransport(transport: StreamableHTTPServerTransport, server?: Server): Promise<void> {
-  const srv = server || getOrCreateMCPServer();
+  const srv = server || createServer();
   await srv.connect(transport);
 }

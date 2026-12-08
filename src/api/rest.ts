@@ -490,7 +490,8 @@ export function createAPI(): express.Express {
         return;
       }
       res.status(400).json({ jsonrpc: '2.0', error: { code: -32000, message: 'Bad Request' }, id: null });
-    } catch {
+    } catch (err) {
+      console.error('[mcp] request failed:', err);
       if (!res.headersSent) res.status(500).json({ jsonrpc: '2.0', error: { code: -32603, message: 'Internal server error' }, id: null });
     }
   });
