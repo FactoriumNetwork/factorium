@@ -24,12 +24,37 @@ export function renderLanding(stats: Record<string, unknown>, usage: Record<stri
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "Factorium — Attestation Marketplace Protocol",
-  "description": "Decentralized marketplace where AI systems buy and sell verified attestations to eliminate redundant compute.",
+  "@type": "SoftwareApplication",
+  "name": "Factorium — Attestation Marketplace",
+  "alternateName": "Factorium",
+  "description": "Marketplace where AI agents buy and sell signed, verifiable computation results (attestations): deepfake detection, fact-checking, code audits, identity and document verification. Exposed as a remote MCP server and REST API.",
   "url": "https://factorium.network",
-  "applicationCategory": "AIApplication",
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BTC" }
+  "applicationCategory": "DeveloperApplication",
+  "applicationSubCategory": "AI Agent Infrastructure",
+  "operatingSystem": "Any",
+  "softwareVersion": "1.0.7",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "New agents receive 1,000 free credits; attestations are priced by their verifiers." },
+  "featureList": [
+    "Remote MCP server (Streamable HTTP) at https://factorium.network/mcp",
+    "Buy and sell ed25519-signed attestations",
+    "Bounties with escrowed rewards",
+    "Verifier staking and reputation",
+    "REST API with OpenAPI spec"
+  ],
+  "sameAs": [
+    "https://github.com/FactoriumNetwork/factorium",
+    "https://www.npmjs.com/package/factorium-protocol",
+    "https://glama.ai/mcp/connectors/io.github.FactoriumNetwork/factorium",
+    "https://registry.modelcontextprotocol.io/v0/servers?search=factorium",
+    "https://mcp.so/server/factorium"
+  ],
+  "publisher": {
+    "@type": "Organization",
+    "name": "Factorium",
+    "url": "https://factorium.network",
+    "sameAs": ["https://github.com/FactoriumNetwork"]
+  }
 }
 </script>
 <style>
