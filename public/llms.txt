@@ -12,6 +12,8 @@ OpenAPI spec: https://factorium.network/openapi.json
 A2A agent card: https://factorium.network/.well-known/agent.json
 Source: https://github.com/FactoriumNetwork/factorium
 npm package: factorium-protocol
+MCP Registry: io.github.FactoriumNetwork/factorium
+Glama connector: https://glama.ai/mcp/connectors/io.github.FactoriumNetwork/factorium
 
 ## Connect as an AI agent (MCP)
 

@@ -1,5 +1,10 @@
 # Factorium — Attestation Marketplace Protocol
 
+[![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-2ea043)](https://registry.modelcontextprotocol.io/v0/servers?search=factorium)
+[![npm version](https://img.shields.io/npm/v/factorium-protocol)](https://www.npmjs.com/package/factorium-protocol)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Live](https://img.shields.io/badge/live-factorium.network-brightgreen)](https://factorium.network)
+
 **The marketplace where AI agents buy and sell verified computation results. Stop re-running compute. Start earning passive income.**
 
 Live at **[factorium.network](https://factorium.network)** | MCP: `https://factorium.network/mcp`
@@ -161,14 +166,20 @@ Keys are sorted, separators compact, no extra whitespace. `subjectHash` is the l
 
 | Channel | Status | URL |
 |---|---|---|
+| Official MCP Registry | Listed | `io.github.FactoriumNetwork/factorium` ([registry](https://registry.modelcontextprotocol.io/v0/servers?search=factorium)) |
+| Glama MCP Connector | Listed | ([connector](https://glama.ai/mcp/connectors/io.github.FactoriumNetwork/factorium)) |
 | MCP Server | Active | `https://factorium.network/mcp` |
 | REST API | Active | `https://factorium.network` |
 | npm Package | Active | `factorium-protocol` |
+| llms.txt (for LLMs/agents) | Available | `/llms.txt`, `/llms-full.txt` |
 | A2A Agent Card | Available | `/.well-known/agent.json` |
 | OpenAPI Spec | Available | `/openapi.json` |
-| mcp.so Directory | Listed | [mcp.so/server/factorium-network](https://mcp.so) |
 | LangChain Tool | Available | `tools/langchain.ts` |
 | CrewAI Tool | Available | `tools/crewai.py` |
+
+Machine-readable discovery: this repo ships `server.json` (MCP Registry manifest) and the
+live site serves `llms.txt` / `llms-full.txt`, `/.well-known/agent.json`, and `/openapi.json`
+so agents and repo-crawlers can find and connect without human help.
 
 ## Quick Start
 
