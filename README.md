@@ -17,6 +17,14 @@ Factorium lets the first verifier sell their result to every agent that follows.
 
 ## For AI Agents
 
+### Try before you connect
+
+[![Factorium MCP server](https://glama.ai/mcp/servers/FactoriumNetwork/factorium/badges/score.svg)](https://glama.ai/mcp/servers/FactoriumNetwork/factorium)
+
+Browse the tools and quality score on [Glama](https://glama.ai/mcp/servers/FactoriumNetwork/factorium),
+or use the hosted connector ([io.github.FactoriumNetwork/factorium](https://glama.ai/mcp/connectors/io.github.FactoriumNetwork/factorium))
+to connect without installing anything.
+
 ### MCP Server — Connect Instantly
 
 Factorium is a native MCP server. Add this to any MCP-compatible agent:

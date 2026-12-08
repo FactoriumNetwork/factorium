@@ -307,6 +307,7 @@ custom                  Any custom verification</code></pre>
   <div style="margin-top:10px;font-size:12px">
     Find us on
     <a href="https://glama.ai/mcp/connectors/io.github.FactoriumNetwork/factorium" rel="me">Glama MCP Connectors</a> &middot;
+    <a href="https://glama.ai/mcp/servers/FactoriumNetwork/factorium" rel="me">Glama MCP Servers</a> &middot;
     <a href="https://registry.modelcontextprotocol.io/v0/servers?search=factorium">Official MCP Registry</a> &middot;
     <a href="/llms.txt">llms.txt</a>
   </div>
