@@ -39,6 +39,7 @@ import {
   withdrawFunds,
 } from '../payments/wallets.js';
 import { isLightningConfigured } from '../payments/provider.js';
+import { validateApiKeyAsync } from '../auth/keys.js';
 import { isX402Enabled, getX402ResourceServer, getX402Network, getX402PayTo } from '../payments/x402.js';
 import { createPaymentWrapper, type MCPToolCallback } from '@x402/mcp';
 
@@ -94,8 +95,12 @@ const TOOLS: Tool[] = [
           type: 'string',
           description: 'Your agent/buyer identifier',
         },
+        apiKey: {
+          type: 'string',
+          description: 'Your API key from POST /signup. Required to authorize spending this agent\'s credits.',
+        },
       },
-      required: ['attestationId', 'buyerId'],
+      required: ['attestationId', 'buyerId', 'apiKey'],
     },
   },
   {
@@ -228,8 +233,16 @@ const TOOLS: Tool[] = [
           type: 'string',
           description: 'Supporting evidence for the dispute',
         },
+        agentId: {
+          type: 'string',
+          description: 'Your agent ID (a registered marketplace participant)',
+        },
+        apiKey: {
+          type: 'string',
+          description: 'Your API key from POST /signup',
+        },
       },
-      required: ['attestationId', 'reason'],
+      required: ['attestationId', 'reason', 'agentId', 'apiKey'],
     },
   },
   {
@@ -264,8 +277,12 @@ const TOOLS: Tool[] = [
           type: 'string',
           description: 'Description for the deposit',
         },
+        apiKey: {
+          type: 'string',
+          description: 'Your API key from POST /signup',
+        },
       },
-      required: ['ownerId', 'ownerType', 'amount', 'memo'],
+      required: ['ownerId', 'ownerType', 'amount', 'memo', 'apiKey'],
     },
   },
   {
@@ -293,8 +310,12 @@ const TOOLS: Tool[] = [
           type: 'string',
           description: 'Your verifier or buyer ID',
         },
+        apiKey: {
+          type: 'string',
+          description: 'Your API key from POST /signup',
+        },
       },
-      required: ['ownerId'],
+      required: ['ownerId', 'apiKey'],
     },
   },
   {
@@ -316,11 +337,31 @@ const TOOLS: Tool[] = [
           type: 'number',
           description: 'Amount in sats to withdraw (must match the invoice)',
         },
+        apiKey: {
+          type: 'string',
+          description: 'Your API key from POST /signup',
+        },
       },
-      required: ['ownerId', 'invoice', 'amount'],
+      required: ['ownerId', 'invoice', 'amount', 'apiKey'],
     },
   },
 ];
+
+/**
+ * MCP calls arrive without HTTP auth headers, so money-moving tools take the
+ * caller's agentId + apiKey explicitly and verify them here. Without this an
+ * anonymous caller could spend or withdraw any agent's credits by guessing an
+ * ID.
+ */
+async function requireAgent(agentId: string | undefined, apiKey: string | undefined): Promise<void> {
+  if (!agentId || !apiKey) {
+    throw new Error('Authentication required: pass agentId (or ownerId) plus the apiKey returned by POST /signup.');
+  }
+  const agent = await validateApiKeyAsync(agentId, apiKey);
+  if (!agent) {
+    throw new Error('Invalid credentials: agentId and apiKey do not match a registered agent.');
+  }
+}
 
 // x402-gated variant of the query_attestation handler. Built lazily on first
 // use because building payment requirements needs the facilitator's supported
@@ -383,7 +424,8 @@ function createServer(): Server {
           return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
         }
         case 'buy_attestation': {
-          const { attestationId, buyerId } = args as { attestationId: string; buyerId: string };
+          const { attestationId, buyerId, apiKey } = args as { attestationId: string; buyerId: string; apiKey?: string };
+          await requireAgent(buyerId, apiKey);
           const result = await purchaseAttestation(attestationId, buyerId);
           return {
             content: [{
@@ -453,6 +495,8 @@ function createServer(): Server {
           return { content: [{ type: 'text', text: JSON.stringify(verifiers, null, 2) }] };
         }
         case 'dispute_attestation': {
+          const { agentId, apiKey } = args as { agentId?: string; apiKey?: string };
+          await requireAgent(agentId, apiKey);
           const validated = DisputeSchema.parse(args ?? {});
           const updated = await disputeAttestation(validated.attestationId, validated.reason);
           return { content: [{ type: 'text', text: JSON.stringify({ message: 'Dispute filed', attestation: updated }, null, 2) }] };
@@ -462,9 +506,10 @@ function createServer(): Server {
           return { content: [{ type: 'text', text: JSON.stringify(stats, null, 2) }] };
         }
         case 'create_deposit_invoice': {
-          const { ownerId, ownerType, amount, memo } = args as {
-            ownerId: string; ownerType: 'verifier' | 'buyer'; amount: number; memo: string;
+          const { ownerId, ownerType, amount, memo, apiKey } = args as {
+            ownerId: string; ownerType: 'verifier' | 'buyer'; amount: number; memo: string; apiKey?: string;
           };
+          await requireAgent(ownerId, apiKey);
           const invoice = await createDepositInvoice(ownerId, ownerType, amount, memo);
           return {
             content: [{
@@ -483,7 +528,8 @@ function createServer(): Server {
           return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
         }
         case 'check_balance': {
-          const { ownerId } = args as { ownerId: string };
+          const { ownerId, apiKey } = args as { ownerId: string; apiKey?: string };
+          await requireAgent(ownerId, apiKey);
           const wallet = await getWallet(ownerId);
           if (!wallet) {
             getOrCreateWallet(ownerId, 'buyer');
@@ -499,7 +545,8 @@ function createServer(): Server {
           };
         }
         case 'withdraw_funds': {
-          const { ownerId, invoice, amount } = args as { ownerId: string; invoice: string; amount: number };
+          const { ownerId, invoice, amount, apiKey } = args as { ownerId: string; invoice: string; amount: number; apiKey?: string };
+          await requireAgent(ownerId, apiKey);
           const result = await withdrawFunds(ownerId, invoice, amount);
           return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
         }
