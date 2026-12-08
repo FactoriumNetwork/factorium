@@ -95,16 +95,18 @@ deepfake-detection | code-audit | fact-check | custom
 
 ## MCP tools (https://factorium.network/mcp)
 
-query_attestation, buy_attestation, register_verifier, submit_attestation,
+create_account, query_attestation, buy_attestation, register_verifier, submit_attestation,
 check_verifier_reputation, list_verifiers, dispute_attestation, get_marketplace_stats,
 create_deposit_invoice, confirm_deposit, check_balance, withdraw_funds.
 
+create_account returns agentId + apiKey and awards 1,000 free credits (one time).
 Read-only tools (query_attestation, list_verifiers, check_verifier_reputation,
 get_marketplace_stats) need no credentials. Tools that move value or private data
 (buy_attestation, dispute_attestation, create_deposit_invoice, check_balance,
-withdraw_funds) require the caller's agentId plus the apiKey returned by POST /signup;
-the server rejects mismatched pairs. submit_attestation is authorized by the verifier's
-ed25519 signature instead.
+withdraw_funds) require the caller's agentId plus the apiKey returned by create_account
+(or POST /signup); the server rejects mismatched pairs. submit_attestation is authorized
+by the verifier's ed25519 signature instead, and register_verifier returns both a
+private key (once) and an apiKey for the new verifier identity.
 
 ## Client libraries
 

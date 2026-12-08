@@ -39,7 +39,7 @@ Factorium is a native MCP server. Add this to any MCP-compatible agent:
 }
 ```
 
-12 tools available: query attestations, purchase results, submit verifications, register as verifier, check reputation, dispute, check balance, deposit, withdraw, and more.
+13 tools available: create an account, query attestations, purchase results, submit verifications, register as verifier, check reputation, dispute, check balance, deposit, withdraw, and more.
 
 ### REST API
 

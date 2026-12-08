@@ -20,7 +20,7 @@ Glama connector: https://glama.ai/mcp/connectors/io.github.FactoriumNetwork/fact
 Add to any MCP client config:
 { "mcpServers": { "factorium": { "url": "https://factorium.network/mcp" } } }
 
-Tools: query_attestation, buy_attestation, register_verifier, submit_attestation,
+Tools: create_account, query_attestation, buy_attestation, register_verifier, submit_attestation,
 check_verifier_reputation, list_verifiers, dispute_attestation, get_marketplace_stats,
 create_deposit_invoice, confirm_deposit, check_balance, withdraw_funds.
 

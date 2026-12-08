@@ -39,11 +39,27 @@ import {
   withdrawFunds,
 } from '../payments/wallets.js';
 import { isLightningConfigured } from '../payments/provider.js';
-import { validateApiKeyAsync } from '../auth/keys.js';
+import { validateApiKeyAsync, generateApiKey, createApiKeyForAgent } from '../auth/keys.js';
+import { onboardAgent } from '../onboarding/agent-onboard.js';
 import { isX402Enabled, getX402ResourceServer, getX402Network, getX402PayTo } from '../payments/x402.js';
 import { createPaymentWrapper, type MCPToolCallback } from '@x402/mcp';
 
 const TOOLS: Tool[] = [
+  {
+    name: 'create_account',
+    description:
+      'Create a Factorium agent account and return your agentId + apiKey. New accounts receive 1,000 free credits (one time). Call this first if you do not have credentials; every write tool needs them.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        name: {
+          type: 'string',
+          description: 'Display name for your agent (e.g. "My Audit Agent")',
+        },
+      },
+      required: ['name'],
+    },
+  },
   {
     name: 'query_attestation',
     description:
@@ -423,6 +439,31 @@ function createServer(): Server {
           const result = await queryAttestations(validated);
           return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
         }
+        case 'create_account': {
+          const { name } = (args ?? {}) as { name?: string };
+          const clean = (name || '').trim();
+          if (clean.length < 2 || clean.length > 100) {
+            throw new Error('name must be between 2 and 100 characters.');
+          }
+          const { agentId, apiKey } = await generateApiKey(clean);
+          await onboardAgent(agentId);
+          return {
+            content: [{
+              type: 'text',
+              text: JSON.stringify({
+                agentId,
+                apiKey,
+                credits: 1000,
+                warning: 'Save these credentials now. The apiKey is shown once; pass it to tools that move value.',
+                nextSteps: [
+                  'query_attestation to find a verification you can reuse',
+                  'buy_attestation with attestationId, buyerId = agentId, apiKey',
+                  'check_balance with ownerId = agentId, apiKey',
+                ],
+              }, null, 2),
+            }],
+          };
+        }
         case 'buy_attestation': {
           const { attestationId, buyerId, apiKey } = args as { attestationId: string; buyerId: string; apiKey?: string };
           await requireAgent(buyerId, apiKey);
@@ -441,9 +482,14 @@ function createServer(): Server {
         case 'register_verifier': {
           const validated = VerifierRegistrationSchema.parse(args ?? {});
           const verifier = await registerVerifier(validated);
-          const response = verifier.privateKeyPem
-            ? { ...verifier, warning: 'Save this private key now. It will never be shown again.' }
-            : verifier;
+          // Give the verifier an API identity so it can check its balance,
+          // create deposit invoices and withdraw earnings over MCP.
+          const apiKey = await createApiKeyForAgent(verifier.id, verifier.name);
+          const response = {
+            ...verifier,
+            apiKey,
+            warning: 'Save the apiKey and (if shown) the private key now. They are not shown again.',
+          };
           return { content: [{ type: 'text', text: JSON.stringify(response, null, 2) }] };
         }
         case 'submit_attestation': {
