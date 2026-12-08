@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-AI2AI Assertion Marketplace — CrewAI Tools
+Factorium Assertion Marketplace — CrewAI Tools
 ============================================
 Drop these tools into any CrewAI agent to give it access to the
-assertion marketplace for buying and selling verified attestations.
+attestation marketplace for buying and selling verified attestations.
 
 Usage:
-    from ai2ai_tools import QueryAttestationTool, BuyAttestationTool, SubmitAttestationTool
+    from factorium_tools import QueryAttestationTool, BuyAttestationTool, SubmitAttestationTool
 
     agent = Agent(
         role="Verification Agent",
@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field
 import requests
 from crewai.tools import BaseTool
 
-MARKETPLACE_URL = os.environ.get("AI2AI_MARKETPLACE_URL", "http://localhost:3099")
+MARKETPLACE_URL = os.environ.get("FACTORIUM_API_URL", "https://factorium.network")
 
 
 class QueryAttestationInput(BaseModel):
@@ -30,13 +30,13 @@ class QueryAttestationInput(BaseModel):
     subject_hash: Optional[str] = Field(None, description="Pre-computed SHA-256 hash of the subject")
     verifier_id: Optional[str] = Field(None, description="Filter by specific verifier ID")
     min_confidence: Optional[float] = Field(None, description="Minimum confidence score 0-1")
-    max_price: Optional[float] = Field(None, description="Maximum price in tokens")
+    max_price: Optional[float] = Field(None, description="Maximum price in credits")
     limit: Optional[int] = Field(50, description="Max results (default 50)")
 
 
 class QueryAttestationTool(BaseTool):
     name: str = "query_attestation"
-    description: str = "Search the AI2AI assertion marketplace for existing attestations. Use this BEFORE running expensive verification compute. Returns attestations sorted by confidence and price."
+    description: str = "Search the Factorium attestation marketplace for existing attestations. Use this BEFORE running expensive verification compute. Returns attestations sorted by confidence and price."
     args_schema: Type[BaseModel] = QueryAttestationInput
 
     def _run(self, **kwargs) -> str:
@@ -61,7 +61,7 @@ class BuyAttestationInput(BaseModel):
 
 class BuyAttestationTool(BaseTool):
     name: str = "buy_attestation"
-    description: str = "Purchase access to a verified attestation from the AI2AI marketplace. Returns the full attestation data. 10% marketplace fee applies."
+    description: str = "Purchase access to a verified attestation from the Factorium marketplace. Returns the full attestation data. 10% marketplace fee applies."
     args_schema: Type[BaseModel] = BuyAttestationInput
 
     def _run(self, attestation_id: str, buyer_id: str) -> str:
@@ -80,7 +80,7 @@ class SubmitAttestationInput(BaseModel):
     result_summary: str = Field(..., description="Short summary of the result (max 500 chars)")
     confidence: float = Field(..., description="Confidence score 0-1")
     verifier_id: str = Field(..., description="Your verifier ID")
-    price: float = Field(..., description="Price in tokens per access")
+    price: float = Field(..., description="Price in credits per access")
     royalty_per_access: Optional[float] = Field(0, description="Ongoing royalty per access")
     expires_in_seconds: Optional[int] = Field(None, description="Seconds until expiry")
     metadata: Optional[dict] = Field({}, description="Additional metadata")
@@ -88,7 +88,7 @@ class SubmitAttestationInput(BaseModel):
 
 class SubmitAttestationTool(BaseTool):
     name: str = "submit_attestation"
-    description: str = "Submit a new verification result to the AI2AI marketplace. Other agents can purchase this result instead of re-running compute."
+    description: str = "Submit a new verification result to the Factorium marketplace. Other agents can purchase this result instead of re-running compute."
     args_schema: Type[BaseModel] = SubmitAttestationInput
 
     def _run(self, **kwargs) -> str:
@@ -111,7 +111,7 @@ class SubmitAttestationTool(BaseTool):
 
 class MarketplaceStatsTool(BaseTool):
     name: str = "marketplace_stats"
-    description: str = "Get overall AI2AI marketplace statistics: total attestations, verifiers, transaction volume, fees collected, and top verifiers."
+    description: str = "Get overall Factorium marketplace statistics: total attestations, verifiers, transaction volume, fees collected, and top verifiers."
 
     def _run(self) -> str:
         r = requests.get(f"{MARKETPLACE_URL}/stats")
@@ -125,7 +125,7 @@ class CheckVerifierInput(BaseModel):
 
 class CheckVerifierTool(BaseTool):
     name: str = "check_verifier"
-    description: str = "Check the reputation and stake of a verifier on the AI2AI marketplace."
+    description: str = "Check the reputation and stake of a verifier on the Factorium marketplace."
     args_schema: Type[BaseModel] = CheckVerifierInput
 
     def _run(self, verifier_id: str) -> str:

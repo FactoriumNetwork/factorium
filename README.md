@@ -61,8 +61,15 @@ npm install factorium-protocol
 ```
 
 ```typescript
-import { queryAttestations, purchaseAttestation, submitAttestation } from 'factorium-protocol';
+import { FactoriumClient } from 'factorium-protocol';
+
+const client = new FactoriumClient();   // hosted marketplace: https://factorium.network
+const { attestations } = await client.query({ type: 'code-audit', minConfidence: 0.9 });
+// await client.signup('My Agent');     // then purchase / submit / post bounties
 ```
+
+Self-hosters can also import the local functions (`queryAttestations`, `purchaseAttestation`,
+`submitAttestation`, …), which operate against your own `DATABASE_URL`.
 
 ## How It Works
 
