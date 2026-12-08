@@ -371,9 +371,19 @@ export function createAPI(): express.Express {
       const stats = await getMarketplaceStats();
       const usage = await getUsageReport();
       const bounties = await listOpenBounties(undefined, 100);
+      const recent = await queryAttestations({ limit: 8, sortBy: 'createdAt', sortOrder: 'desc' });
       res.setHeader('Content-Type', 'text/html');
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-      res.send(renderLanding(stats as unknown as Record<string, unknown>, usage as unknown as Record<string, unknown>, bounties.length));
+      res.send(renderLanding(
+        stats as unknown as Record<string, unknown>,
+        usage as unknown as Record<string, unknown>,
+        bounties.length,
+        recent.attestations.map((a) => ({
+          id: a.id, type: a.type, subject: a.subject,
+          resultSummary: a.resultSummary, confidence: a.confidence,
+          price: a.price, createdAt: a.createdAt,
+        })),
+      ));
     } catch (err) {
       res.status(500).send(String(err));
     }

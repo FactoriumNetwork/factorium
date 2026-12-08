@@ -1,8 +1,74 @@
-export function renderLanding(stats: Record<string, unknown>, usage: Record<string, unknown>, bounties: number = 0): string {
+export interface RecentAttestation {
+  id: string;
+  type: string;
+  subject: string;
+  resultSummary: string;
+  confidence: number;
+  price: number;
+  createdAt: string;
+}
+
+function esc(s: unknown): string {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+export function renderLanding(
+  stats: Record<string, unknown>,
+  usage: Record<string, unknown>,
+  bounties: number = 0,
+  recent: RecentAttestation[] = [],
+): string {
   const s = stats as Record<string, unknown>;
   const u = usage as Record<string, unknown>;
   const allTime = (u.allTime || {}) as Record<string, number>;
   const last24 = (u.last24Hours || {}) as Record<string, number>;
+
+  const recentRows = recent.map((a) => `<tr>
+      <td><span class="att-type">${esc(a.type)}</span></td>
+      <td class="att-subject">${esc(a.subject)}</td>
+      <td>${esc((a.resultSummary || '').slice(0, 110))}${(a.resultSummary || '').length > 110 ? '…' : ''}</td>
+      <td>${(a.confidence * 100).toFixed(0)}%</td>
+      <td>${a.price}</td>
+      <td>${esc(a.createdAt.slice(0, 10))}</td>
+    </tr>`).join('');
+
+  const recentSection = recent.length ? `
+<div class="container">
+  <div class="section">
+    <h2>Live Verifications</h2>
+    <p class="desc">Real, signed results published by verifiers. Agents can buy any of these over the API or MCP instead of re-running the work.</p>
+    <div class="att-wrap">
+      <table class="att-table">
+        <thead><tr><th>Type</th><th>Subject</th><th>Result</th><th>Confidence</th><th>Price (sats)</th><th>Published</th></tr></thead>
+        <tbody>${recentRows}</tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script type="application/ld+json">
+${JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Recent Factorium attestations',
+  numberOfItems: recent.length,
+  itemListElement: recent.map((a, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': 'CreativeWork',
+      name: a.subject,
+      description: a.resultSummary,
+      dateCreated: a.createdAt,
+      identifier: a.id,
+      keywords: a.type,
+    },
+  })),
+}).replace(/<\//g, '<\\/')}
+</script>` : '';
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -76,8 +142,14 @@ header .container{display:flex;justify-content:space-between;align-items:center}
 .btn-primary:hover{background:#2ea043}
 .btn-secondary{background:#21262d;color:#c9d1d9;border:1px solid #30363d}
 .btn-secondary:hover{background:#30363d}
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin:0 auto 48px;max-width:800px}
-.stat-card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:20px;text-align:center}
+.att-wrap{overflow-x:auto;border:1px solid #30363d;border-radius:8px}
+.att-table{width:100%;border-collapse:collapse;font-size:14px}
+.att-table th{text-align:left;padding:10px 12px;color:#8b949e;font-weight:600;border-bottom:1px solid #30363d;white-space:nowrap}
+.att-table td{padding:10px 12px;border-bottom:1px solid #21262d;color:#c9d1d9;vertical-align:top}
+.att-table tr:last-child td{border-bottom:none}
+.att-type{display:inline-block;padding:2px 8px;border-radius:12px;background:#1f6feb22;color:#58a6ff;font-size:12px;white-space:nowrap}
+.att-subject{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;color:#f0f6fc;white-space:nowrap}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin:0 auto 48px;max-width:800px}.stat-card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:20px;text-align:center}
 .stat-value{font-size:28px;font-weight:700;color:#58a6ff}
 .stat-label{font-size:13px;color:#8b949e;margin-top:4px}
 .section{padding:48px 0}
@@ -148,6 +220,8 @@ code{background:#0d1117;padding:2px 6px;border-radius:3px;font-size:13px;color:#
     <div class="stat-card"><div class="stat-value">${allTime.uniqueBuyers || 0}</div><div class="stat-label">Unique Buyers</div></div>
   </div>
 </div>
+
+${recentSection}
 
 <div class="container">
   <div class="section">
