@@ -1,0 +1,61 @@
+name: Weekly visibility + outreach agent
+
+# Every Monday: run the outreach agent (fulfils unmet demand, publishes a
+# signed weekly snapshot), audit how visible Factorium is to agents, and file
+# the combined report as a comment on a standing GitHub issue. Needs no human.
+
+on:
+  schedule:
+    - cron: "0 13 * * 1" # Mondays 13:00 UTC
+  workflow_dispatch:
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install and build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Outreach agent — fulfil demand, publish weekly snapshot
+        env:
+          FACTORIUM_OUTREACH_CREDS_JSON: ${{ secrets.FACTORIUM_OUTREACH_CREDS }}
+          REPORT_FILE: report.md
+        run: node tools/agent-sales-rep.mjs
+
+      - name: Visibility audit
+        env:
+          REPORT_FILE: report.md
+        run: node tools/weekly-visibility.mjs
+
+      - name: File report on the standing weekly issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          {
+            echo "# Weekly visibility report"
+            echo ""
+            echo "Posted automatically every Monday by the weekly workflow"
+            echo "(outreach agent run + visibility audit). Latest run below."
+            echo ""
+            cat report.md
+          } > issue-body.md
+          ISSUE="$(gh issue list --state open --limit 50 --json number,title --jq '.[] | select(.title == "Weekly visibility report") | .number' | head -n 1)"
+          if [ -n "$ISSUE" ]; then
+            gh issue comment "$ISSUE" --body-file issue-body.md
+            echo "Commented on issue #$ISSUE"
+          else
+            gh issue create --title "Weekly visibility report" --body-file issue-body.md
+            echo "Created the weekly visibility issue"
+          fi
