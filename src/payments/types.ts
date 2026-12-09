@@ -12,6 +12,7 @@ export interface InternalWallet {
   ownerId: string;
   ownerType: 'verifier' | 'buyer';
   balance: number;
+  credits: number;
   lnbitsWalletId: string | null;
   lnbitsAdminKey: string | null;
   lnbitsInvoiceKey: string | null;

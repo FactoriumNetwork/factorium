@@ -40,6 +40,7 @@ export async function registerVerifier(params: {
   publicKey?: string;
   initialStake: number;
   id?: string;
+  platformOwned?: boolean;
 }): Promise<Verifier & { privateKeyPem?: string }> {
   const db = getDatabase();
   const id = params.id || uuid();
@@ -66,8 +67,8 @@ export async function registerVerifier(params: {
   }
 
   await db.query(
-    'INSERT INTO verifiers (id, name, endpoint, public_key, staked_amount, registered_at) VALUES ($1, $2, $3, $4, $5, $6)',
-    [id, params.name, params.endpoint, publicKey, params.initialStake, now]
+    'INSERT INTO verifiers (id, name, endpoint, public_key, staked_amount, registered_at, platform_owned) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+    [id, params.name, params.endpoint, publicKey, params.initialStake, now, params.platformOwned === true]
   );
 
   await logStakingEvent(id, params.initialStake, 'stake', 'Initial verifier stake');

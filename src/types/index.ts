@@ -108,6 +108,10 @@ export interface MarketplaceStats {
   totalTransactions: number;
   totalVolume: number;
   totalFees: number;
+  /** Fees earned on deposits-backed sales. This is the only real revenue. */
+  cashFees: number;
+  /** Fees booked against spend-only trial credits. Paper, not money. */
+  creditFees: number;
   activeAttestations: number;
   averagePrice: number;
   topVerifiers: { id: string; name: string; reputationScore: number }[];

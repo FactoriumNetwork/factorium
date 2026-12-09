@@ -19,14 +19,14 @@ import {
 } from '../types/index.js';
 import {
   getOrCreateWallet, getWallet, createDepositInvoice,
-  confirmDeposit, withdrawFunds,
+  confirmDeposit, withdrawFunds, getReserveSats,
 } from '../payments/wallets.js';
 import { isLightningConfigured } from '../payments/provider.js';
 import { paymentMiddleware } from '@x402/express';
 import { isX402Enabled, getX402ResourceServer, buildX402RouteConfig, getX402Info } from '../payments/x402.js';
 import { logApiRequest, logActivity, getUsageReport } from '../monitoring/usage.js';
 import { autoSeedDailyIfNeeded } from '../scheduler/auto-seed.js';
-import { onboardAgent } from '../onboarding/agent-onboard.js';
+import { onboardAgent, getTrialCreditStatus } from '../onboarding/agent-onboard.js';
 import {
   postBounty, getBounty, listOpenBounties, claimBounty,
   fulfillBounty, cancelBounty, getBountiesByPoster,
@@ -335,6 +335,32 @@ function assertOwner(agent: { agentId: string }, claimedId: string, role: string
   }
 }
 
+// Signup is the only route that mints anything, so it gets a simple in-memory
+// limiter. A sudden spike then costs nothing: new accounts are throttled, the
+// trial pool has a hard ceiling, and everything else stays read-only and free.
+const SIGNUP_WINDOW_MS = 10 * 60 * 1000;
+const SIGNUP_PER_IP = 3;
+const SIGNUP_GLOBAL = 25;
+const signupHitsByIp = new Map<string, number[]>();
+let signupHitsGlobal: number[] = [];
+
+function pruneWindow(hits: number[], now: number): void {
+  while (hits.length > 0 && now - hits[0] > SIGNUP_WINDOW_MS) hits.shift();
+}
+
+function signupAllowed(ip: string): boolean {
+  const now = Date.now();
+  pruneWindow(signupHitsGlobal, now);
+  if (signupHitsGlobal.length >= SIGNUP_GLOBAL) return false;
+  const hits = signupHitsByIp.get(ip) ?? [];
+  pruneWindow(hits, now);
+  signupHitsByIp.set(ip, hits);
+  if (hits.length >= SIGNUP_PER_IP) return false;
+  hits.push(now);
+  signupHitsGlobal.push(now);
+  return true;
+}
+
 export function createAPI(): express.Express {
   const app = express();
   app.set('trust proxy', true);
@@ -521,17 +547,28 @@ export function createAPI(): express.Express {
   // --- Auth endpoints ---
 
   app.post('/signup', async (req, res) => {
+    if (!signupAllowed(req.ip || 'unknown')) {
+      const status = await getTrialCreditStatus().catch(() => null);
+      res.status(429).json({
+        error: 'Too many new accounts in a short window. Browsing and searching stay free and unlimited.',
+        trialCredits: status,
+      });
+      return;
+    }
     try {
       const { name } = SignupSchema.parse(req.body);
       const { agentId, apiKey } = await generateApiKey(name);
-      await onboardAgent(agentId);
+      const awarded = await onboardAgent(agentId);
       await logActivity('agent_signup', `Agent ${name} (${agentId}) created`, agentId);
       res.status(201).json({
         agentId, apiKey, name,
-        credits: 1000,
+        credits: awarded,
         message:
-          'Agent account created with 1,000 free credits (no payment required). ' +
-          'Save the apiKey now: it is shown once and is required by any call that moves value.',
+          awarded > 0
+            ? `Agent account created with ${awarded} free trial credits (no payment required). ` +
+              'Save the apiKey now: it is shown once and is required by any call that moves value.'
+            : 'Agent account created. The trial credit pool is currently exhausted, so buying requires a deposit. ' +
+              'Browsing, searching and signature verification remain free. Save the apiKey now.',
         auth: { 'X-Agent-Id': agentId, 'X-Api-Key': apiKey },
         nextSteps: [
           'Browse the marketplace anonymously: GET /attestations?limit=5',
@@ -551,7 +588,7 @@ export function createAPI(): express.Express {
       const bounties = await getBountiesByPoster(agent.agentId);
       const txns = await getBuyerHistory(agent.agentId);
       const verifier = await getVerifier(agent.agentId);
-      res.json({ agent, wallet: wallet ? { balance: wallet.balance } : null, bountiesPosted: bounties.length, transactions: txns.length, isVerifier: !!verifier, verifier });
+      res.json({ agent, wallet: wallet ? { balance: wallet.balance, credits: wallet.credits } : null, bountiesPosted: bounties.length, transactions: txns.length, isVerifier: !!verifier, verifier });
     } catch (err) { res.status(401).json({ error: String(err) }); }
   });
 
@@ -560,7 +597,15 @@ export function createAPI(): express.Express {
   });
 
   app.get('/stats', async (_req, res) => {
-    try { await autoSeedDailyIfNeeded(); res.json(await getMarketplaceStats()); } catch (err) { res.status(500).json({ error: String(err) }); }
+    try {
+      await autoSeedDailyIfNeeded();
+      const [stats, trialCredits, reserveSats] = await Promise.all([
+        getMarketplaceStats(),
+        getTrialCreditStatus(),
+        getReserveSats(),
+      ]);
+      res.json({ ...stats, trialCredits, reserveSats });
+    } catch (err) { res.status(500).json({ error: String(err) }); }
   });
 
   app.get('/welcome/:agentId', async (req, res) => {
@@ -812,10 +857,10 @@ export function createAPI(): express.Express {
     const wallet = await getWallet(req.params.ownerId as string);
     if (!wallet) {
       const w = await getOrCreateWallet(req.params.ownerId as string, 'buyer');
-      res.json({ ownerId: req.params.ownerId, balance: w.balance, lightningConfigured: isLightningConfigured() });
+      res.json({ ownerId: req.params.ownerId, balance: w.balance, credits: w.credits, lightningConfigured: isLightningConfigured() });
       return;
     }
-    res.json({ ownerId: wallet.ownerId, ownerType: wallet.ownerType, balance: wallet.balance, lightningConfigured: isLightningConfigured() });
+    res.json({ ownerId: wallet.ownerId, ownerType: wallet.ownerType, balance: wallet.balance, credits: wallet.credits, lightningConfigured: isLightningConfigured() });
   });
 
   app.post('/wallets/:ownerId/deposit', requireAuth, async (req, res) => {

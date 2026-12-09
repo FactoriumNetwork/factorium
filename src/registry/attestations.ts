@@ -127,37 +127,87 @@ export async function purchaseAttestation(
   const db = getDatabase();
   const attestation = await getAttestation(attestationId);
   if (!attestation) throw new Error(`Attestation not found: ${attestationId}`);
-  const fee = Math.round(attestation.price * 0.1 * 100) / 100;
-  const payout = attestation.price - fee;
+  const price = attestation.price;
+  const fee = Math.round(price * 0.1 * 100) / 100;
+  const payout = price - fee;
   const txnId = uuid();
 
-  await db.query('BEGIN');
+  // One connection for the whole transaction: a pool would hand out different
+  // clients per statement, which silently breaks BEGIN/COMMIT.
+  const client = await db.connect();
 
   try {
-    // Deduct from buyer
-    const buyerWallet = await db.query('SELECT balance FROM payment_wallets WHERE owner_id = $1 FOR UPDATE', [buyerId]);
-    if (!buyerWallet.rows[0] || buyerWallet.rows[0].balance < attestation.price) {
-      throw new Error(`Insufficient balance. Need ${attestation.price} sats.`);
+    await client.query('BEGIN');
+
+    // Trial credits may only be redeemed against inventory the platform owns.
+    // This is what stops a promo credit from ever becoming a debt to a
+    // third-party verifier.
+    const verifierRow = await client.query('SELECT platform_owned FROM verifiers WHERE id = $1', [attestation.verifierId]);
+    const platformOwned = verifierRow.rows[0]?.platform_owned === true;
+
+    const walletRes = await client.query(
+      'SELECT balance, credits FROM payment_wallets WHERE owner_id = $1 FOR UPDATE',
+      [buyerId]
+    );
+    const wallet = walletRes.rows[0];
+    if (!wallet) throw new Error(`Wallet not found: ${buyerId}`);
+
+    const credits = Number(wallet.credits) || 0;
+    const cash = Number(wallet.balance) || 0;
+    const useCredits = platformOwned ? Math.min(credits, price) : 0;
+    const useCash = price - useCredits;
+
+    if (cash < useCash) {
+      throw new Error(
+        platformOwned
+          ? `Insufficient balance. Need ${useCash} sats in cash (trial credits covered ${useCredits} of ${price}).`
+          : `Insufficient cash balance. Need ${price} sats. Trial credits only work on platform inventory; ` +
+            `deposit funds to buy from independent verifiers.`
+      );
     }
-    await db.query('UPDATE payment_wallets SET balance = balance - $1 WHERE owner_id = $2', [attestation.price, buyerId]);
 
-    // Pay verifier (minus fee)
-    await db.query('UPDATE payment_wallets SET balance = balance + $1 WHERE owner_id = $2', [payout, attestation.verifierId]);
-
-    // Pay marketplace fee
-    await db.query('UPDATE payment_wallets SET balance = balance + $1 WHERE owner_id = $2', [fee, 'marketplace']);
-
-    await db.query(
-      `INSERT INTO transactions (id, attestation_id, buyer_id, verifier_id, amount, marketplace_fee, verifier_payout)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [txnId, attestationId, buyerId, attestation.verifierId, attestation.price, fee, payout]
+    await client.query(
+      'UPDATE payment_wallets SET credits = credits - $1, balance = balance - $2 WHERE owner_id = $3',
+      [useCredits, useCash, buyerId]
     );
 
-    await db.query('UPDATE attestations SET access_count = access_count + 1 WHERE id = $1', [attestationId]);
-    await db.query('COMMIT');
+    // Payouts follow the money: the cash share lands as withdrawable cash, the
+    // credit share stays as non-withdrawable credits.
+    const cashShare = price > 0 ? useCash / price : 1;
+    const payoutCash = Math.round(payout * cashShare * 100) / 100;
+    const payoutCredit = Math.round((payout - payoutCash) * 100) / 100;
+    const feeCash = Math.round(fee * cashShare * 100) / 100;
+    const feeCredit = Math.round((fee - feeCash) * 100) / 100;
+
+    for (const [ownerId, ownerType, cashAmt, creditAmt] of [
+      [attestation.verifierId, 'verifier', payoutCash, payoutCredit],
+      ['marketplace', 'marketplace', feeCash, feeCredit],
+    ] as Array<[string, string, number, number]>) {
+      await client.query(
+        `INSERT INTO payment_wallets (id, owner_id, owner_type, balance, credits, created_at)
+         VALUES ($1, $2, $3, 0, 0, NOW())
+         ON CONFLICT (owner_id) DO NOTHING`,
+        [uuid(), ownerId, ownerType]
+      );
+      await client.query(
+        'UPDATE payment_wallets SET balance = balance + $1, credits = credits + $2 WHERE owner_id = $3',
+        [cashAmt, creditAmt, ownerId]
+      );
+    }
+
+    await client.query(
+      `INSERT INTO transactions (id, attestation_id, buyer_id, verifier_id, amount, marketplace_fee, verifier_payout, credit_amount)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      [txnId, attestationId, buyerId, attestation.verifierId, price, fee, payout, useCredits]
+    );
+
+    await client.query('UPDATE attestations SET access_count = access_count + 1 WHERE id = $1', [attestationId]);
+    await client.query('COMMIT');
   } catch (err) {
-    await db.query('ROLLBACK');
+    await client.query('ROLLBACK');
     throw err;
+  } finally {
+    client.release();
   }
 
   return { transactionId: txnId, attestation: (await getAttestation(attestationId))! };

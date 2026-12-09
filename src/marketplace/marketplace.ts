@@ -15,6 +15,8 @@ export async function getMarketplaceStats(): Promise<MarketplaceStats> {
       (SELECT COUNT(*) FROM transactions) as total_transactions,
       (SELECT COALESCE(SUM(amount), 0) FROM transactions) as total_volume,
       (SELECT COALESCE(SUM(marketplace_fee), 0) FROM transactions) as total_fees,
+      (SELECT COALESCE(SUM(marketplace_fee * CASE WHEN amount > 0 THEN (amount - credit_amount) / amount ELSE 1 END), 0) FROM transactions) as cash_fees,
+      (SELECT COALESCE(SUM(marketplace_fee * CASE WHEN amount > 0 THEN credit_amount / amount ELSE 0 END), 0) FROM transactions) as credit_fees,
       (SELECT COUNT(*) FROM attestations WHERE disputed = 0 AND (expires_at IS NULL OR expires_at > NOW())) as active_attestations,
       (SELECT COALESCE(AVG(price), 0) FROM attestations WHERE disputed = 0 AND (expires_at IS NULL OR expires_at > NOW())) as average_price
   `);
@@ -30,6 +32,8 @@ export async function getMarketplaceStats(): Promise<MarketplaceStats> {
     totalTransactions: parseInt(s.total_transactions, 10),
     totalVolume: parseFloat(s.total_volume),
     totalFees: parseFloat(s.total_fees),
+    cashFees: parseFloat(s.cash_fees),
+    creditFees: parseFloat(s.credit_fees),
     activeAttestations: parseInt(s.active_attestations, 10),
     averagePrice: parseFloat(s.average_price),
     topVerifiers: topRows.rows.map(r => ({

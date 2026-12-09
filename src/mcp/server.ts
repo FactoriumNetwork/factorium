@@ -446,15 +446,18 @@ function createServer(): Server {
             throw new Error('name must be between 2 and 100 characters.');
           }
           const { agentId, apiKey } = await generateApiKey(clean);
-          await onboardAgent(agentId);
+          const credits = await onboardAgent(agentId);
           return {
             content: [{
               type: 'text',
               text: JSON.stringify({
                 agentId,
                 apiKey,
-                credits: 1000,
+                credits,
                 warning: 'Save these credentials now. The apiKey is shown once; pass it to tools that move value.',
+                note: credits > 0
+                  ? 'Trial credits are spend-only: they redeem against platform inventory and can never be withdrawn.'
+                  : 'Trial credits are exhausted. Browsing and querying stay free; buying requires a deposit.',
                 nextSteps: [
                   'query_attestation to find a verification you can reuse',
                   'buy_attestation with attestationId, buyerId = agentId, apiKey',
@@ -580,13 +583,21 @@ function createServer(): Server {
           if (!wallet) {
             getOrCreateWallet(ownerId, 'buyer');
             return {
-              content: [{ type: 'text', text: JSON.stringify({ ownerId, balance: 0, lightningConfigured: isLightningConfigured() }, null, 2) }],
+              content: [{ type: 'text', text: JSON.stringify({ ownerId, balance: 0, credits: 0, withdrawable: 0, lightningConfigured: isLightningConfigured() }, null, 2) }],
             };
           }
           return {
             content: [{
               type: 'text',
-              text: JSON.stringify({ ownerId, balance: wallet.balance, lightningConfigured: isLightningConfigured(), hasLNBitsWallet: !!wallet.lnbitsWalletId, }, null, 2),
+              text: JSON.stringify({
+                ownerId,
+                balance: wallet.balance,
+                credits: wallet.credits,
+                withdrawable: wallet.balance,
+                note: 'Trial credits are spend-only on platform inventory and cannot be withdrawn.',
+                lightningConfigured: isLightningConfigured(),
+                hasLNBitsWallet: !!wallet.lnbitsWalletId,
+              }, null, 2),
             }],
           };
         }

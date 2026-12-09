@@ -46,7 +46,8 @@ export async function initDatabase(): Promise<void> {
       successful_attestations INTEGER NOT NULL DEFAULT 0,
       disputed_attestations INTEGER NOT NULL DEFAULT 0,
       registered_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      active INTEGER NOT NULL DEFAULT 1
+      active INTEGER NOT NULL DEFAULT 1,
+      platform_owned BOOLEAN NOT NULL DEFAULT FALSE
     );
 
     CREATE TABLE IF NOT EXISTS attestations (
@@ -89,6 +90,7 @@ export async function initDatabase(): Promise<void> {
       amount REAL NOT NULL,
       marketplace_fee REAL NOT NULL,
       verifier_payout REAL NOT NULL,
+      credit_amount REAL NOT NULL DEFAULT 0,
       timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       tx_hash TEXT,
       payer_address TEXT,
@@ -135,6 +137,7 @@ export async function initDatabase(): Promise<void> {
       owner_id TEXT NOT NULL UNIQUE,
       owner_type TEXT NOT NULL CHECK(owner_type IN ('verifier', 'buyer', 'marketplace')),
       balance REAL NOT NULL DEFAULT 0,
+      credits REAL NOT NULL DEFAULT 0,
       lnbits_wallet_id TEXT,
       lnbits_admin_key TEXT,
       lnbits_invoice_key TEXT,
@@ -160,6 +163,19 @@ export async function initDatabase(): Promise<void> {
       api_key_hash TEXT NOT NULL,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+
+    CREATE TABLE IF NOT EXISTS withdrawals (
+      id TEXT PRIMARY KEY,
+      owner_id TEXT NOT NULL,
+      amount REAL NOT NULL,
+      invoice TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS platform_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
   `);
 
   // Migrate existing databases: x402 settlement metadata columns on transactions.
@@ -183,6 +199,26 @@ export async function initDatabase(): Promise<void> {
     // been through the old in-memory faucet; mark them as credited so they are
     // not paid a second time.
     await db.query(`UPDATE payment_wallets SET free_credits_awarded = TRUE`);
+  }
+
+  // Migrate existing databases: separate spend-only trial credits from cash.
+  // Cash (balance) can only ever be funded by a real deposit; trial credits are
+  // promotional and are never withdrawable. Before this split every balance in
+  // the system was a signup bonus, so the one-time backfill moves it all across.
+  await db.query(`
+    ALTER TABLE payment_wallets ADD COLUMN IF NOT EXISTS credits REAL NOT NULL DEFAULT 0;
+    ALTER TABLE verifiers ADD COLUMN IF NOT EXISTS platform_owned BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE transactions ADD COLUMN IF NOT EXISTS credit_amount REAL NOT NULL DEFAULT 0;
+  `);
+  const creditsSplit = await db.query(
+    `INSERT INTO platform_settings (key, value) VALUES ('credits_split_v1', 'done')
+     ON CONFLICT (key) DO NOTHING RETURNING key`
+  );
+  if (creditsSplit.rowCount) {
+    await db.query(
+      `UPDATE payment_wallets SET credits = credits + balance, balance = 0
+       WHERE owner_id <> 'marketplace' AND balance > 0`
+    );
   }
 
   // Migrate existing databases: timestamp columns were TEXT and cannot be
