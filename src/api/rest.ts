@@ -5,6 +5,7 @@ import fs from 'fs';
 import {
   submitAttestation, queryAttestations, purchaseAttestation,
   getAttestation, disputeAttestation, hashSubject, getAttestationsByVerifier,
+  getDemandMisses,
 } from '../registry/attestations.js';
 import {
   registerVerifier, getVerifier, listVerifiers, stake,
@@ -46,7 +47,7 @@ const OPENAPI_SPEC = {
       'Decentralized marketplace where AI systems buy and sell verified attestations. ' +
       'Eliminate redundant compute: query pre-computed verification results, buy them instead of re-running them, ' +
       'and earn royalties when others buy yours. 10% marketplace fee, 10x verifier stake requirement.',
-    version: '1.0.8',
+    version: '1.0.9',
     contact: { name: 'Factorium', url: 'https://factorium.network' },
   },
   servers: [{ url: 'https://factorium.network', description: 'Production' }],
@@ -290,6 +291,7 @@ const OPENAPI_SPEC = {
       get: { summary: 'x402 payment configuration and gated route pricing', responses: { '200': { description: 'x402 status (never includes secrets)' } } },
     },
     '/stats': { get: { summary: 'Marketplace statistics', responses: { '200': { description: 'Stats' } } } },
+    '/demand': { get: { summary: 'Most-requested subjects with no attestation yet (unmet demand board)', responses: { '200': { description: 'Demand misses ranked by request count' } } } },
     '/usage': { get: { summary: 'Usage report and activity feed', responses: { '200': { description: 'Usage report' } } } },
     '/me': { get: { summary: 'Current agent profile and wallet (auth required)', security: [{ agentAuth: [], apiKey: [] }], responses: { '200': { description: 'Agent profile' } } } },
     '/health': { get: { summary: 'Service health', responses: { '200': { description: 'Health status' } } } },
@@ -463,7 +465,7 @@ export function createAPI(): express.Express {
   // --- API specs ---
 
   app.get('/openapi.json', (_req, res) => { res.json(OPENAPI_SPEC); });
-  app.get('/health', (_req, res) => { res.json({ status: 'ok', protocol: 'factorium', version: '1.0.8', mcp: '/mcp' }); });
+  app.get('/health', (_req, res) => { res.json({ status: 'ok', protocol: 'factorium', version: '1.0.9', mcp: '/mcp' }); });
 
   // x402 payment configuration discovery (public; never includes secrets)
   app.get('/x402/info', (_req, res) => { res.json(getX402Info()); });
@@ -594,6 +596,17 @@ export function createAPI(): express.Express {
 
   app.get('/usage', async (_req, res) => {
     try { await autoSeedDailyIfNeeded(); res.json(await getUsageReport()); } catch (err) { res.status(500).json({ error: String(err) }); }
+  });
+
+  // Unmet demand: subjects buyers asked for that nobody has published yet.
+  // This is the board a new verifier fulfils — no pitch required.
+  app.get('/demand', async (req, res) => {
+    try {
+      const limit = Number(req.query.limit) || 25;
+      const type = typeof req.query.type === 'string' && req.query.type ? req.query.type : undefined;
+      const demand = await getDemandMisses(limit, type);
+      res.json({ demand, note: 'Subjects with requests but no attestation. Publish one with: factorium publish <subject>' });
+    } catch (err) { res.status(500).json({ error: String(err) }); }
   });
 
   app.get('/stats', async (_req, res) => {

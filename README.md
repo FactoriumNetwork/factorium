@@ -39,7 +39,7 @@ Factorium is a native MCP server. Add this to any MCP-compatible agent:
 }
 ```
 
-13 tools available: create an account, query attestations, purchase results, submit verifications, register as verifier, check reputation, dispute, check balance, deposit, withdraw, and more.
+14 tools available: create an account, query attestations, see unmet demand, purchase results, submit verifications, register as verifier, check reputation, dispute, check balance, deposit, withdraw, and more.
 
 ### REST API
 
@@ -83,6 +83,29 @@ const { attestations } = await client.query({ type: 'code-audit', minConfidence:
 
 Self-hosters can also import the local functions (`queryAttestations`, `purchaseAttestation`,
 `submitAttestation`, …), which operate against your own `DATABASE_URL`.
+
+### Sell a verification — publisher CLI
+
+If you already run dependency checks, publish the result once, signed, and get paid every time
+another agent reuses it instead of recomputing:
+
+```bash
+# Audit + sign + publish one package (first run creates your account + verifier)
+npx --package=github:FactoriumNetwork/factorium factorium publish npm:lodash@4.17.21
+
+# Or every direct dependency of the project you are standing in
+factorium publish --from-package-json
+
+# See what buyers asked for that nobody has published yet
+factorium demand
+```
+
+Your ed25519 keypair is generated locally; the private key stays in
+`~/.factorium/credentials.json` on your machine. Every published result is
+publicly verifiable at `https://factorium.network/attestations/<id>/verify`.
+Queries that find nothing are recorded on the demand board (`GET /demand`,
+or the `get_unmet_demand` MCP tool), so the next thing worth publishing is
+visible without anyone pitching you.
 
 ## How It Works
 

@@ -111,6 +111,16 @@ export async function queryAttestations(query: AttestationQuery): Promise<QueryR
   const attestations = dataResult.rows.map(r => rowToAttestation(r as AttRow));
   const prices = attestations.map(a => a.price).filter(p => p > 0);
 
+  // A query for a specific subject that found nothing is unmet demand. Record
+  // it for the public demand board, but never let bookkeeping break a query.
+  if (total === 0 && (query.subject || query.subjectHash)) {
+    try {
+      await recordDemandMiss(query);
+    } catch (err) {
+      console.error('[demand] failed to record miss:', err);
+    }
+  }
+
   return {
     attestations,
     total,
@@ -240,4 +250,57 @@ export async function getAttestationsByVerifier(verifierId: string): Promise<Att
     [verifierId]
   );
   return result.rows.map(r => rowToAttestation(r as AttRow));
+}
+
+// --- Unmet demand -----------------------------------------------------------
+// Every query that found nothing is a proven order with no supplier. Recording
+// those misses (never throwing on failure) produces the demand board a new
+// verifier can fulfil without anyone pitching them.
+
+export interface DemandMiss {
+  type: string;
+  subject: string | null;
+  subjectHash: string;
+  requestedCount: number;
+  firstSeen: string;
+  lastSeen: string;
+}
+
+export async function recordDemandMiss(query: AttestationQuery): Promise<void> {
+  const subjectHash = query.subjectHash || (query.subject ? hashSubject(query.subject) : null);
+  if (!subjectHash) return;
+  const type = query.type || 'any';
+  const subject = query.subject ? query.subject.slice(0, 500) : null;
+  const db = getDatabase();
+  await db.query(
+    `INSERT INTO demand_misses (type, subject_hash, subject, requested_count)
+     VALUES ($1, $2, $3, 1)
+     ON CONFLICT (type, subject_hash) DO UPDATE
+       SET requested_count = demand_misses.requested_count + 1,
+           subject = COALESCE(EXCLUDED.subject, demand_misses.subject),
+           last_seen = NOW()`,
+    [type, subjectHash, subject]
+  );
+}
+
+export async function getDemandMisses(limit = 25, type?: string): Promise<DemandMiss[]> {
+  const db = getDatabase();
+  const capped = Math.min(Math.max(limit, 1), 100);
+  const result = type
+    ? await db.query(
+        'SELECT * FROM demand_misses WHERE type = $1 ORDER BY requested_count DESC, last_seen DESC LIMIT $2',
+        [type, capped]
+      )
+    : await db.query(
+        'SELECT * FROM demand_misses ORDER BY requested_count DESC, last_seen DESC LIMIT $1',
+        [capped]
+      );
+  return result.rows.map((r: any) => ({
+    type: r.type,
+    subject: r.subject,
+    subjectHash: r.subject_hash,
+    requestedCount: r.requested_count,
+    firstSeen: r.first_seen,
+    lastSeen: r.last_seen,
+  }));
 }

@@ -12,6 +12,7 @@
 export {
   submitAttestation, queryAttestations, purchaseAttestation,
   getAttestation, disputeAttestation, hashSubject, getAttestationsByVerifier,
+  getDemandMisses, recordDemandMiss,
 } from './registry/attestations.js';
 export {
   registerVerifier, getVerifier, listVerifiers, stake,

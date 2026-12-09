@@ -22,7 +22,7 @@ const program = new Command();
 program
   .name('factorium')
   .description('Factorium — Attestation Marketplace Protocol CLI')
-  .version('1.0.7');
+  .version('1.0.9');
 
 // --- Database ---
 

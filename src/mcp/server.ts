@@ -14,6 +14,7 @@ import {
   getAttestation,
   disputeAttestation,
   hashSubject,
+  getDemandMisses,
 } from '../registry/attestations.js';
 import {
   registerVerifier,
@@ -63,7 +64,7 @@ const TOOLS: Tool[] = [
   {
     name: 'query_attestation',
     description:
-      'Search the attestation marketplace for existing verifications. Use before re-running expensive compute. Returns attestations sorted by confidence and price.',
+      'Search the attestation marketplace for existing verifications. Use before re-running expensive compute. Returns attestations sorted by confidence and price. A search for a subject with no match is recorded on the unmet-demand board (see get_unmet_demand) so verifiers can fulfil it.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -361,6 +362,21 @@ const TOOLS: Tool[] = [
       required: ['ownerId', 'invoice', 'amount', 'apiKey'],
     },
   },
+  {
+    name: 'get_unmet_demand',
+    description:
+      'List subjects buyers asked for that nobody has published yet, ranked by request count. Read-only, no auth. Use this to find work worth publishing as a verifier.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        type: {
+          type: 'string',
+          description: 'Optional attestation type filter, e.g. "code-audit"',
+        },
+        limit: { type: 'number', description: 'Max results (default 25, max 100)' },
+      },
+    },
+  },
 ];
 
 /**
@@ -416,7 +432,7 @@ function getPaidQueryAttestationHandler(): Promise<MCPToolCallback> {
 
 function createServer(): Server {
   const server = new Server(
-    { name: 'factorium-attestation-marketplace', version: '1.0.8' },
+    { name: 'factorium-attestation-marketplace', version: '1.0.9' },
     { capabilities: { tools: {} } }
   );
 
@@ -438,6 +454,11 @@ function createServer(): Server {
           const validated = AttestationQuerySchema.parse(args ?? {});
           const result = await queryAttestations(validated);
           return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+        }
+        case 'get_unmet_demand': {
+          const a = (args ?? {}) as { type?: string; limit?: number };
+          const demand = await getDemandMisses(a.limit ?? 25, a.type || undefined);
+          return { content: [{ type: 'text', text: JSON.stringify({ demand }, null, 2) }] };
         }
         case 'create_account': {
           const { name } = (args ?? {}) as { name?: string };

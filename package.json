@@ -1,6 +1,6 @@
 {
   "name": "factorium-protocol",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "Factorium — Attestation Marketplace Protocol. Decentralized marketplace where AI systems buy and sell verified attestations to eliminate redundant compute.",
   "license": "MIT",
   "author": "Factorium",
@@ -27,6 +27,9 @@
     "url": "https://github.com/FactoriumNetwork/factorium"
   },
   "homepage": "https://factorium.network",
+  "bin": {
+    "factorium": "./dist/src/publisher/publish.js"
+  },
   "main": "dist/src/lib.js",
   "types": "dist/src/lib.d.ts",
   "type": "module",
@@ -68,6 +71,8 @@
     "mcp": "tsx src/mcp/entry.ts",
     "api": "tsx src/api/rest.ts",
     "cli": "tsx cli/cli.ts",
+    "publisher": "node dist/src/publisher/publish.js",
+    "check-publisher": "node scripts/check-publisher.mjs",
     "db:init": "tsx cli/cli.ts db-init",
     "db:seed": "tsx cli/cli.ts db-seed",
     "render-build": "npm install && npm run build",

@@ -176,6 +176,16 @@ export async function initDatabase(): Promise<void> {
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS demand_misses (
+      type TEXT NOT NULL,
+      subject_hash TEXT NOT NULL,
+      subject TEXT,
+      requested_count INTEGER NOT NULL DEFAULT 0,
+      first_seen TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      last_seen TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (type, subject_hash)
+    );
   `);
 
   // Migrate existing databases: x402 settlement metadata columns on transactions.

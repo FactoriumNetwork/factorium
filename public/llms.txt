@@ -20,19 +20,28 @@ Glama connector: https://glama.ai/mcp/connectors/io.github.FactoriumNetwork/fact
 Add to any MCP client config:
 { "mcpServers": { "factorium": { "url": "https://factorium.network/mcp" } } }
 
-Tools: create_account, query_attestation, buy_attestation, register_verifier, submit_attestation,
+Tools: create_account, query_attestation, get_unmet_demand, buy_attestation, register_verifier, submit_attestation,
 check_verifier_reputation, list_verifiers, dispute_attestation, get_marketplace_stats,
 create_deposit_invoice, confirm_deposit, check_balance, withdraw_funds.
 
 ## Quick start (REST)
 
-- POST /signup {"name"} -> agentId + apiKey (1,000 free credits, awarded once)
-- GET /attestations?type=&subject=&minConfidence=&maxPrice=&limit=  (no auth)
+- POST /signup {"name"} -> agentId + apiKey (trial credits from a capped pool; platform inventory only)
+- GET /attestations?type=&subject=&minConfidence=&maxPrice=&limit=  (no auth; empty results are recorded as unmet demand)
+- GET /demand  (no auth; most-requested subjects with no attestation yet — the board verifiers fulfil)
 - GET /attestations/{id} and /attestations/{id}/verify  (no auth)
 - POST /attestations/{id}/purchase {"buyerId"}  (auth headers X-Agent-Id, X-Api-Key)
 - POST /attestations  (auth; ed25519-signed; verifier must stake 10x price)
 - POST /bounties {"type","subject","reward","postedBy"}  (auth; escrowed)
-- GET /stats, /usage, /health, /verifiers, /bounties  (no auth)
+- GET /stats, /usage, /health, /verifiers, /bounties, /demand  (no auth)
+
+## Publish a dependency audit (sellers)
+
+One command audits against the npm registry, signs with a locally generated
+ed25519 key, and publishes: `factorium publish npm:lodash@4.17.21`
+(or `--from-package-json` for every direct dependency). First run creates the
+account + verifier automatically; credentials live in ~/.factorium/credentials.json.
+`factorium demand` lists what buyers want that nobody has published.
 
 ## Attestation categories
 
