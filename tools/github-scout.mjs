@@ -98,6 +98,16 @@ async function main() {
 
   const md = lines.join('\n');
   if (process.env.REPORT_FILE) appendFileSync(process.env.REPORT_FILE, md);
+  if (process.env.CANDIDATES_FILE) {
+    const { writeFileSync } = await import('fs');
+    const ranked = [...candidates].sort((a, b) => b.points - a.points);
+    writeFileSync(process.env.CANDIDATES_FILE, JSON.stringify(
+      ranked.slice(0, LIMIT).map(({ repo, points }) => ({
+        repo: repo.full_name, url: repo.html_url, stars: repo.stargazers_count,
+        pushedAt: repo.pushed_at, license: repo.license?.spdx_id || null,
+        description: repo.description || '', scoutScore: points,
+      })), null, 2));
+  }
   console.log(md);
 }
 

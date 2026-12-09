@@ -1,0 +1,136 @@
+#!/usr/bin/env node
+/**
+ * Candidate validation — the lead-agent gate between the scout and any fork.
+ *
+ * The scout proposes; this script inspects each candidate repo directly
+ * (activity, license, lockfile, CI audit step, dependency count) and applies
+ * a fixed rubric producing SUPPORT / HOLD / REJECT with reasons. A verdict of
+ * SUPPORT means "worth preparing one scoped fork branch" — never "contact
+ * them automatically". Outbound action stays behind explicit approval.
+ *
+ * Usage:
+ *   node tools/validate-candidates.mjs --from-json candidates.json [--limit 3]
+ *   node tools/validate-candidates.mjs owner/repo [owner/repo ...]
+ *
+ * Auth: GITHUB_TOKEN if set.
+ */
+import { readFileSync, appendFileSync } from 'fs';
+
+const GH = 'https://api.github.com';
+const args = process.argv.slice(2);
+const fromJsonIdx = args.indexOf('--from-json');
+const limitIdx = args.indexOf('--limit');
+const LIMIT = limitIdx >= 0 ? Number(args[limitIdx + 1]) || 3 : 3;
+
+let inputs = [];
+if (fromJsonIdx >= 0) {
+  const list = JSON.parse(readFileSync(args[fromJsonIdx + 1], 'utf8'));
+  inputs = list.slice(0, LIMIT).map((c) => c.repo);
+} else {
+  inputs = args.filter((a) => !a.startsWith('--'));
+}
+
+async function gh(path, raw = false) {
+  const headers = {
+    accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json',
+    'user-agent': 'factorium-candidate-validation',
+  };
+  if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  const res = await fetch(`${GH}${path}`, { headers });
+  if (res.status === 404) return null;
+  const text = await res.text();
+  if (!res.ok) throw new Error(`GitHub API ${path} -> HTTP ${res.status}`);
+  return raw ? text : JSON.parse(text);
+}
+
+async function inspect(fullName) {
+  const repo = await gh(`/repos/${fullName}`);
+  if (!repo) return { repo: fullName, verdict: 'REJECT', reasons: ['not found / inaccessible'] };
+
+  const findings = [];
+  const reasons = [];
+  let score = 0;
+
+  if (repo.archived) reasons.push('archived');
+  if (repo.disabled) reasons.push('disabled repo');
+  findings.push(`stars=${repo.stargazers_count} pushed=${String(repo.pushed_at).slice(0, 10)} license=${repo.license?.spdx_id || 'none'} defaultBranch=${repo.default_branch}`);
+
+  const pushedDays = (Date.now() - new Date(repo.pushed_at).getTime()) / 86400000;
+  if (pushedDays <= 30) { score += 2; findings.push(`active (${Math.round(pushedDays)}d since push)`); }
+  else if (pushedDays <= 90) { score += 1; findings.push(`recent-ish (${Math.round(pushedDays)}d)`); }
+  else reasons.push(`stale (${Math.round(pushedDays)}d since push)`);
+
+  const permissive = ['MIT', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC', 'MIT-0'];
+  if (permissive.includes(repo.license?.spdx_id)) { score += 1; findings.push('permissive license'); }
+  else findings.push(`license ${repo.license?.spdx_id || 'unknown'} — check before any fork PR`);
+
+  // Lockfile + package.json deps (any ecosystem lockfile counts)
+  let hasLockfile = false;
+  for (const lf of ['package-lock.json', 'yarn.lock', 'pnpm-lock.yaml']) {
+    if (await gh(`/repos/${fullName}/contents/${lf}?ref=${repo.default_branch}`)) { hasLockfile = true; findings.push(`${lf} present`); break; }
+  }
+  if (hasLockfile) score += 2; else reasons.push('no lockfile (npm/yarn/pnpm) on default branch');
+
+  let depCount = 0;
+  try {
+    const pkgRaw = await gh(`/repos/${fullName}/contents/package.json?ref=${repo.default_branch}`, true);
+    if (pkgRaw) {
+      const pkg = JSON.parse(pkgRaw);
+      depCount = Object.keys(pkg.dependencies || {}).length;
+      findings.push(`direct dependencies=${depCount}`);
+      if (depCount >= 5) score += 1;
+    }
+  } catch { findings.push('package.json unreadable'); }
+
+  // CI already runs npm audit?
+  let auditsInCi = false;
+  try {
+    const wf = await gh(`/repos/${fullName}/contents/.github/workflows?ref=${repo.default_branch}`);
+    if (Array.isArray(wf)) {
+      for (const f of wf.filter((x) => /\.ya?ml$/.test(x.name)).slice(0, 10)) {
+        const raw = await gh(`/repos/${fullName}/contents/.github/workflows/${f.name}?ref=${repo.default_branch}`, true);
+        if (raw && /npm\s+audit|audit\s+.*--audit-level|osv-scanner|socket/i.test(raw)) { auditsInCi = true; findings.push(`CI workflow ${f.name} already runs a security audit`); break; }
+      }
+    }
+  } catch { findings.push('no readable .github/workflows'); }
+  if (auditsInCi) score += 3; else findings.push('no audit step found in CI workflows');
+
+  let verdict = 'HOLD';
+  if (reasons.some((r) => r.startsWith('archived') || r.startsWith('disabled') || r.startsWith('stale') || r.startsWith('no lockfile'))) verdict = 'REJECT';
+  else if (score >= 6 && auditsInCi) verdict = 'SUPPORT';
+  else if (score >= 4) verdict = 'HOLD';
+
+  return { repo: fullName, url: repo.html_url, verdict, score, findings, reasons };
+}
+
+async function main() {
+  if (!inputs.length) throw new Error('No candidates: pass owner/repo args or --from-json <file>.');
+  const lines = ['## Candidate validation (lead-agent gate)', ''];
+  lines.push('Rubric: audit already in CI (+3), lockfile (+2), active <30d (+2), permissive license (+1),');
+  lines.push('>=5 direct deps (+1); stale/archived/no lockfile = REJECT. SUPPORT = prepare one scoped fork branch.');
+  lines.push('SUPPORT never means auto-contact.');
+  lines.push('');
+  const verdicts = [];
+  for (const name of inputs) {
+    try {
+      const v = await inspect(name);
+      verdicts.push(v);
+      lines.push(`- **${v.verdict}** ${v.repo} (score ${v.score ?? '—'}) ${v.url ? `<${v.url}>` : ''}`);
+      for (const f of v.findings || []) lines.push(`  - ${f}`);
+      for (const r of v.reasons || []) lines.push(`  - concern: ${r}`);
+    } catch (e) {
+      lines.push(`- **HOLD** ${name} — validation error: ${e.message}`);
+      verdicts.push({ repo: name, verdict: 'HOLD', error: e.message });
+    }
+  }
+  lines.push('');
+  const md = lines.join('\n');
+  if (process.env.REPORT_FILE) appendFileSync(process.env.REPORT_FILE, md);
+  if (process.env.VERDICTS_FILE) {
+    const { writeFileSync } = await import('fs');
+    writeFileSync(process.env.VERDICTS_FILE, JSON.stringify(verdicts, null, 2));
+  }
+  console.log(md);
+}
+
+main().catch((e) => { console.error(`[validate] ERROR: ${e.message}`); process.exitCode = 1; });
