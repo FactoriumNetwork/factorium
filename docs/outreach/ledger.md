@@ -40,7 +40,7 @@ pipeline contacts a third party automatically.
 |---|---|---|---|---|
 | Vonage/vonage-node-sdk | 61 | REJECT (no lockfile) | — | closed |
 | crossbario/autobahn-js | 57 | REJECT (no lockfile) | — | closed |
-| **GlitterKill/sdl-mcp** | — | **SUPPORT** (score 7: lockfile, 24 deps, audit workflow, 505★, MCP-native audience) | **Supported** | Fork branch prepared locally (`fork-sdl-mcp`, branch `factorium-signed-audit-publishing`, one workflow file, PR body drafted). Awaiting approval decision to push fork + open PR. |
+| **GlitterKill/sdl-mcp** | — | **SUPPORT** (score 7: lockfile, 24 deps, audit workflow, 505★, MCP-native audience) | **Supported** | Fork pushed (Colbster143/sdl-mcp, branch `factorium-signed-audit-publishing`, 1 file, 1 commit). PR creation via API was refused by GitHub ("does not have the correct permissions to execute CreatePullRequest"), so opening is a 2-click browser step for the account owner: https://github.com/GlitterKill/sdl-mcp/compare/main...Colbster143:factorium-signed-audit-publishing?expand=1 — title "Publish a signed dependency audit weekly (Factorium)", body per prepared draft (disclosed scout origin, delete-file-to-remove). Awaiting that click; then record PR URL here. |
 | 18F/analytics-reporter | — | SUPPORT (score 7: lockfile, 15 deps, public-domain license, 669★) | Backup | Hold — credible but slower-moving; use if sdl-mcp declines or stalls. |
 | harshitethic/chatgpt-bot-telegram | — | SUPPORT (score 7, small) | Not selected | Hold — valid but low reach; keep in pool. |
 | SAP-samples/hana-developer-cli-tool-example | — | REJECT (no lockfile) | — | closed |
