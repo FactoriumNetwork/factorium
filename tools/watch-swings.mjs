@@ -40,10 +40,11 @@ async function main() {
       let note = `comments=${comments.length}`;
       if (latest) {
         note += ` last by ${latest.user?.login}: ${clean(latest.body)}`;
-        if (/(hereby sign|sign the CLA|sign our [^\n]*license|sign [^\n]*contributor license|Contributor License Agreement)/i.test(latest.body || '')) {
-          needsHuman++;
-          note += ' **[NEEDS-HUMAN: signature/form requested — not acted on automatically]**';
-        }
+      }
+      const claHit = comments.find((c) => /(hereby sign|sign the CLA|sign our [^\n]*license|sign [^\n]*contributor license|Contributor License Agreement)/i.test(c.body || ''));
+      if (claHit) {
+        needsHuman++;
+        note += ` **[NEEDS-HUMAN: signature/form requested by ${claHit.user?.login} — not acted on automatically]**`;
       }
       lines.push(`- ${state} ${s.repo} #${s.number} <${s.url}> — ${note}`);
     } catch (e) {
