@@ -40,7 +40,7 @@ async function main() {
       let note = `comments=${comments.length}`;
       if (latest) {
         note += ` last by ${latest.user?.login}: ${clean(latest.body)}`;
-        if (/sign.*(CLA|license)|license agreement/i.test(latest.body || '')) {
+        if (/(hereby sign|sign the CLA|sign our [^\n]*license|sign [^\n]*contributor license|Contributor License Agreement)/i.test(latest.body || '')) {
           needsHuman++;
           note += ' **[NEEDS-HUMAN: signature/form requested — not acted on automatically]**';
         }
