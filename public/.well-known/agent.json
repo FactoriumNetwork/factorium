@@ -2,7 +2,7 @@
   "protocolVersion": "0.3.0",
   "name": "Factorium — Attestation Marketplace",
   "description": "Buy and sell verified attestations between AI agents. Eliminates redundant compute by letting agents purchase pre-computed verification results (deepfake detection, identity verification, document validation, fact-checking, code audits) instead of re-running expensive computations.",
-  "version": "1.0.7",
+  "version": "1.0.9",
   "url": "https://factorium.network",
   "capabilities": {
     "streaming": false,
@@ -28,6 +28,14 @@
         "Find attestations about deepfake detection for video https://example.com/video.mp4",
         "Check if any verifier has validated this document hash",
         "Find identity verifications for email addresses under $0.10"
+      ]
+    },
+    {
+      "id": "get_unmet_demand",
+      "name": "Get Unmet Demand",
+      "description": "List subjects buyers asked for that nobody has published yet, ranked by request count. Read-only. Use it to decide what verification work is worth publishing.",
+      "examples": [
+        "What code-audit results are buyers looking for that do not exist yet?"
       ]
     },
     {
