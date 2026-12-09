@@ -286,13 +286,15 @@ export async function recordDemandMiss(query: AttestationQuery): Promise<void> {
 export async function getDemandMisses(limit = 25, type?: string): Promise<DemandMiss[]> {
   const db = getDatabase();
   const capped = Math.min(Math.max(limit, 1), 100);
+  // A miss stops being unmet demand once any verifier publishes that subject.
+  const unmet = `NOT EXISTS (SELECT 1 FROM attestations a WHERE a.subject_hash = demand_misses.subject_hash AND a.disputed = 0 AND (a.expires_at IS NULL OR a.expires_at > NOW()))`;
   const result = type
     ? await db.query(
-        'SELECT * FROM demand_misses WHERE type = $1 ORDER BY requested_count DESC, last_seen DESC LIMIT $2',
+        `SELECT * FROM demand_misses WHERE type = $1 AND ${unmet} ORDER BY requested_count DESC, last_seen DESC LIMIT $2`,
         [type, capped]
       )
     : await db.query(
-        'SELECT * FROM demand_misses ORDER BY requested_count DESC, last_seen DESC LIMIT $1',
+        `SELECT * FROM demand_misses WHERE ${unmet} ORDER BY requested_count DESC, last_seen DESC LIMIT $1`,
         [capped]
       );
   return result.rows.map((r: any) => ({
