@@ -1,0 +1,61 @@
+#!/usr/bin/env node
+/**
+ * Swing watcher — weekly check on every filed outreach proposal.
+ *
+ * Reads tools/swings.json, fetches live state + newest comments from the
+ * GitHub API (no email access needed, ever), and reports in markdown.
+ * Flags anything that looks like it needs a human decision (CLA/signature
+ * requests from bots are reported, never acted on automatically).
+ */
+import { readFileSync, appendFileSync } from 'fs';
+import { dirname, join } from 'path';
+import { fileURLToPath } from 'url';
+
+const GH = 'https://api.github.com';
+const swings = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'swings.json'), 'utf8'));
+
+async function gh(path) {
+  const headers = { accept: 'application/vnd.github+json', 'user-agent': 'factorium-swing-watch' };
+  if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  const res = await fetch(`${GH}${path}`, { headers });
+  const text = await res.text();
+  let json = null;
+  try { json = JSON.parse(text); } catch {}
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return json;
+}
+
+function clean(s) { return String(s || '').replace(/\s+/g, ' ').slice(0, 180); }
+
+async function main() {
+  const lines = ['## Swing watch (filed proposals)', ''];
+  let needsHuman = 0;
+  for (const s of swings) {
+    try {
+      const item = s.kind === 'pr' ? await gh(`/repos/${s.repo}/pulls/${s.number}`)
+                                   : await gh(`/repos/${s.repo}/issues/${s.number}`);
+      const state = item.merged ? 'MERGED' : item.state;
+      const comments = await gh(`/repos/${s.repo}/issues/${s.number}/comments?per_page=100`).catch(() => []);
+      const latest = comments[comments.length - 1];
+      let note = `comments=${comments.length}`;
+      if (latest) {
+        note += ` last by ${latest.user?.login}: ${clean(latest.body)}`;
+        if (/sign.*(CLA|license)|license agreement/i.test(latest.body || '')) {
+          needsHuman++;
+          note += ' **[NEEDS-HUMAN: signature/form requested — not acted on automatically]**';
+        }
+      }
+      lines.push(`- ${state} ${s.repo} #${s.number} <${s.url}> — ${note}`);
+    } catch (e) {
+      lines.push(`- ERROR checking ${s.repo} #${s.number}: ${e.message}`);
+    }
+  }
+  lines.push('');
+  lines.push(`Needs-human flags this run: ${needsHuman}. Closed = finished, no reply needed. Open+silent = still waiting.`);
+  lines.push('');
+  const md = lines.join('\n');
+  if (process.env.REPORT_FILE) appendFileSync(process.env.REPORT_FILE, md);
+  console.log(md);
+}
+
+main().catch((e) => { console.error(`[watch] ERROR: ${e.message}`); process.exitCode = 1; });

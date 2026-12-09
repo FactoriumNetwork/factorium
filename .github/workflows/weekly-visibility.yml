@@ -51,6 +51,12 @@ jobs:
           REPORT_FILE: report.md
         run: node tools/validate-candidates.mjs --from-json candidates.json --limit 3
 
+      - name: Swing watch — state of every filed proposal (no email involved)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPORT_FILE: report.md
+        run: node tools/watch-swings.mjs
+
       - name: File report on the standing weekly issue
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
