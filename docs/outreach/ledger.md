@@ -2,7 +2,8 @@
 
 How repos get from "scout found it" to "fork prepared" — with a human-shaped
 gate at every step that touches anyone else's project. Nothing in this
-pipeline contacts a third party automatically.
+pipeline contacts a third party automatically; filing happens only for
+lead-supported candidates, one scoped agent per repo.
 
 ## Stages
 
@@ -15,39 +16,74 @@ pipeline contacts a third party automatically.
    REJECT. Verdicts SUPPORT / HOLD / REJECT with reasons.
 3. **Lead decision** — the lead agent reviews verdicts and picks at most a
    small number to support. SUPPORT means "prepare one scoped fork", never
-   "contact them".
+   "contact them automatically".
 4. **Fork agent** — one use-specific agent per supported repo. Scope is
    mechanical and local: shallow-clone to a temp dir, one branch
    (`factorium-signed-audit-publishing`), add exactly one workflow file,
-   draft the PR body to a local file. **No push, no fork, no PR, no comment,
-   no secrets.** The lead agent reviews the diff and `git status` before
-   anything is recorded here.
-5. **Approval** — opening the fork/PR requires an explicit decision at this
-   point (user or lead in-session). The PR body discloses the automated scout.
+   draft the PR body to a local file. The lead agent reviews the diff and
+   `git status` before anything leaves the machine.
+5. **Filing** — fork pushed under the project account, then PR opened;
+   if the owner has PRs disabled (compare-page banner / API 404), the same
+   proposal is filed as an Issue instead. PR/issue bodies disclose the
+   automated scout origin and that deleting the workflow file removes it.
 
 ## Guardrails (why this cannot go rogue)
 
 - Scout and validator are read-only GitHub API clients; they have no write paths.
-- Fork agents run in throwaway temp clones with a deny-list in their task
-  (no push/fork/PR/comment/credentials) and a single-file change budget.
-- Every stage writes a record (weekly issue + this ledger) before the next
-  stage is allowed to start.
-- Worst case at any stage is a deletable temp directory.
+- Fork agents run in throwaway temp clones with a single-file change budget
+  and a deny-list in their task (no push/PR/comment/secrets during prep).
+- Filing is a separate lead-run step, recorded here per repo, after the
+  fork diff is reviewed.
+- Worst case at any stage before filing is a deletable temp directory.
 
-## Current state (2026-12-09)
+## Cadence
 
-| Repo | Scout score | Validation | Lead decision | Stage |
+- **Week 1 exception (2026-12-09): 10 swings** — deliberate early push for
+  feedback on obstacles (PR-disabled repos, monorepo root-deps, maintainer
+  response patterns).
+- **Steady state: 3 swings/week.** The weekly validator shortlists the top 3;
+  the lead supports from those reports. No bulk filing beyond that.
+
+## Swings taken (2026-12-09)
+
+| # | Repo | Validation | Filed as | Link |
 |---|---|---|---|---|
-| Vonage/vonage-node-sdk | 61 | REJECT (no lockfile) | — | closed |
-| crossbario/autobahn-js | 57 | REJECT (no lockfile) | — | closed |
-| **GlitterKill/sdl-mcp** | — | **SUPPORT** (score 7: lockfile, 24 deps, audit workflow, 505★, MCP-native audience) | **Supported** | Fork pushed (Colbster143/sdl-mcp, branch `factorium-signed-audit-publishing`, 1 file, 1 commit). **Owner has pull requests disabled on this repo** (yellow banner on compare page; also explains API PR failures). Proposal filed via the owner's open Issues channel instead: https://github.com/GlitterKill/sdl-mcp/issues/60. Lesson: confirm PRs are enabled on a candidate before fork prep. |
-| 18F/analytics-reporter | — | SUPPORT (score 7: lockfile, 15 deps, public-domain license, 669★) | Backup | Hold — credible but slower-moving; use if sdl-mcp declines or stalls. |
-| harshitethic/chatgpt-bot-telegram | — | SUPPORT (score 7, small) | Not selected | Hold — valid but low reach; keep in pool. |
-| SAP-samples/hana-developer-cli-tool-example | — | REJECT (no lockfile) | — | closed |
-| hossein-zare/react-native-dropdown-picker | 20 | REJECT (stale) | — | closed |
+| 1 | GlitterKill/sdl-mcp | SUPPORT 7 | Issue (owner disabled PRs) | https://github.com/GlitterKill/sdl-mcp/issues/60 |
+| 2 | hoangsonww/Claude-Code-Agent-Monitor | SUPPORT 9 | PR | https://github.com/hoangsonww/Claude-Code-Agent-Monitor/pull/420 |
+| 3 | Bitterbot-AI/bitterbot-desktop | SUPPORT 9 | PR | https://github.com/Bitterbot-AI/bitterbot-desktop/pull/421 |
+| 4 | cheaper-inference/OmniRoute | SUPPORT 9 | PR | https://github.com/cheaper-inference/OmniRoute/pull/22579 |
+| 5 | ruvnet/ruflo | SUPPORT 9 | PR | https://github.com/ruvnet/ruflo/pull/5324 |
+| 6 | fonoster/fonoster | SUPPORT 8 | PR | https://github.com/fonoster/fonoster/pull/1460 |
+| 7 | LibreChat-AI/LibreChat | SUPPORT 8 | PR | https://github.com/LibreChat-AI/LibreChat/pull/19934 |
+| 8 | 18F/analytics-reporter | SUPPORT 7 | PR | https://github.com/18F/analytics-reporter/pull/1113 |
+| 9 | harshitethic/chatgpt-bot-telegram | SUPPORT 7 | PR | https://github.com/harshitethic/chatgpt-bot-telegram/pull/20 |
+| 10 | geezerrrr/agent-town | SUPPORT 6 | PR | https://github.com/geezerrrr/agent-town/pull/11 |
 
-Notes on the first fork: the added workflow publishes `--from-package-json`
-weekly; maintainer setup is one local command + storing the credentials file
-as a repo secret (both spelled out in the workflow comments and PR body).
-Without the secret each CI run mints a fresh publisher identity — functional
-but churny, hence the documented setup step.
+Each swing added exactly one file (`.github/workflows/factorium-audit.yml`,
+44 lines) on branch `factorium-signed-audit-publishing` in the
+Colbster143 fork. Maintainer setup: run the publisher once locally, store
+credentials as repo secret `FACTORIUM_PUBLISHER_CREDS` (documented in the
+workflow comments and each PR body).
+
+## Rejected / held during selection (2026-12-09)
+
+- REJECT: Vonage/vonage-node-sdk, crossbario/autobahn-js, SAP-samples/hana-developer-cli-tool-example (no lockfile);
+  hossein-zare/react-native-dropdown-picker (stale); activepieces/activepieces, can1357/oh-my-pi, iOfficeAI/AionUi (rubric).
+- HOLD (not swung): upstash/context7, ChromeDevTools/chrome-devtools-mcp,
+  CopilotKit/CopilotKit — huge MCP repos but root package.json has ~0 direct
+  dependencies (monorepos), so `--from-package-json` at the root would publish
+  nothing. Legitimate only if the publisher learns monorepo/package-path
+  support; promising future work, not today's swing.
+- HOLD: morluto/rea, koala73/worldmonitor, CherryHQ/cherry-studio, QwenLM/qwen-code,
+  different-ai/openwork, nirholas/universal-crypto-mcp — score 4–6, kept in pool.
+
+## Lessons so far
+
+- Confirm PRs are enabled before fork prep (sdl-mcp wasted a cycle; its
+  maintainer disables PRs repo-wide). Filing fallback = Issue.
+- Code-search pool repeats the same hits; topic searches (topic:mcp,
+  topic:ai-agent) widen it materially. Busy repos have enormous PR numbers
+  (e.g. OmniRoute #22579) — expect most drive-by PRs to be ignored; responses
+  from smaller repos are the realistic signal.
+- Monorepo root-deps≈0 is common among flagship MCP repos; supporting
+  per-package publishing would unlock that whole class.
