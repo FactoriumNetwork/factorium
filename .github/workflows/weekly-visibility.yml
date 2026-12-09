@@ -38,6 +38,12 @@ jobs:
           REPORT_FILE: report.md
         run: node tools/weekly-visibility.mjs
 
+      - name: GitHub scout — find repos whose CI already runs npm audit (read-only)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPORT_FILE: report.md
+        run: node tools/github-scout.mjs --limit=10
+
       - name: File report on the standing weekly issue
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
