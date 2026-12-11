@@ -87,3 +87,11 @@ workflow comments and each PR body).
   from smaller repos are the realistic signal.
 - Monorepo root-deps≈0 is common among flagship MCP repos; supporting
   per-package publishing would unlock that whole class.
+- **Pin the publisher to an immutable commit SHA in every fork workflow**
+  (added 2026-12-11). First substantive maintainer feedback came from
+  ruvnet/ruflo nightly triage: running unpinned third-party code from a
+  GitHub branch ref in CI, plus holding a secret, is a supply-chain trust
+  decision. Response pushed: workflow now pins
+  `github:FactoriumNetwork/factorium#ab5aa84d2939d371dda94391dc9c669c16acb03a`
+  and a reply was posted on the PR. Future fork prep must pin the then-current
+  Factorium main SHA; a future pinned npm release would be cleaner still.
