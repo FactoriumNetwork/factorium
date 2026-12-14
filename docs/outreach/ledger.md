@@ -26,6 +26,15 @@ lead-supported candidates, one scoped agent per repo.
    if the owner has PRs disabled (compare-page banner / API 404), the same
    proposal is filed as an Issue instead. PR/issue bodies disclose the
    automated scout origin and that deleting the workflow file removes it.
+6. **Follow-up** (`tools/follow-up.mjs`, weekly, first section of the report) —
+   reads every filed proposal, classifies what arrived (human comments, bot
+   reviews, inline findings with severity, CLA requests), and says per item
+   whether it is open, fixed on the branch but unacknowledged, or answered.
+   Stateless by design: no "already seen" marker, so a failed run cannot
+   swallow an item; unresolved items re-print every week until answered.
+   Owner context and CLA decisions live in `tools/swing-notes.json`.
+   Canonical fork workflow for new swings:
+   `docs/outreach/factorium-audit.workflow.yml`.
 
 ## Guardrails (why this cannot go rogue)
 

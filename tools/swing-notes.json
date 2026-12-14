@@ -1,0 +1,16 @@
+{
+  "note": "Owner-maintained context for the follow-up watch. Keyed by repo#number. 'note' is shown under any proposal that needs a reply, so the weekly report says what was already done instead of just repeating the finding. 'cla': 'declined' suppresses CLA re-reminders after a decision not to sign. Keep these short and dated; the follow-up script never writes here.",
+  "hoangsonww/Claude-Code-Agent-Monitor#420": {
+    "note": "Maintainer was right: bin.factorium pointed at dist/, which is not in Git, so a clean install had no executable. Fixed in 1.0.10 (prepare hook), verified by installing the pinned commit into an empty directory. Reply drafted 2026-12-14, waiting on the owner's approval to post.",
+    "cla": "declined"
+  },
+  "ruvnet/ruflo#5324": {
+    "note": "Nightly triage asked for an immutable revision instead of a moving branch ref. Workflow pinned to ab5aa84 and a reply was posted 2026-12-11."
+  },
+  "cheaper-inference/OmniRoute#22579": {
+    "note": "CodeRabbit found a missing publisher executable, unpinned action refs against their zizmor ratchet, and title/body convention misses. Workflow rebuilt (pinned commit, SHA-pinned actions, explicit build in RUNNER_TEMP, --max-specs 40); title and body corrected; reply posted 2026-12-14."
+  },
+  "LibreChat-AI/LibreChat#19934": {
+    "note": "Closed by the project's own automation 5 minutes after filing, not by a human decision. No action, no re-file."
+  }
+}

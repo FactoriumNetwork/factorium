@@ -1,8 +1,10 @@
 name: Weekly visibility + outreach agent
 
-# Every Monday: run the outreach agent (fulfils unmet demand, publishes a
-# signed weekly snapshot), audit how visible Factorium is to agents, and file
-# the combined report as a comment on a standing GitHub issue. Needs no human.
+# Every Monday: read every filed proposal and say what still needs a reply
+# (first section, because that is the only part that costs anything), then run
+# the outreach agent (fulfils unmet demand, publishes a signed weekly
+# snapshot), audit how visible Factorium is to agents, and file the combined
+# report as a comment on a standing GitHub issue. Needs no human.
 
 on:
   schedule:
@@ -30,6 +32,12 @@ jobs:
           npm ci
           npm run build
 
+      - name: Follow-up watch — reviews, replies, and what still needs a decision
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPORT_FILE: report.md
+        run: node tools/follow-up.mjs
+
       - name: Outreach agent — fulfil demand, publish weekly snapshot
         env:
           FACTORIUM_OUTREACH_CREDS_JSON: ${{ secrets.FACTORIUM_OUTREACH_CREDS }}
@@ -54,22 +62,18 @@ jobs:
           REPORT_FILE: report.md
         run: node tools/validate-candidates.mjs --from-json candidates.json --limit 3
 
-      - name: Swing watch — state of every filed proposal (no email involved)
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPORT_FILE: report.md
-        run: node tools/watch-swings.mjs
-
       - name: File report on the standing weekly issue
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          TODAY="$(date -u '+%A %d %B %Y')"
+          WEEK="$(date -u '+%G-W%V')"
           {
-            echo "# Weekly visibility report"
+            echo "# Weekly report — ${TODAY} (${WEEK})"
             echo ""
-            echo "Posted automatically every Monday by the weekly workflow"
-            echo "(outreach agent run + visibility audit). Latest run below."
+            echo "Posted automatically every Monday by the weekly workflow."
+            echo "Follow-ups come first, because an unanswered review is the only thing here that costs anything."
             echo ""
             cat report.md
           } > issue-body.md
