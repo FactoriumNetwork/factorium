@@ -21,7 +21,7 @@ import { dirname, join, resolve } from 'path';
 import { pathToFileURL } from 'url';
 import { canonicalAttestationPayload, generateVerifierKeypair, signPayload, verifyPayload } from '../trust/signing.js';
 
-export const VERSION = '1.0.9';
+export const VERSION = '1.0.10';
 const DEFAULT_BASE_URL = 'https://factorium.network';
 const REGISTRY = 'https://registry.npmjs.org';
 
@@ -335,17 +335,18 @@ export async function publishOne(raw: string, opts: PublishOptions, creds: Publi
     if (/already exists/i.test(errText)) {
       const q = await api(opts.baseUrl, 'GET', `/attestations?subject=${encodeURIComponent(audit.subject)}&verifierId=${encodeURIComponent(creds.agentId)}&limit=5`);
       const found = q.json?.attestations?.[0];
-      log(`[skip] ${audit.subject} already published by you${found ? ` (${found.id})` : ''}`);
+      log(`[skip] ${audit.subject} already published by you and this server did not refresh it${found ? ` (${found.id})` : ''}. Servers from 1.0.10 on refresh in place; an older server just skips.`);
       return { ...base, ok: true, skipped: true, id: found?.id || null };
     }
     return { ...base, ok: false, error: `HTTP ${res.status}: ${errText}` };
   }
   const att = res.json;
+  const refreshed = Boolean(att.refreshedAt);
   const v = await api(opts.baseUrl, 'GET', `/attestations/${att.id}/verify`);
   const signatureValid = v.json?.signatureValid === true;
-  log(`[ok] ${audit.subject} -> ${att.id} (signature ${signatureValid ? 'valid' : 'INVALID'})`);
+  log(`[${refreshed ? 'refreshed' : 'ok'}] ${audit.subject} -> ${att.id} (signature ${signatureValid ? 'valid' : 'INVALID'}${refreshed ? ', replaced the earlier record in place' : ''})`);
   log(`     Verify: ${opts.baseUrl}/attestations/${att.id}/verify`);
-  return { ...base, ok: signatureValid, id: att.id, signatureValid, verifyUrl: `${opts.baseUrl}/attestations/${att.id}/verify` };
+  return { ...base, ok: signatureValid, id: att.id, signatureValid, refreshed, verifyUrl: `${opts.baseUrl}/attestations/${att.id}/verify` };
 }
 
 export async function main(argv: string[] = process.argv): Promise<void> {

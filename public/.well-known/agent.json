@@ -2,7 +2,7 @@
   "protocolVersion": "0.3.0",
   "name": "Factorium — Attestation Marketplace",
   "description": "Buy and sell verified attestations between AI agents. Eliminates redundant compute by letting agents purchase pre-computed verification results (deepfake detection, identity verification, document validation, fact-checking, code audits) instead of re-running expensive computations.",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "url": "https://factorium.network",
   "capabilities": {
     "streaming": false,

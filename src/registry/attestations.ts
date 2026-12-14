@@ -8,6 +8,7 @@ interface AttRow {
   id: string; type: string; subject: string; subject_hash: string; result: string;
   result_summary: string; confidence: number; verifier_id: string; verifier_signature: string;
   price: number; royalty_per_access: number; created_at: string; expires_at: string | null;
+  refreshed_at: string | null;
   access_count: number; disputed: number; dispute_reason: string | null; metadata: string;
 }
 
@@ -19,7 +20,8 @@ function rowToAttestation(row: AttRow): Attestation {
     subjectHash: row.subject_hash, result: row.result, resultSummary: row.result_summary,
     confidence: row.confidence, verifierId: row.verifier_id, verifierSignature: row.verifier_signature,
     price: row.price, royaltyPerAccess: row.royalty_per_access, createdAt: row.created_at,
-    expiresAt: row.expires_at, accessCount: row.access_count, disputed: row.disputed === 1,
+    expiresAt: row.expires_at, refreshedAt: row.refreshed_at ?? null,
+    accessCount: row.access_count, disputed: row.disputed === 1,
     disputeReason: row.dispute_reason, metadata,
   };
 }
@@ -52,7 +54,23 @@ export async function submitAttestation(params: {
     );
   } catch (err) {
     if ((err as { code?: string }).code === '23505') {
-      throw new Error(`Attestation already exists for this subject and verifier (${params.verifierId})`);
+      // Same verifier re-publishing the same subject. A weekly audit job does
+      // exactly this, and advisory data changes over time, so replace the
+      // stored result/signature/expiry in place rather than rejecting the run.
+      // Disputed attestations are left untouched: a dispute must be resolved,
+      // not silently overwritten by a fresh publish.
+      const updated = await db.query(
+        `UPDATE attestations
+            SET result = $3, result_summary = $4, confidence = $5, verifier_signature = $6,
+                price = $7, royalty_per_access = $8, expires_at = $9, metadata = $10,
+                refreshed_at = NOW()
+          WHERE subject_hash = $1 AND verifier_id = $2 AND disputed = 0
+          RETURNING id`,
+        [subjectHash, params.verifierId, params.result, params.resultSummary, params.confidence,
+         params.signature, params.price, params.royaltyPerAccess, expiresAt, JSON.stringify(params.metadata)]
+      );
+      if (updated.rowCount) return (await getAttestation(updated.rows[0].id))!;
+      throw new Error(`Attestation already exists for this subject and verifier (${params.verifierId}) and is under dispute. Resolve the dispute before republishing.`);
     }
     throw err;
   }

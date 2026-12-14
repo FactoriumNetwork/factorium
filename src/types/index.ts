@@ -40,6 +40,8 @@ export interface Attestation {
   royaltyPerAccess: number;
   createdAt: string;
   expiresAt: string | null;
+  /** Set only when an existing (verifier, subject) attestation was re-published. */
+  refreshedAt?: string | null;
   accessCount: number;
   disputed: boolean;
   disputeReason: string | null;

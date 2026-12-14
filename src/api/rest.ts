@@ -47,7 +47,7 @@ const OPENAPI_SPEC = {
       'Decentralized marketplace where AI systems buy and sell verified attestations. ' +
       'Eliminate redundant compute: query pre-computed verification results, buy them instead of re-running them, ' +
       'and earn royalties when others buy yours. 10% marketplace fee, 10x verifier stake requirement.',
-    version: '1.0.9',
+    version: '1.0.10',
     contact: { name: 'Factorium', url: 'https://factorium.network' },
   },
   servers: [{ url: 'https://factorium.network', description: 'Production' }],
@@ -465,7 +465,7 @@ export function createAPI(): express.Express {
   // --- API specs ---
 
   app.get('/openapi.json', (_req, res) => { res.json(OPENAPI_SPEC); });
-  app.get('/health', (_req, res) => { res.json({ status: 'ok', protocol: 'factorium', version: '1.0.9', mcp: '/mcp' }); });
+  app.get('/health', (_req, res) => { res.json({ status: 'ok', protocol: 'factorium', version: '1.0.10', mcp: '/mcp' }); });
 
   // x402 payment configuration discovery (public; never includes secrets)
   app.get('/x402/info', (_req, res) => { res.json(getX402Info()); });
@@ -694,8 +694,15 @@ export function createAPI(): express.Express {
         return;
       }
       const attestation = await submitAttestation({ ...validated, verifierId: agent.agentId });
-      await logActivity('attestation_submitted', `${attestation.type}: ${attestation.resultSummary.slice(0, 80)}`, agent.agentId);
-      res.status(201).json(attestation);
+      const refreshed = Boolean(attestation.refreshedAt);
+      await logActivity(
+        refreshed ? 'attestation_refreshed' : 'attestation_submitted',
+        `${attestation.type}: ${attestation.resultSummary.slice(0, 80)}`,
+        agent.agentId
+      );
+      // 200 for a refresh of an existing record, 201 for a brand-new one, so a
+      // publisher can tell the difference without a second request.
+      res.status(refreshed ? 200 : 201).json(attestation);
     } catch (err) { res.status(400).json({ error: String(err) }); }
   });
 

@@ -220,6 +220,12 @@ export async function initDatabase(): Promise<void> {
     ALTER TABLE verifiers ADD COLUMN IF NOT EXISTS platform_owned BOOLEAN NOT NULL DEFAULT FALSE;
     ALTER TABLE transactions ADD COLUMN IF NOT EXISTS credit_amount REAL NOT NULL DEFAULT 0;
   `);
+
+  // Re-publishing the same subject from the same verifier refreshes the record
+  // in place (new result, new signature, new expiry) instead of being rejected.
+  // refreshed_at records when that last happened; created_at stays the first
+  // publication, so buyers can see both age and freshness.
+  await db.query(`ALTER TABLE attestations ADD COLUMN IF NOT EXISTS refreshed_at TIMESTAMPTZ`);
   const creditsSplit = await db.query(
     `INSERT INTO platform_settings (key, value) VALUES ('credits_split_v1', 'done')
      ON CONFLICT (key) DO NOTHING RETURNING key`
