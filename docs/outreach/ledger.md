@@ -95,3 +95,40 @@ workflow comments and each PR body).
   `github:FactoriumNetwork/factorium#ab5aa84d2939d371dda94391dc9c669c16acb03a`
   and a reply was posted on the PR. Future fork prep must pin the then-current
   Factorium main SHA; a future pinned npm release would be cleaner still.
+
+- **A Git install did not build** (found 2026-12-14 by hoangsonww on
+  Claude-Code-Agent-Monitor #420, then independently by CodeRabbit on
+  OmniRoute #22579). `bin.factorium` pointed at `dist/...`, `dist/` is
+  gitignored, and no `prepare` hook existed, so `npx --package=github:...`
+  had no executable to run on a clean runner. Fixed in 1.0.10 with a
+  `prepare` script. Verified by installing the pinned commit into an empty
+  directory: `dist` was built and `publish.js --version` printed 1.0.10.
+
+- **Some repos set `ignore-scripts=true`** (OmniRoute #22579). A `prepare`
+  hook cannot be relied on there, because npm config is read from the
+  checkout. Canonical workflow therefore clones Factorium into `$RUNNER_TEMP`,
+  verifies the SHA with `git rev-parse`, runs `npm install --ignore-scripts`
+  + `npm run build`, and invokes `node dist/src/publisher/publish.js`
+  directly. Canonical file: `docs/outreach/factorium-audit.workflow.yml`.
+
+- **Republishing the same subject used to be skipped**, so changed advisory
+  data never replaced the old record and the 30-day expiry never renewed
+  (CodeRabbit, Claude-Code-Agent-Monitor #420). Fixed in 1.0.10: a submit from
+  the same verifier for the same subject updates result, summary, signature,
+  price, metadata and expiry in place, sets `refreshed_at`, returns 200
+  instead of 201, and the CLI prints `[refreshed]`. Disputed records are
+  never overwritten. Verified live twice with the outreach identity: same
+  attestation id, signature still valid.
+
+- **Repo conventions are review gates, not style notes.** OmniRoute #22579
+  failed CodeRabbit pre-merge checks on (a) PR title not Conventional Commits,
+  (b) PR body not matching the repo template, (c) `actions/*` tag refs adding
+  `unpinned-uses` findings to a zizmor ratchet that blocks on any increase.
+  All three are free to satisfy in advance. Check `.github/pull_request_template.md`,
+  recent merge titles, and any `zizmor` / `check:workflows` config before prep;
+  pin action refs to full commit SHAs in every fork workflow.
+
+- **Large dependency trees need a cap.** OmniRoute has 105 direct deps; an
+  uncapped `--from-package-json` would write 105 attestations per run and
+  bloat the marketplace with low-value rows. `--max-specs <n>` (1.0.10) bounds
+  a run and always announces the truncation. Use 40 in fork workflows.
