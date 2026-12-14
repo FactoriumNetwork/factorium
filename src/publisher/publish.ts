@@ -35,6 +35,7 @@ export interface PublishOptions {
   baseUrl: string; name: string; endpoint?: string; price: number; stake: number;
   credentialsPath: string; dryRun: boolean; json: boolean; forceNew: boolean;
   expiresInSeconds: number | null; fromPackageJson: boolean; includeDev: boolean; projectDir: string;
+  maxSpecs: number | null;
 }
 
 export function parseNpmSpec(raw: string): NpmSpec {
@@ -253,6 +254,7 @@ Options:
   --dry-run               Audit and sign locally; create no account, post nothing
   --force-new             Ignore saved credentials and create a new publisher identity
   --include-dev           With --from-package-json, also publish devDependencies
+  --max-specs <n>         Publish at most n specs per run (default: no limit)
   --json                  Machine-readable output on stdout (logs go to stderr)
 
 First run creates an agent + verifier automatically. Your ed25519 private key
@@ -273,6 +275,7 @@ function parseArgs(argv: string[]): Parsed {
     name: 'npm audit publisher', price: 10, stake: 0,
     credentialsPath: defaultCredentialsPath(), dryRun: false, json: false, forceNew: false,
     expiresInSeconds: 30 * 86400, fromPackageJson: false, includeDev: false, projectDir: process.cwd(),
+    maxSpecs: null,
   };
   let limit = 25; let type: string | undefined;
   const specs: string[] = [];
@@ -300,6 +303,12 @@ function parseArgs(argv: string[]): Parsed {
       case '--force-new': opts.forceNew = true; break;
       case '--from-package-json': opts.fromPackageJson = true; break;
       case '--include-dev': opts.includeDev = true; break;
+      case '--max-specs': {
+        const v = Number(next());
+        if (!Number.isInteger(v) || v < 1) throw new Error('--max-specs must be a whole number >= 1');
+        opts.maxSpecs = v;
+        break;
+      }
       default:
         if (a.startsWith('-')) throw new Error(`Unknown option ${a} (try --help)`);
         specs.push(a);
@@ -372,6 +381,12 @@ export async function main(argv: string[] = process.argv): Promise<void> {
   if (opts.fromPackageJson) allSpecs.push(...collectSpecsFromProject(opts.projectDir, opts.includeDev));
   const unique = [...new Set(allSpecs)];
   if (!unique.length) throw new Error('Nothing to publish. Pass a spec like npm:lodash@4.17.21 or use --from-package-json.');
+  // Large repos can carry 100+ direct dependencies. A cap keeps a scheduled run
+  // short and its write volume predictable; it is opt-in and always announced.
+  const specsToPublish = opts.maxSpecs ? unique.slice(0, opts.maxSpecs) : unique;
+  if (specsToPublish.length < unique.length) {
+    log(`[factorium] --max-specs ${opts.maxSpecs}: publishing ${specsToPublish.length} of ${unique.length} specs this run.`);
+  }
 
   let creds: PublisherCreds | null = null;
   if (!opts.dryRun) {
@@ -385,7 +400,7 @@ export async function main(argv: string[] = process.argv): Promise<void> {
   }
 
   const results: any[] = [];
-  for (const s of unique) {
+  for (const s of specsToPublish) {
     try {
       results.push(await publishOne(s, opts, creds, log));
     } catch (e: any) {
