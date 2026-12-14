@@ -247,6 +247,22 @@ async function main() {
     const names = newFilings.length <= 4 ? ` (${newFilings.map((r) => `${r.repo} #${r.number}`).join(', ')})` : ' — all listed below';
     lines.push(`Proposals filed in the last 7 days: ${newFilings.length}${names}.`);
   }
+
+  // The agreed validation window. Printed every week, and promoted to a
+  // decision notice on the due date, so the deadline cannot be forgotten.
+  const review = loadJson('review-date.json', null);
+  if (review?.reviewDue) {
+    const dueMs = new Date(`${review.reviewDue}T00:00:00Z`).getTime();
+    const daysLeft = Math.ceil((dueMs - Date.now()) / 86400000);
+    if (daysLeft > 0) {
+      lines.push(`Eight week review: due ${review.reviewDue} (${daysLeft} day${daysLeft === 1 ? '' : 's'} away). The question then: ${review.question}`);
+    } else {
+      lines.push(`**Eight week review is due now (${review.reviewDue}).** Write the assessment to docs/outreach/eight-week-review.md before doing anything else this week.`);
+      for (const s of review.signalsThatCount || []) lines.push(`- counts as a signal: ${s}`);
+      lines.push(`- does not count: ${(review.signalsThatDoNotCount || []).join('; ')}.`);
+      if (review.stopRule) lines.push(`- agreed rule: ${review.stopRule}`);
+    }
+  }
   lines.push('');
 
   lines.push('### Needs a reply or a decision');

@@ -53,6 +53,27 @@ lead-supported candidates, one scoped agent per repo.
 - **Steady state: 3 swings/week.** The weekly validator shortlists the top 3;
   the lead supports from those reports. No bulk filing beyond that.
 
+## Validation window (agreed 2026-12-14)
+
+Eight weeks, 2026-12-14 to **2027-02-08**. Source of truth is
+`tools/review-date.json`; the follow-up watch prints it weekly and promotes it
+to a decision notice on the due date, so the deadline cannot be lost.
+
+Only these count as a signal: independent use (a demand-board entry, query, or
+purchase from anyone who is not the platform), a maintainer merging the
+proposed workflow or adapting the idea in their own project, or real money from
+someone other than the owner. Repeat use by the same outside party is the only
+strong signal.
+
+These explicitly do not count: our own attestations and snapshots, trial
+credits, signups our own tooling created, bot reviews, CI results, and weekly
+report activity. Any number that grows because we ran something is not
+evidence.
+
+Agreed rule: zero signals across eight weeks of steady weekly runs means stop
+investing time and keep the code as a portfolio piece. The written assessment
+goes to `docs/outreach/eight-week-review.md` either way.
+
 ## Swings taken (2026-12-09)
 
 | # | Repo | Validation | Filed as | Link |

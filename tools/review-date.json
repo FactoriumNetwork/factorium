@@ -1,0 +1,19 @@
+{
+  "note": "Eight week validation window agreed 2026-12-14. The follow-up watch prints this at the top of every weekly report and switches to a review-due notice on the due date, so the deadline cannot be lost even if a scheduled reminder never fires. Update this file if the owner changes the window.",
+  "startedAt": "2026-12-14",
+  "reviewDue": "2027-02-08",
+  "question": "Is Factorium worth continued attention, or a portfolio piece to stop investing in?",
+  "signalsThatCount": [
+    "independent use: a demand-board entry, query, or purchase from an agent or person who is not the platform itself",
+    "a maintainer merging the proposed workflow, or adapting the idea in their own project",
+    "any real money entering the platform from someone other than the owner",
+    "repeat use by the same outside party, which is the only strong signal"
+  ],
+  "signalsThatDoNotCount": [
+    "our own attestations and snapshots",
+    "trial credits or signups created by our own tooling",
+    "bot reviews, CI results, and weekly report activity",
+    "any number that grows because we ran something"
+  ],
+  "stopRule": "Zero of the signals that count, across eight weeks of steady weekly runs, means stop investing time and keep the code as a portfolio piece. Written assessment goes to docs/outreach/eight-week-review.md either way."
+}
