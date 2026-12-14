@@ -30,12 +30,16 @@ function clean(s) { return String(s || '').replace(/\s+/g, ' ').slice(0, 180); }
 async function main() {
   const lines = ['## Swing watch (filed proposals)', ''];
   let needsHuman = 0;
+  const counts = { open: 0, closed: 0, merged: 0 };
+  let humanReplies = 0;
   for (const s of swings) {
     try {
       const item = s.kind === 'pr' ? await gh(`/repos/${s.repo}/pulls/${s.number}`)
                                    : await gh(`/repos/${s.repo}/issues/${s.number}`);
       const state = item.merged ? 'MERGED' : item.state;
+      counts[state.toLowerCase()] = (counts[state.toLowerCase()] || 0) + 1;
       const comments = await gh(`/repos/${s.repo}/issues/${s.number}/comments?per_page=100`).catch(() => []);
+      humanReplies += comments.filter((c) => c.user?.login && !c.user.login.endsWith('[bot]') && c.user.login !== 'Colbster143').length;
       const latest = comments[comments.length - 1];
       let note = `comments=${comments.length}`;
       if (latest) {
@@ -52,6 +56,7 @@ async function main() {
     }
   }
   lines.push('');
+  lines.push(`In plain terms: ${counts.open || 0} proposal(s) are still waiting with no human reply yet, ${counts.closed || 0} closed, ${counts.merged || 0} merged, and ${humanReplies} human comment(s) have arrived in total. Silence from busy projects is normal; a human reply is the only thing that changes anything here, and any such reply is flagged above.`);
   lines.push(`Needs-human flags this run: ${needsHuman}. Closed = finished, no reply needed. Open+silent = still waiting.`);
   lines.push('');
   const md = lines.join('\n');

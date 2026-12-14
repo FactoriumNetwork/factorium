@@ -2,25 +2,59 @@
 /**
  * GitHub scout — read-only discovery of repos where Factorium is a natural fit.
  *
- * Best-fit signal: a TypeScript/JavaScript repo whose CI already runs
- * `npm audit`. Those maintainers already pay the compute cost Factorium
- * removes, so publishing their audit result (signed, timestamped, reusable)
- * is a genuine improvement, not a cold pitch.
+ * Best-fit signal: a TypeScript/JavaScript repo whose CI already runs a
+ * dependency audit (`npm audit` / `pnpm audit`). Those maintainers already pay
+ * the recompute cost Factorium removes, so publishing their audit result
+ * (signed, timestamped, reusable) is a genuine improvement, not a cold pitch.
+ *
+ * Loop-breaking (added 2026-12-14 after the pool repeated weekly):
+ *   - Multiple search angles (code search for npm/pnpm audit workflows plus
+ *     topic searches for MCP / AI-agent repos), not one repeated query.
+ *   - A rotating star band by ISO week, so different popularity tiers surface
+ *     on different weeks.
+ *   - Recently pushed repos only for the topic searches (last 45 days), which
+ *     is where genuinely new projects appear.
+ *   - Hard skips by name: already-swung repos (tools/swings.json) and
+ *     lead-validated rejects (tools/scout-exclusions.json) are never
+ *     re-suggested. The report states how many were skipped.
+ *   - Freshness bonus for repos created in the last 180 days.
  *
  * SAFETY: this script never comments, forks, or opens PRs. It ranks candidates
  * and drafts the suggested first step into the weekly report. Any outbound
- * contact is a separate, human-approved action (see --draft-outreach notes in
- * the report). Mass automated commenting would be treated as spam by GitHub
- * and by maintainers.
+ * contact is a separate, human-approved action.
  *
  * Auth: GITHUB_TOKEN if set (weekly workflow provides one); otherwise the
  * unauthenticated search API limits apply.
  */
-import { appendFileSync } from 'fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'fs';
+import { dirname, join } from 'path';
+import { fileURLToPath } from 'url';
 
 const GH = 'https://api.github.com';
+const here = dirname(fileURLToPath(import.meta.url));
 const LIMIT = Math.min(Number(process.argv.find((a) => a.startsWith('--limit='))?.slice(8)) || 10, 25);
 const MIN_STARS = Number(process.argv.find((a) => a.startsWith('--min-stars='))?.slice(12)) || 100;
+
+function loadSkipSet() {
+  const skip = new Map();
+  const add = (repo, reason) => { if (repo) skip.set(repo.toLowerCase(), reason); };
+  try {
+    for (const s of JSON.parse(readFileSync(join(here, 'swings.json'), 'utf8'))) add(s.repo, 'already swung');
+  } catch {}
+  try {
+    const exPath = join(here, 'scout-exclusions.json');
+    if (existsSync(exPath)) for (const e of JSON.parse(readFileSync(exPath, 'utf8')).exclude || []) add(e.repo, e.reason);
+  } catch {}
+  return skip;
+}
+
+function isoWeekNumber(date = new Date()) {
+  const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  const dayNum = (d.getUTCDay() + 6) % 7;
+  d.setUTCDate(d.getUTCDate() - dayNum + 3);
+  const firstThursday = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
+  return 1 + Math.round(((d - firstThursday) / 86400000 - 3 + ((firstThursday.getUTCDay() + 6) % 7)) / 7);
+}
 
 async function gh(path) {
   const headers = {
@@ -39,37 +73,54 @@ async function gh(path) {
 function score(repo) {
   let s = 0;
   const stars = repo.stargazers_count || 0;
-  s += Math.min(40, Math.round(Math.log10(stars + 1) * 10)); // visibility, capped
+  s += Math.min(40, Math.round(Math.log10(stars + 1) * 10));
   const pushedDays = Math.max(0, (Date.now() - new Date(repo.pushed_at).getTime()) / 86400000);
-  s += pushedDays <= 7 ? 25 : pushedDays <= 30 ? 15 : pushedDays <= 90 ? 5 : -20; // active repos respond
+  s += pushedDays <= 7 ? 25 : pushedDays <= 30 ? 15 : pushedDays <= 90 ? 5 : -20;
   if (repo.license?.spdx_id && repo.license.spdx_id !== 'NOASSERTION') s += 10;
   if ((repo.topics || []).some((t) => /agent|ai|mcp|llm|bot/i.test(t))) s += 15;
+  const ageDays = (Date.now() - new Date(repo.created_at).getTime()) / 86400000;
+  if (ageDays <= 180) s += 15; // genuinely new repos: where this week's growth is
   if (stars < MIN_STARS) s -= 30;
   return s;
 }
 
 async function main() {
-  const lines = [];
-  lines.push('## GitHub scout (read-only — no contact made)');
-  lines.push('');
-  lines.push('Repos whose CI already runs `npm audit` are the natural first fits: they pay the');
-  lines.push('recompute cost today, and a signed reusable audit is a strict improvement.');
-  lines.push('Nothing below has been contacted. Outreach, if any, is a separate approved step.');
-  lines.push('');
+  const skip = loadSkipSet();
+  const skippedNames = [];
+  const since = new Date(Date.now() - 45 * 86400000).toISOString().slice(0, 10);
+  const bands = [[100, 1000], [500, 5000], [100, 10000]];
+  const band = bands[isoWeekNumber() % bands.length];
 
-  // Code search: workflow files that run npm audit.
-  const q = encodeURIComponent('"npm audit" path:.github/workflows');
-  let codeHits = [];
-  try {
-    const r = await gh(`/search/code?q=${q}&per_page=50`);
-    codeHits = r.items || [];
-  } catch (e) {
-    lines.push(`- code search failed: ${e.message}`);
+  const queries = [
+    `search/code?q=${encodeURIComponent('"npm audit" path:.github/workflows')}&per_page=30`,
+    `search/code?q=${encodeURIComponent('"pnpm audit" path:.github/workflows')}&per_page=30`,
+    `search/repositories?q=${encodeURIComponent(`topic:mcp language:TypeScript stars:${band[0]}..${band[1]} pushed:>=${since}`)}&sort=stars&order=desc&per_page=30`,
+    `search/repositories?q=${encodeURIComponent(`topic:ai-agent language:TypeScript stars:${band[0]}..${band[1]} pushed:>=${since}`)}&sort=stars&order=desc&per_page=30`,
+  ];
+
+  const names = [];
+  const seen = new Set();
+  const errors = [];
+  for (const q of queries) {
+    try {
+      const r = await gh(`/${q}`);
+      for (const item of r.items || []) {
+        const full = item.repository?.full_name || item.full_name;
+        if (!full) continue;
+        const key = full.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        if (skip.has(key)) { skippedNames.push(`${full} (${skip.get(key)})`); continue; }
+        names.push(full);
+      }
+    } catch (e) { errors.push(e.message); }
   }
 
-  const repoNames = [...new Set(codeHits.map((i) => i.repository?.full_name).filter(Boolean))];
   const candidates = [];
-  for (const fullName of repoNames.slice(0, 30)) {
+  let attempts = 0;
+  for (const fullName of names) {
+    if (candidates.length >= LIMIT || attempts >= 45) break;
+    attempts++;
     try {
       const repo = await gh(`/repos/${fullName}`);
       if (repo.archived || repo.disabled) continue;
@@ -77,19 +128,33 @@ async function main() {
       if ((repo.language || '') !== 'TypeScript' && (repo.language || '') !== 'JavaScript') continue;
       candidates.push({ repo, points: score(repo) });
     } catch { /* skip inaccessible repos */ }
-    if (candidates.length >= LIMIT) break;
   }
   candidates.sort((a, b) => b.points - a.points);
 
-  if (!candidates.length) {
-    lines.push('- No candidate repos found this run (search limits, or none matched).');
-  }
+  const fresh = candidates.filter((c) => (Date.now() - new Date(c.repo.created_at).getTime()) / 86400000 <= 180);
+  const lines = [];
+  lines.push('## GitHub scout (read-only — no contact made)');
+  lines.push('');
+  lines.push(`Loop breaker: this run rotated search angles (star band ${band[0]}-${band[1]}, pushed since ${since}) and skipped ${skippedNames.length} repo(s) already swung or rejected by name, so this is not last week's list repeated. ${fresh.length} candidate(s) are under 180 days old.`);
+  if (errors.length) lines.push(`Search errors this run: ${errors.join('; ')}`);
+  lines.push('');
+  lines.push('Repos whose CI already runs a dependency audit are the natural first fits: they pay the');
+  lines.push('recompute cost today, and a signed reusable audit is a strict improvement.');
+  lines.push('Nothing below has been contacted. Outreach, if any, is a separate approved step.');
+  lines.push('');
+  if (!candidates.length) lines.push('- No candidate repos found this run (search limits, or none matched after skips).');
   for (const { repo, points } of candidates.slice(0, LIMIT)) {
     const pushed = String(repo.pushed_at || '').slice(0, 10);
-    lines.push(`- **${repo.full_name}** (★${repo.stargazers_count}, pushed ${pushed}, score ${points})`);
+    const ageDays = Math.round((Date.now() - new Date(repo.created_at).getTime()) / 86400000);
+    const freshTag = ageDays <= 180 ? `, new repo (${ageDays}d old)` : '';
+    lines.push(`- **${repo.full_name}** (★${repo.stargazers_count}, pushed ${pushed}${freshTag}, score ${points})`);
     lines.push(`  ${repo.description || 'No description.'}`);
     lines.push(`  Suggested first step (draft, not sent): offer a weekly CI step that publishes the`);
     lines.push(`  audit they already run as a signed Factorium attestation: \`factorium publish --from-package-json\`.`);
+  }
+  if (skippedNames.length) {
+    lines.push('');
+    lines.push(`Skipped by name: ${skippedNames.join('; ')}.`);
   }
   lines.push('');
   lines.push('Approval gate: to contact any repo above, a human picks the specific repo(s) first.');
@@ -99,12 +164,10 @@ async function main() {
   const md = lines.join('\n');
   if (process.env.REPORT_FILE) appendFileSync(process.env.REPORT_FILE, md);
   if (process.env.CANDIDATES_FILE) {
-    const { writeFileSync } = await import('fs');
-    const ranked = [...candidates].sort((a, b) => b.points - a.points);
     writeFileSync(process.env.CANDIDATES_FILE, JSON.stringify(
-      ranked.slice(0, LIMIT).map(({ repo, points }) => ({
+      candidates.slice(0, LIMIT).map(({ repo, points }) => ({
         repo: repo.full_name, url: repo.html_url, stars: repo.stargazers_count,
-        pushedAt: repo.pushed_at, license: repo.license?.spdx_id || null,
+        pushedAt: repo.pushed_at, createdAt: repo.created_at, license: repo.license?.spdx_id || null,
         description: repo.description || '', scoutScore: points,
       })), null, 2));
   }

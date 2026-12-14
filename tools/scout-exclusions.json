@@ -1,0 +1,14 @@
+{
+  "note": "Repos the scout must skip by name. Swung repos come from swings.json automatically; this file records lead-validated rejects and holds so the pool rotates instead of repeating. Maintained by the lead agent.",
+  "exclude": [
+    { "repo": "Vonage/vonage-node-sdk", "reason": "REJECT: no lockfile on default branch" },
+    { "repo": "crossbario/autobahn-js", "reason": "REJECT: no lockfile on default branch" },
+    { "repo": "SAP-samples/hana-developer-cli-tool-example", "reason": "REJECT: no lockfile on default branch" },
+    { "repo": "hossein-zare/react-native-dropdown-picker", "reason": "REJECT: stale, no audit step in CI" },
+    { "repo": "activepieces/activepieces", "reason": "REJECT: rubric score 2" },
+    { "repo": "can1357/oh-my-pi", "reason": "REJECT: rubric score 3" },
+    { "repo": "iOfficeAI/AionUi", "reason": "REJECT: rubric failed despite score" },
+    { "repo": "expatfile/next-runtime-env", "reason": "REJECT: rubric failed" },
+    { "repo": "kense-labs/nestify", "reason": "REJECT: rubric failed" }
+  ]
+}

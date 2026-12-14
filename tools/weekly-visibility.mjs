@@ -97,6 +97,7 @@ async function main() {
     `## Weekly visibility audit — ${now}`,
     '',
     `Repo version ${repoVersion}. ${warns === 0 ? 'No warnings.' : `${warns} item(s) below need attention.`}`,
+    `Bottom line: ${warns === 0 ? 'the site, registries, and discovery files are all healthy and findable by agents.' : 'the checks below say what is healthy and what is not, in the Result column. Nothing here needs action from the owner unless a FAIL appears.'}`,
     '',
     '| Area | Check | Result | Detail |',
     '|---|---|---|---|',
