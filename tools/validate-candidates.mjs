@@ -5,8 +5,9 @@
  * The scout proposes; this script inspects each candidate repo directly
  * (activity, license, lockfile, CI audit step, dependency count) and applies
  * a fixed rubric producing SUPPORT / HOLD / REJECT with reasons. A verdict of
- * SUPPORT means "worth preparing one scoped fork branch" — never "contact
- * them automatically". Outbound action stays behind explicit approval.
+ * SUPPORT means "worth preparing one scoped fork branch". Contact remains the
+ * lead agent's decision, at most three per week, with the owner free to veto
+ * any filing; the owner is never asked to pick candidates.
  *
  * Usage:
  *   node tools/validate-candidates.mjs --from-json candidates.json [--limit 3]

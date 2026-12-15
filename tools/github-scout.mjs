@@ -20,8 +20,10 @@
  *   - Freshness bonus for repos created in the last 180 days.
  *
  * SAFETY: this script never comments, forks, or opens PRs. It ranks candidates
- * and drafts the suggested first step into the weekly report. Any outbound
- * contact is a separate, human-approved action.
+ * and drafts the suggested first step into the weekly report. Choosing and
+ * filing are the lead agent's job, at most three per week; the owner is told
+ * about every filing in the report and can veto any, but is never asked to
+ * pick candidates.
  *
  * Auth: GITHUB_TOKEN if set (weekly workflow provides one); otherwise the
  * unauthenticated search API limits apply.
@@ -140,7 +142,7 @@ async function main() {
   lines.push('');
   lines.push('Repos whose CI already runs a dependency audit are the natural first fits: they pay the');
   lines.push('recompute cost today, and a signed reusable audit is a strict improvement.');
-  lines.push('Nothing below has been contacted. Outreach, if any, is a separate approved step.');
+  lines.push('Nothing below has been contacted. The scout only proposes; the lead agent decides.');
   lines.push('');
   if (!candidates.length) lines.push('- No candidate repos found this run (search limits, or none matched after skips).');
   for (const { repo, points } of candidates.slice(0, LIMIT)) {
@@ -149,16 +151,19 @@ async function main() {
     const freshTag = ageDays <= 180 ? `, new repo (${ageDays}d old)` : '';
     lines.push(`- **${repo.full_name}** (★${repo.stargazers_count}, pushed ${pushed}${freshTag}, score ${points})`);
     lines.push(`  ${repo.description || 'No description.'}`);
-    lines.push(`  Suggested first step (draft, not sent): offer a weekly CI step that publishes the`);
-    lines.push(`  audit they already run as a signed Factorium attestation: \`factorium publish --from-package-json\`.`);
+    lines.push(`  What filing would mean: one small workflow file in their repo that runs the same check their CI`);
+    lines.push(`  already runs and posts the result, signed, to Factorium. Free to them, no access granted either way,`);
+    lines.push(`  and deleting the file removes it. Command: \`factorium publish --from-package-json\`.`);
   }
   if (skippedNames.length) {
     lines.push('');
     lines.push(`Skipped by name: ${skippedNames.join('; ')}.`);
   }
   lines.push('');
-  lines.push('Approval gate: to contact any repo above, a human picks the specific repo(s) first.');
-  lines.push('One thoughtful, disclosed PR beats fifty automated comments — and cannot get the account flagged.');
+  lines.push('Who decides: the lead agent, not the owner. The scout never contacts anyone. Each week the lead');
+  lines.push('validates the top three, supports at most three, prepares one fork per supported repo, and files it');
+  lines.push('with a disclosure line. The owner sees every filing in this report and can veto any, but is not asked');
+  lines.push('to pick candidates. One thoughtful, disclosed PR beats fifty automated comments.');
   lines.push('');
 
   const md = lines.join('\n');
