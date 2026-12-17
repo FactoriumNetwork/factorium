@@ -199,7 +199,14 @@ function needsAttention(rec, item) {
 
 function label(item) {
   if (item.cla) return 'CLA/signature request';
-  if (/changes requested/.test(item.surface)) return item.human ? 'human review requesting changes' : 'bot review requesting changes';
+  if (/changes requested/.test(item.surface)) {
+    // A maintainer can mark changes requested only to hold a merge while a
+    // required check fails. Say what the text actually says.
+    if (/\b(lgtm|looks good|good to go|approved?)\b/i.test(item.summary || '')) {
+      return item.human ? 'human review: marked changes requested, wording is positive' : 'bot review: marked changes requested';
+    }
+    return item.human ? 'human review requesting changes' : 'bot review requesting changes';
+  }
   if (item.severity) return `${item.severity} finding`;
   return item.human ? 'human comment' : 'bot review';
 }
