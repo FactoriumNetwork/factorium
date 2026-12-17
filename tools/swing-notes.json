@@ -1,7 +1,7 @@
 {
   "note": "Owner-maintained context for the follow-up watch. Keyed by repo#number. 'note' is shown under any proposal that needs a reply, so the weekly report says what was already done instead of just repeating the finding. 'cla': 'declined' suppresses CLA re-reminders after a decision not to sign. Keep these short and dated; the follow-up script never writes here.",
   "hoangsonww/Claude-Code-Agent-Monitor#420": {
-    "note": "Maintainer's finding was real: bin.factorium pointed at dist/, which is not in Git, so a clean install had no executable. Fixed in 1.0.10 (prepare hook), verified by installing the pinned commit into an empty directory. Workflow also pinned to a fixed commit. Reply posted 2026-12-14: https://github.com/hoangsonww/Claude-Code-Agent-Monitor/pull/420#issuecomment-7717894039",
+    "note": "Maintainer review 2026-12-16: 'lgtm pending ci failures'. Every pipeline step passes; the only red check is 'Verify CLA signature', because the CLA was not signed. Reply drafted asking whether a signature is required for a two-file workflow-only change; if required, close rather than sign. Earlier fixes: 1.0.10 prepare hook, pinned commit in workflow, README index row.",
     "cla": "declined"
   },
   "ruvnet/ruflo#5324": {
