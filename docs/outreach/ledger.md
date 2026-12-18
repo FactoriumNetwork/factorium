@@ -162,3 +162,11 @@ workflow comments and each PR body).
   uncapped `--from-package-json` would write 105 attestations per run and
   bloat the marketplace with low-value rows. `--max-specs <n>` (1.0.10) bounds
   a run and always announces the truncation. Use 40 in fork workflows.
+
+- **Some repos refuse workflow changes from forks outright.** OmniRoute closed
+  #22579 on 2026-12-18 with a clear policy: no changes under `.github/workflows/`
+  from forks, because the workflow would call an external service. It was a
+  polite, final close with nothing to answer. Expect roughly one swing in ten to
+  die this way; it is a policy outcome, not a defect in the proposal. Do not
+  re-file. Before spending a swing, check `CONTRIBUTING.md` and recent closed
+  PRs for phrases like "from forks", "workflows", or "external service".

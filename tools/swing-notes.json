@@ -1,14 +1,15 @@
 {
-  "note": "Owner-maintained context for the follow-up watch. Keyed by repo#number. 'note' is shown under any proposal that needs a reply, so the weekly report says what was already done instead of just repeating the finding. 'cla': 'declined' suppresses CLA re-reminders after a decision not to sign. Keep these short and dated; the follow-up script never writes here.",
+  "note": "Owner-maintained context for the follow-up watch. Keyed by repo#number. 'note' is shown under any proposal that needs a reply, so the weekly report says what was already done instead of just repeating the finding. 'cla': 'declined' suppresses CLA re-reminders after a decision not to sign. 'noReply': true marks a proposal where a human comment needs no answer (policy close, informational approval) so it is reported but not listed as outstanding. Keep these short and dated; the follow-up script never writes here.",
   "hoangsonww/Claude-Code-Agent-Monitor#420": {
-    "note": "Maintainer review 2026-12-16: 'lgtm pending ci failures'. Every pipeline step passes; the only red check is 'Verify CLA signature', because the CLA was not signed. Reply posted 2026-12-17 asking whether a signature is required for a two-file workflow-only change, and saying we will close rather than sign if so: https://github.com/hoangsonww/Claude-Code-Agent-Monitor/pull/420#issuecomment-7807790661 . Waiting on a yes/no. Earlier fixes: 1.0.10 prepare hook, pinned commit in workflow, README index row.",
+    "note": "Maintainer approved the PR 2026-12-17 with no comment. It is mergeable and every check passes except 'Verify CLA signature'. Nothing left on our side: either they waive the signature check or they ask us to sign. Reply asking that was posted 2026-12-17: https://github.com/hoangsonww/Claude-Code-Agent-Monitor/pull/420#issuecomment-7807790661 . If they say a signature is required, close instead of signing. Earlier fixes: 1.0.10 prepare hook, pinned commit in workflow, README index row.",
     "cla": "declined"
   },
   "ruvnet/ruflo#5324": {
     "note": "Nightly triage asked for an immutable revision instead of a moving branch ref. Workflow pinned to ab5aa84 and a reply was posted 2026-12-11."
   },
   "cheaper-inference/OmniRoute#22579": {
-    "note": "CodeRabbit found a missing publisher executable, unpinned action refs against their zizmor ratchet, and title/body convention misses. Workflow rebuilt (pinned commit, SHA-pinned actions, explicit build in RUNNER_TEMP, --max-specs 40); title and body corrected; reply posted 2026-12-14."
+    "note": "Closed 2026-12-18 by maintainer @diegosouzapw: they do not accept changes under .github/workflows from forks, so a scheduled-workflow PR can never land there. Nothing in the PR changed OmniRoute, so nothing is left over. No reply needed and no re-file; their invitation was for a smaller PR covering a concrete OmniRoute change with a test, which is not our wedge.",
+    "noReply": true
   },
   "LibreChat-AI/LibreChat#19934": {
     "note": "Closed by the project's own automation 5 minutes after filing, not by a human decision. No action, no re-file."

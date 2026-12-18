@@ -83,6 +83,19 @@ async function inspect(fullName) {
     }
   } catch { findings.push('package.json unreadable'); }
 
+  // Policy: some repos refuse workflow changes from forks (OmniRoute, 2026-12-18).
+  let forkWorkflowBan = false;
+  for (const p of ['CONTRIBUTING.md', '.github/CONTRIBUTING.md', 'docs/CONTRIBUTING.md']) {
+    const raw = await gh(`/repos/${fullName}/contents/${p}?ref=${repo.default_branch}`, true).catch(() => null);
+    if (!raw) continue;
+    if (/(from forks?|fork prs?|pull requests? from forks?)[^.]{0,160}(workflows?|\.github)|(workflows?|\.github)[^.]{0,160}(from forks?|fork prs?)/i.test(raw)) {
+      forkWorkflowBan = true;
+      findings.push(`${p} refuses workflow changes from forks`);
+      break;
+    }
+  }
+  if (forkWorkflowBan) reasons.push('repo policy refuses .github/workflows changes from forks');
+
   // CI already runs npm audit?
   let auditsInCi = false;
   try {
@@ -97,7 +110,7 @@ async function inspect(fullName) {
   if (auditsInCi) score += 3; else findings.push('no audit step found in CI workflows');
 
   let verdict = 'HOLD';
-  if (reasons.some((r) => r.startsWith('archived') || r.startsWith('disabled') || r.startsWith('stale') || r.startsWith('no lockfile'))) verdict = 'REJECT';
+  if (reasons.some((r) => r.startsWith('archived') || r.startsWith('disabled') || r.startsWith('stale') || r.startsWith('no lockfile') || r.startsWith('repo policy refuses'))) verdict = 'REJECT';
   else if (score >= 6 && auditsInCi) verdict = 'SUPPORT';
   else if (score >= 4) verdict = 'HOLD';
 
@@ -109,6 +122,7 @@ async function main() {
   const lines = ['## Candidate validation (lead-agent gate)', ''];
   lines.push('Rubric: audit already in CI (+3), lockfile (+2), active <30d (+2), permissive license (+1),');
   lines.push('>=5 direct deps (+1); stale/archived/no lockfile = REJECT. SUPPORT = prepare one scoped fork branch.');
+  lines.push('Also REJECT when CONTRIBUTING says workflow changes from forks are refused.');
   lines.push('SUPPORT never means auto-contact.');
   lines.push('');
   const verdicts = [];

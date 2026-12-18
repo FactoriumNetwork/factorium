@@ -151,10 +151,11 @@ async function inspect(swing) {
       if (isOurs(login)) continue;
       const human = !isBot(login);
       const changesRequested = r.state === 'CHANGES_REQUESTED';
+      const approved = r.state === 'APPROVED';
       const severity = severityOf(r.body || '');
-      if (!human && !changesRequested && !severity) continue;
+      if (!human && !changesRequested && !approved && !severity) continue;
       rec.items.push({
-        surface: changesRequested ? 'review (changes requested)' : 'review',
+        surface: approved ? 'review (approved)' : changesRequested ? 'review (changes requested)' : 'review',
         author: login, human, createdAt: r.submitted_at || r.created_at,
         severity, cla: isClaRequest(r.body), summary: oneLine(r.body),
         state: 'open',
@@ -190,6 +191,10 @@ async function inspect(swing) {
 
 function needsAttention(rec, item) {
   if (item.state === 'replied') return false;
+  // An approval asks for nothing, even when the reviewer wrote no text.
+  if (/review \(approved\)/.test(item.surface)) return false;
+  // An owner can record that a closed proposal needs no reply (policy close, etc.).
+  if (rec.noReply) return false;
   // A CLA we have already decided not to sign is recorded, not re-raised weekly.
   if (item.cla) return !rec.declinedCla;
   if (item.human) return true;
@@ -199,6 +204,7 @@ function needsAttention(rec, item) {
 
 function label(item) {
   if (item.cla) return 'CLA/signature request';
+  if (/review \(approved\)/.test(item.surface)) return item.human ? 'human review: approved' : 'bot review: approved';
   if (/changes requested/.test(item.surface)) {
     // A maintainer can mark changes requested only to hold a merge while a
     // required check fails. Say what the text actually says.
@@ -229,6 +235,7 @@ async function main() {
     const entry = notes[`${rec.repo}#${rec.number}`];
     rec.note = typeof entry === 'string' ? entry : entry?.note || null;
     rec.declinedCla = (typeof entry === 'object' && entry?.cla === 'declined');
+    rec.noReply = (typeof entry === 'object' && entry?.noReply === true);
     rec.flags = rec.items.filter((item) => needsAttention(rec, item));
     if (rec.flags.length) attention.push(rec);
   }
