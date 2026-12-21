@@ -185,3 +185,15 @@ pinned Factorium commit, and the one-file removal path.
   die this way; it is a policy outcome, not a defect in the proposal. Do not
   re-file. Before spending a swing, check `CONTRIBUTING.md` and recent closed
   PRs for phrases like "from forks", "workflows", or "external service".
+
+- **GitHub's own `schedule` trigger cannot be trusted (confirmed 2026-12-21).**
+  Since late August 2026 GitHub's scheduler has run workflows hours late or
+  not at all; `workflow_dispatch` starts immediately. Evidence here: zero
+  `event=schedule` runs ever, across the 2026-12-14 and 2026-12-21 Monday
+  slots and a temporary every-5-minutes probe left on main for 20 minutes.
+  The weekly workflow was dispatched by hand on 2026-12-21 and produced the
+  report normally. Now: the cron stays as a best-effort backup, the report
+  step refuses to post a second report on the same UTC day, and a Windows
+  Scheduled Task ("Factorium weekly report trigger") runs `gh workflow run`
+  every Monday at 06:15 local time as the primary trigger. The eight week
+  review is also protected by its own automation reminder regardless.

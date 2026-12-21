@@ -11,6 +11,9 @@ on:
     # 10:30 UTC = 06:30 EDT (summer) / 05:30 EST (winter). GitHub cron is UTC
     # only and ignores daylight saving, so this keeps the Monday report
     # finished before 07:00 local desk time all year round.
+    # Best-effort only: GitHub's schedule trigger has run hours late or not at
+    # all since late August 2026, so a local clock also dispatches this
+    # workflow on Monday morning. The report step refuses to post twice.
     - cron: "30 10 * * 1"
   workflow_dispatch:
 
@@ -70,7 +73,7 @@ jobs:
           TODAY="$(date -u '+%A %d %B %Y')"
           WEEK="$(date -u '+%G-W%V')"
           {
-            echo "# Weekly report — ${TODAY} (${WEEK})"
+            echo "# Weekly report - ${TODAY} (${WEEK})"
             echo ""
             echo "Posted automatically every Monday by the weekly workflow."
             echo "Follow-ups come first, because an unanswered review is the only thing here that costs anything."
@@ -78,6 +81,12 @@ jobs:
             cat report.md
           } > issue-body.md
           ISSUE="$(gh issue list --state open --limit 50 --json number,title --jq '.[] | select(.title == "Weekly visibility report") | .number' | head -n 1)"
+          # GitHub's own schedule trigger has been unreliable since Aug 2026, so an
+          # outside clock also dispatches this workflow. Never post the report twice.
+          if [ -n "$ISSUE" ] && gh issue view "$ISSUE" --json comments --jq '.comments[].body' | grep -qF "# Weekly report - ${TODAY}"; then
+            echo "Weekly report for ${TODAY} is already on issue #${ISSUE}; not posting a second copy."
+            exit 0
+          fi
           if [ -n "$ISSUE" ]; then
             gh issue comment "$ISSUE" --body-file issue-body.md
             echo "Commented on issue #$ISSUE"
