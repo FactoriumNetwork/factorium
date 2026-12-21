@@ -9,6 +9,8 @@
     { "repo": "can1357/oh-my-pi", "reason": "REJECT: rubric score 3" },
     { "repo": "iOfficeAI/AionUi", "reason": "REJECT: rubric failed despite score" },
     { "repo": "expatfile/next-runtime-env", "reason": "REJECT: rubric failed" },
-    { "repo": "kense-labs/nestify", "reason": "REJECT: rubric failed" }
+    { "repo": "kense-labs/nestify", "reason": "REJECT: rubric failed" },
+    { "repo": "tianma-if/edgeever", "reason": "REJECT 2026-12-21: no lockfile, no audit step in CI, AGPL-3.0" },
+    { "repo": "XinaTian/MROffice", "reason": "HOLD 2026-12-21: root deps 0, no audit step in CI, AGPL-3.0" }
   ]
 }

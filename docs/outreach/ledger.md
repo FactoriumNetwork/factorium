@@ -95,6 +95,21 @@ Colbster143 fork. Maintainer setup: run the publisher once locally, store
 credentials as repo secret `FACTORIUM_PUBLISHER_CREDS` (documented in the
 workflow comments and each PR body).
 
+## Swing taken (2026-12-21, steady state week 2)
+
+| # | Repo | Validation | Filed as | Link |
+|---|---|---|---|---|
+| 11 | goodnight000/api-anything | SUPPORT 9 | PR | https://github.com/goodnight000/api-anything/pull/382 |
+
+The 2026-12-14 weekly validation returned no SUPPORT (three HOLDs), so no
+swing was filed that week. This one is 11 lines on branch
+`factorium-signed-audit-publishing` in the Colbster143 fork. It follows that
+repo's own conventions: actions pinned to the exact SHAs its CI already uses
+(checkout v7.0.1, setup-node v7.2.0), `ubuntu-24.04`, Node 24, top-level
+`permissions: {}` with job `contents: read`, checkout with
+`persist-credentials: false`. The PR body notes the 6 direct dependencies, the
+pinned Factorium commit, and the one-file removal path.
+
 ## Rejected / held during selection (2026-12-09)
 
 - REJECT: Vonage/vonage-node-sdk, crossbario/autobahn-js, SAP-samples/hana-developer-cli-tool-example (no lockfile);
