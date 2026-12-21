@@ -83,7 +83,7 @@ jobs:
           ISSUE="$(gh issue list --state open --limit 50 --json number,title --jq '.[] | select(.title == "Weekly visibility report") | .number' | head -n 1)"
           # GitHub's own schedule trigger has been unreliable since Aug 2026, so an
           # outside clock also dispatches this workflow. Never post the report twice.
-          if [ -n "$ISSUE" ] && gh issue view "$ISSUE" --json comments --jq '.comments[].body' | grep -qF "# Weekly report - ${TODAY}"; then
+          if [ -n "$ISSUE" ] && gh issue view "$ISSUE" --json comments --jq '.comments[].body' | grep -F "${TODAY}" | grep -qF "Weekly report"; then
             echo "Weekly report for ${TODAY} is already on issue #${ISSUE}; not posting a second copy."
             exit 0
           fi
