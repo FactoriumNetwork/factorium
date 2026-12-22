@@ -186,6 +186,17 @@ pinned Factorium commit, and the one-file removal path.
   re-file. Before spending a swing, check `CONTRIBUTING.md` and recent closed
   PRs for phrases like "from forks", "workflows", or "external service".
 
+- **A weekly job plus a new secret is a real ask, and some maintainers decline
+  it on those grounds.** goodnight000/api-anything closed #382 on 2026-12-22
+  saying the PR would add a weekly job that builds and runs a publisher from
+  another project, asks for a new repository secret, and points at a paid
+  attestation service the project does not use. The reply was polite and final;
+  nothing to answer. Its two red check suites were mechanical (the PR closed
+  before fork workflows were approved, so no jobs ran). This is the second
+  policy/product-fit close in a row, and it says the pitch needs a repository
+  that already cares about reusable signed audit records, not just any repo with
+  `npm audit` in CI.
+
 - **GitHub's own `schedule` trigger cannot be trusted (confirmed 2026-12-21).**
   Since late August 2026 GitHub's scheduler has run workflows hours late or
   not at all; `workflow_dispatch` starts immediately. Evidence here: zero

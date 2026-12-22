@@ -13,5 +13,9 @@
   },
   "LibreChat-AI/LibreChat#19934": {
     "note": "Closed by the project's own automation 5 minutes after filing, not by a human decision. No action, no re-file."
+  },
+  "goodnight000/api-anything#382": {
+    "note": "Closed 2026-12-22 by maintainer @goodnight000: passes on a weekly job that builds and runs a publisher from another project and asks for a new repository secret, for a paid attestation service the project does not use. The two failed check suites are mechanical: the PR was closed before the maintainer approved fork workflow runs, so no jobs ran and no tests failed. No reply needed, no re-file.",
+    "noReply": true
   }
 }
