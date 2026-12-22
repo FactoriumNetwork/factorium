@@ -8,8 +8,11 @@
  * (signed, timestamped, reusable) is a genuine improvement, not a cold pitch.
  *
  * Loop-breaking (added 2026-12-14 after the pool repeated weekly):
- *   - Multiple search angles (code search for npm/pnpm audit workflows plus
- *     topic searches for MCP / AI-agent repos), not one repeated query.
+ *   - Multiple rotating search angles: one dependency-audit workflow angle
+ *     (npm/pnpm audit), two workflow angles from a pool (SBOM generation,
+ *     cosign/Sigstore signing, SLSA/in-toto provenance, osv-scanner), and two
+ *     topic searches from a pool (MCP, AI agents, supply-chain, SBOM, devsecops,
+ *     security tools, dependency management).
  *   - A rotating star band by ISO week, so different popularity tiers surface
  *     on different weeks.
  *   - Recently pushed repos only for the topic searches (last 45 days), which
@@ -80,6 +83,8 @@ function score(repo) {
   s += pushedDays <= 7 ? 25 : pushedDays <= 30 ? 15 : pushedDays <= 90 ? 5 : -20;
   if (repo.license?.spdx_id && repo.license.spdx_id !== 'NOASSERTION') s += 10;
   if ((repo.topics || []).some((t) => /agent|ai|mcp|llm|bot/i.test(t))) s += 15;
+  if ((repo.topics || []).some((t) => /supply.?chain|sbom|sigstore|slsa|provenance|attestation|devsecops|security/i.test(t))) s += 12;
+  if (/sbom|provenance|signed|supply chain|attestation/i.test(repo.description || '')) s += 6;
   const ageDays = (Date.now() - new Date(repo.created_at).getTime()) / 86400000;
   if (ageDays <= 180) s += 15; // genuinely new repos: where this week's growth is
   if (stars < MIN_STARS) s -= 30;
@@ -90,14 +95,37 @@ async function main() {
   const skip = loadSkipSet();
   const skippedNames = [];
   const since = new Date(Date.now() - 45 * 86400000).toISOString().slice(0, 10);
+  const week = isoWeekNumber();
   const bands = [[100, 1000], [500, 5000], [100, 10000]];
-  const band = bands[isoWeekNumber() % bands.length];
+  const band = bands[week % bands.length];
+
+  // Rotate the angles so each week looks somewhere new, while keeping one
+  // dependency-audit angle in every run. SBOM, signing and provenance repos
+  // already value reusable records, so they are the next-best fits after an
+  // audit already in CI.
+  const auditAngles = [
+    { q: '"npm audit" path:.github/workflows', label: 'npm audit' },
+    { q: '"pnpm audit" path:.github/workflows', label: 'pnpm audit' },
+  ];
+  const otherCodeAngles = [
+    { q: '"yarn npm audit" path:.github/workflows', label: 'yarn npm audit' },
+    { q: '"osv-scanner" path:.github/workflows', label: 'osv-scanner' },
+    { q: '"cyclonedx" path:.github/workflows', label: 'CycloneDX SBOM' },
+    { q: '"syft" path:.github/workflows', label: 'Syft SBOM' },
+    { q: '"cosign" path:.github/workflows', label: 'cosign signing' },
+    { q: '"sigstore" path:.github/workflows', label: 'Sigstore' },
+    { q: '"slsa" path:.github/workflows', label: 'SLSA provenance' },
+    { q: '"in-toto" path:.github/workflows', label: 'in-toto attestations' },
+  ];
+  const topicAngles = ['mcp', 'ai-agent', 'supply-chain', 'sbom', 'devsecops', 'security-tools', 'dependency-management', 'mcp-server'];
+  const pick = (arr, n, offset) => Array.from({ length: n }, (_, i) => arr[(offset + i) % arr.length]);
+  const codeAngles = [auditAngles[week % auditAngles.length], ...pick(otherCodeAngles, 2, week)];
+  const topics = pick(topicAngles, 2, week * 3);
+  const angleLabels = [...codeAngles.map((a) => a.label), ...topics.map((t) => `topic:${t}`)];
 
   const queries = [
-    `search/code?q=${encodeURIComponent('"npm audit" path:.github/workflows')}&per_page=30`,
-    `search/code?q=${encodeURIComponent('"pnpm audit" path:.github/workflows')}&per_page=30`,
-    `search/repositories?q=${encodeURIComponent(`topic:mcp language:TypeScript stars:${band[0]}..${band[1]} pushed:>=${since}`)}&sort=stars&order=desc&per_page=30`,
-    `search/repositories?q=${encodeURIComponent(`topic:ai-agent language:TypeScript stars:${band[0]}..${band[1]} pushed:>=${since}`)}&sort=stars&order=desc&per_page=30`,
+    ...codeAngles.map((a) => `search/code?q=${encodeURIComponent(a.q)}&per_page=30`),
+    ...topics.map((t) => `search/repositories?q=${encodeURIComponent(`topic:${t} language:TypeScript stars:${band[0]}..${band[1]} pushed:>=${since}`)}&sort=stars&order=desc&per_page=30`),
   ];
 
   const names = [];
@@ -137,11 +165,12 @@ async function main() {
   const lines = [];
   lines.push('## GitHub scout (read-only — no contact made)');
   lines.push('');
-  lines.push(`Loop breaker: this run rotated search angles (star band ${band[0]}-${band[1]}, pushed since ${since}) and skipped ${skippedNames.length} repo(s) already swung or rejected by name, so this is not last week's list repeated. ${fresh.length} candidate(s) are under 180 days old.`);
+  lines.push(`Loop breaker: this run rotated search angles (${angleLabels.join(', ')}; star band ${band[0]}-${band[1]}, pushed since ${since}) and skipped ${skippedNames.length} repo(s) already swung or rejected by name, so this is not last week's list repeated. ${fresh.length} candidate(s) are under 180 days old.`);
   if (errors.length) lines.push(`Search errors this run: ${errors.join('; ')}`);
   lines.push('');
-  lines.push('Repos whose CI already runs a dependency audit are the natural first fits: they pay the');
-  lines.push('recompute cost today, and a signed reusable audit is a strict improvement.');
+  lines.push('Repos whose CI already runs a dependency audit are the first fit: they pay the recompute');
+  lines.push('cost today, and a signed reusable audit is a strict improvement. Repos that generate an SBOM');
+  lines.push('or sign build artifacts are the next fit: they already value reusable, verifiable records.');
   lines.push('Nothing below has been contacted. The scout only proposes; the lead agent decides.');
   lines.push('');
   if (!candidates.length) lines.push('- No candidate repos found this run (search limits, or none matched after skips).');
@@ -151,9 +180,9 @@ async function main() {
     const freshTag = ageDays <= 180 ? `, new repo (${ageDays}d old)` : '';
     lines.push(`- **${repo.full_name}** (★${repo.stargazers_count}, pushed ${pushed}${freshTag}, score ${points})`);
     lines.push(`  ${repo.description || 'No description.'}`);
-    lines.push(`  What filing would mean: one small workflow file in their repo that runs the same check their CI`);
-    lines.push(`  already runs and posts the result, signed, to Factorium. Free to them, no access granted either way,`);
-    lines.push(`  and deleting the file removes it. Command: \`factorium publish --from-package-json\`.`);
+    lines.push(`  What filing would mean: one small workflow file in their repo that publishes their dependency`);
+    lines.push(`  audit as a signed, reusable record. Free to them, no access granted either way, and deleting`);
+    lines.push(`  the file removes it. Command: \`factorium publish --from-package-json\`.`);
   }
   if (skippedNames.length) {
     lines.push('');
