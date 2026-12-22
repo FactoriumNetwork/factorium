@@ -8,12 +8,16 @@ lead-supported candidates, one scoped agent per repo.
 ## Stages
 
 1. **Scout** (`tools/github-scout.mjs`, weekly) — read-only GitHub code search
-   for repos whose CI already runs `npm audit`. Ranks by stars/activity/license.
+   rotating weekly through a dependency-audit angle (npm/pnpm/yarn/osv) plus
+   provenance, signing, and dependency-review workflow angles, and topic
+   searches. Ranks by stars/activity/license.
    Output: candidate list in the weekly report issue. No contact.
 2. **Validation** (`tools/validate-candidates.mjs`, weekly top 3 + lead runs) —
-   fixed rubric: audit already in CI (+3), any lockfile (+2), active <30d (+2),
-   permissive license (+1), ≥5 direct deps (+1). Stale/archived/no lockfile =
-   REJECT. Verdicts SUPPORT / HOLD / REJECT with reasons.
+   fixed rubric: audit already in CI (+3), SBOM/signing/provenance including
+   attest-build-provenance and npm --provenance (+2), dependency-review-action
+   (+1), any lockfile (+2), active <30d (+2), permissive license (+1), ≥5 direct
+   deps (+1). Stale/archived/no lockfile = REJECT. Verdicts SUPPORT / HOLD /
+   REJECT with reasons.
 3. **Lead decision** — the lead agent reviews verdicts and picks at most a
    small number to support. SUPPORT means "prepare one scoped fork", never
    "contact them automatically".
@@ -196,6 +200,20 @@ pinned Factorium commit, and the one-file removal path.
   policy/product-fit close in a row, and it says the pitch needs a repository
   that already cares about reusable signed audit records, not just any repo with
   `npm audit` in CI.
+
+- **Wider discovery angles surveyed 2026-12-22 (owner asked not to rely on
+  `npm audit` alone).** A read-only subagent tested provenance, SBOM, signing,
+  and dependency-review searches. Productive signals: `dependency-review-action`
+  (TS repos like step-security/harden-runner, mrwogu/promptscript),
+  `attest-build-provenance` / `attestations: write` (EhTagTranslation/EhSyringe),
+  npm OIDC provenance (lirantal/npq), nested-workspace audits
+  (NodeSecure/js-x-ray, MIT and fork-friendly), and cosign (retracedhq/retraced).
+  Low yield: CycloneDX/Syft workflow searches returned zero JS/TS repos in the
+  top 100; SLSA/attestation code searches were mostly Python/Rust/Go; topic
+  `supply-chain` had only two TS repos and `sbom` hits mostly lacked root
+  lockfiles. Scout rotation and validator rubric were widened accordingly;
+  `dependency-review-action` counts as a dependency-security gate (+1 and
+  eligible for SUPPORT), while SBOM/signing/provenance stays at +2.
 
 - **GitHub's own `schedule` trigger cannot be trusted (confirmed 2026-12-21).**
   Since late August 2026 GitHub's scheduler has run workflows hours late or

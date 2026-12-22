@@ -96,9 +96,11 @@ async function inspect(fullName) {
   }
   if (forkWorkflowBan) reasons.push('repo policy refuses .github/workflows changes from forks');
 
-  // CI already runs a dependency audit, or already produces SBOM/signing output.
+  // CI already runs a dependency audit, produces SBOM/signing/provenance
+  // output, or gates dependency risk with dependency-review-action.
   let auditsInCi = false;
   let provenanceInCi = false;
+  let depReviewInCi = false;
   try {
     const wf = await gh(`/repos/${fullName}/contents/.github/workflows?ref=${repo.default_branch}`);
     if (Array.isArray(wf)) {
@@ -106,19 +108,21 @@ async function inspect(fullName) {
         const raw = await gh(`/repos/${fullName}/contents/.github/workflows/${f.name}?ref=${repo.default_branch}`, true);
         if (!raw) continue;
         if (/npm\s+audit|pnpm\s+audit|yarn\s+(npm\s+)?audit|audit\s+.*--audit-level|bun\s+audit|osv-scanner|snyk|socketdev/i.test(raw)) auditsInCi = true;
-        if (/cyclonedx|syft|sbom|cosign|sigstore|slsa|in-toto/i.test(raw)) provenanceInCi = true;
-        if (auditsInCi && provenanceInCi) break;
+        if (/cyclonedx|syft|sbom|cosign|sigstore|slsa|in-toto|attest-build-provenance|attestations:\s*write|\bprovenance\b/i.test(raw)) provenanceInCi = true;
+        if (/dependency-review-action|dependency-review/i.test(raw)) depReviewInCi = true;
+        if (auditsInCi && provenanceInCi && depReviewInCi) break;
       }
       if (auditsInCi) findings.push('CI already runs a dependency audit');
       if (provenanceInCi) findings.push('CI already produces or signs SBOM/provenance output');
-      if (!auditsInCi && !provenanceInCi) findings.push('no audit or SBOM/signing step found in CI workflows');
+      if (depReviewInCi) findings.push('CI runs dependency-review-action on pull requests');
+      if (!auditsInCi && !provenanceInCi && !depReviewInCi) findings.push('no audit, SBOM/signing, or dependency-review step found in CI workflows');
     }
   } catch { findings.push('no readable .github/workflows'); }
-  if (auditsInCi) score += 3; else if (provenanceInCi) score += 2;
+  if (auditsInCi) score += 3; else if (provenanceInCi) score += 2; else if (depReviewInCi) score += 1;
 
   let verdict = 'HOLD';
   if (reasons.some((r) => r.startsWith('archived') || r.startsWith('disabled') || r.startsWith('stale') || r.startsWith('no lockfile') || r.startsWith('repo policy refuses'))) verdict = 'REJECT';
-  else if (score >= 6 && (auditsInCi || provenanceInCi)) verdict = 'SUPPORT';
+  else if (score >= 6 && (auditsInCi || provenanceInCi || depReviewInCi)) verdict = 'SUPPORT';
   else if (score >= 4) verdict = 'HOLD';
 
   return { repo: fullName, url: repo.html_url, verdict, score, findings, reasons };
@@ -127,9 +131,10 @@ async function inspect(fullName) {
 async function main() {
   if (!inputs.length) throw new Error('No candidates: pass owner/repo args or --from-json <file>.');
   const lines = ['## Candidate validation (lead-agent gate)', ''];
-  lines.push('Rubric: dependency audit already in CI (+3), or SBOM/signing/provenance step (+2), lockfile (+2),');
-  lines.push('active <30d (+2), permissive license (+1), >=5 direct deps (+1); stale/archived/no lockfile = REJECT.');
-  lines.push('SUPPORT needs score >=6 plus either an audit or an SBOM/signing step, and means prepare one scoped fork branch.');
+  lines.push('Rubric: dependency audit already in CI (+3), SBOM/signing/provenance step including attest-build-provenance');
+  lines.push('and npm --provenance (+2), dependency-review-action (+1), lockfile (+2), active <30d (+2),');
+  lines.push('permissive license (+1), >=5 direct deps (+1); stale/archived/no lockfile = REJECT.');
+  lines.push('SUPPORT needs score >=6 plus one of audit, SBOM/signing/provenance, or dependency-review, and means prepare one scoped fork branch.');
   lines.push('Also REJECT when CONTRIBUTING says workflow changes from forks are refused.');
   lines.push('SUPPORT never means auto-contact.');
   lines.push('');

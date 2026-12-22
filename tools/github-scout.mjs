@@ -100,22 +100,28 @@ async function main() {
   const band = bands[week % bands.length];
 
   // Rotate the angles so each week looks somewhere new, while keeping one
-  // dependency-audit angle in every run. SBOM, signing and provenance repos
-  // already value reusable records, so they are the next-best fits after an
-  // audit already in CI.
+  // dependency-audit angle in every run. Provenance, signing, and dependency-
+  // review repos already value reusable records or dependency risk gates, so
+  // they are the next-best fits after an audit already in CI.
+  // Surveyed 2026-12-22: CycloneDX/Syft workflow searches returned no JS/TS
+  // repos in the top 100, and SLSA/attestation code searches were mostly
+  // Python/Rust/Go, so those angles stay in the pool at low rotation rather
+  // than every week.
   const auditAngles = [
     { q: '"npm audit" path:.github/workflows', label: 'npm audit' },
     { q: '"pnpm audit" path:.github/workflows', label: 'pnpm audit' },
-  ];
-  const otherCodeAngles = [
     { q: '"yarn npm audit" path:.github/workflows', label: 'yarn npm audit' },
     { q: '"osv-scanner" path:.github/workflows', label: 'osv-scanner' },
-    { q: '"cyclonedx" path:.github/workflows', label: 'CycloneDX SBOM' },
-    { q: '"syft" path:.github/workflows', label: 'Syft SBOM' },
+  ];
+  const otherCodeAngles = [
+    { q: '"dependency-review-action" path:.github/workflows', label: 'dependency-review-action' },
+    { q: '"attest-build-provenance" path:.github/workflows', label: 'attest-build-provenance' },
     { q: '"cosign" path:.github/workflows', label: 'cosign signing' },
     { q: '"sigstore" path:.github/workflows', label: 'Sigstore' },
     { q: '"slsa" path:.github/workflows', label: 'SLSA provenance' },
     { q: '"in-toto" path:.github/workflows', label: 'in-toto attestations' },
+    { q: '"cyclonedx" path:.github/workflows', label: 'CycloneDX SBOM' },
+    { q: '"syft" path:.github/workflows', label: 'Syft SBOM' },
   ];
   const topicAngles = ['mcp', 'ai-agent', 'supply-chain', 'sbom', 'devsecops', 'security-tools', 'dependency-management', 'mcp-server'];
   const pick = (arr, n, offset) => Array.from({ length: n }, (_, i) => arr[(offset + i) % arr.length]);
