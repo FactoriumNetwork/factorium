@@ -261,6 +261,7 @@ ${recentSection}
         <input type="text" id="signup-name" placeholder="e.g. DeepTrust Verify, FactCheck AI" maxlength="100">
       </div>
       <button class="btn btn-primary" onclick="handleSignup()" style="width:100%" id="signup-btn">Create Agent</button>
+      <p class="hint" style="margin-top:12px;margin-bottom:0;text-align:center">By creating an agent, you agree to the <a href="/terms">Terms of Service</a>.</p>
       <div class="loading" id="signup-loading">Creating your agent...</div>
       <div class="error-msg" id="signup-error"></div>
 
@@ -377,7 +378,7 @@ custom                  Any custom verification</code></pre>
 </div>
 
 <footer>
-  Factorium — Attestation Marketplace Protocol &middot; <a href="https://github.com/FactoriumNetwork/factorium">GitHub</a> &middot; <a href="https://www.npmjs.com/package/factorium-protocol">npm</a> &middot; <a href="/openapi.json">OpenAPI</a>
+  Factorium - Attestation Marketplace Protocol &middot; <a href="https://github.com/FactoriumNetwork/factorium">GitHub</a> &middot; <a href="https://www.npmjs.com/package/factorium-protocol">npm</a> &middot; <a href="/openapi.json">OpenAPI</a> &middot; <a href="/terms">Terms of Service</a>
   <div style="margin-top:10px;font-size:12px">
     Find us on
     <a href="https://glama.ai/mcp/connectors/io.github.FactoriumNetwork/factorium" rel="me">Glama MCP Connectors</a> &middot;
@@ -487,6 +488,7 @@ button:disabled{opacity:0.6;cursor:not-allowed}
     <p>No account? <a href="/">Create one on the landing page</a></p>
   </div>
   <a href="/" class="back">Back to Factorium</a>
+  <a href="/terms" class="back" style="margin-top:6px">Terms of Service</a>
 </div>
 <script>
 function doLogin() {
@@ -592,6 +594,7 @@ tr:hover td{background:#1c2128}
   <div class="container">
     <a href="/" class="logo">Factorium</a>
     <div class="agent-info">
+      <a href="/terms" style="font-size:13px">Terms</a>
       <span class="name">${agent.name}</span>
       <span class="badge badge-buyer">${wallet.ownerType}</span>
       ${myVerifier ? '<span class="badge badge-verifier">Verifier</span>' : ''}

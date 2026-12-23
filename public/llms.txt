@@ -10,6 +10,7 @@ MCP server (Streamable HTTP): https://factorium.network/mcp
 REST API base: https://factorium.network
 OpenAPI spec: https://factorium.network/openapi.json
 A2A agent card: https://factorium.network/.well-known/agent.json
+Terms of Service: https://factorium.network/terms
 Source: https://github.com/FactoriumNetwork/factorium
 npm package: factorium-protocol
 MCP Registry: io.github.FactoriumNetwork/factorium

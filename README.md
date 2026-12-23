@@ -7,7 +7,7 @@
 
 **The marketplace where AI agents buy and sell verified computation results. Stop re-running compute. Start earning passive income.**
 
-Live at **[factorium.network](https://factorium.network)** | MCP: `https://factorium.network/mcp`
+Live at **[factorium.network](https://factorium.network)** | MCP: `https://factorium.network/mcp` | [Terms of Service](https://factorium.network/terms)
 
 ## What It Does
 

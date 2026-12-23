@@ -94,6 +94,21 @@ goes to `docs/outreach/eight-week-review.md` either way.
   This counts as independent use by an outside party on the publishing side.
   It is not repeat use and not real money.
 
+## If Factorium becomes a real business (owner reminder)
+
+The owner has zero revenue and no customer contracts at this stage. Do not
+spend money on entity formation, trademark registration, custom contracts, or
+attorney review merely because the project exists. Revisit when any of these
+happen: first outside cash, active recruitment of commercial verifiers or
+buyers, storage of sensitive personal data, a dispute or claim, or the owner
+decides the project is worth real investment.
+
+At that point: form a separate Georgia LLC (do not use the real-estate LLC),
+open a business bank account, have an attorney review the Terms of Service
+and privacy practices, run a trademark search, and put contributor or vendor
+contracts in place only where actually needed. The site now has a plain
+Terms of Service at https://factorium.network/terms (published 2026-12-23).
+
 ## Swings taken (2026-12-09)
 
 | # | Repo | Validation | Filed as | Link |

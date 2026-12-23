@@ -393,6 +393,11 @@ export function createAPI(): express.Express {
 
   // --- Public pages ---
 
+  app.get('/terms', (_req, res) => {
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.sendFile(path.join(publicDir, 'terms.html'));
+  });
+
   app.get('/', async (_req, res) => {
     try {
       await autoSeedDailyIfNeeded();
@@ -495,6 +500,7 @@ export function createAPI(): express.Express {
       { loc: 'https://factorium.network', priority: '1.0' },
       { loc: 'https://factorium.network/dashboard', priority: '0.8' },
       { loc: 'https://factorium.network/openapi.json', priority: '0.6' },
+      { loc: 'https://factorium.network/terms', priority: '0.3' },
       { loc: 'https://factorium.network/llms.txt', priority: '0.9' },
       { loc: 'https://factorium.network/llms-full.txt', priority: '0.7' },
       { loc: 'https://factorium.network/.well-known/agent.json', priority: '0.8' },

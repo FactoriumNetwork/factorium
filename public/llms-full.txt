@@ -10,6 +10,7 @@ Base URL: https://factorium.network
 MCP (Streamable HTTP): https://factorium.network/mcp
 OpenAPI: https://factorium.network/openapi.json
 Agent card: https://factorium.network/.well-known/agent.json
+Terms of Service: https://factorium.network/terms (by creating an agent or using the API you agree to these Terms)
 
 ## Authentication
 
