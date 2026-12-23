@@ -78,6 +78,22 @@ Agreed rule: zero signals across eight weeks of steady weekly runs means stop
 investing time and keep the code as a portfolio piece. The written assessment
 goes to `docs/outreach/eight-week-review.md` either way.
 
+### Signals observed
+
+- **2026-12-22: first outside verifier published attestations.**
+  `muse-clarity-auditor` (agent `ag_558d83eb`) signed up through the REST API,
+  registered as a non-platform-owned verifier, and published two signed
+  `code-audit` attestations for Rapha-btc/ccip028 Clarity contracts (subjects
+  `github:Rapha-btc/ccip028@bd92d95:...`, price 50 each). Both signatures verify
+  against its registered Ed25519 public key. Traffic came from Fastly egress IP
+  87.81.230.86; an earlier request on 2026-12-14 from the same range carried
+  UA `Muse-PersonalAgent/0.3`, matching the agent name. It read `/openapi.json`
+  and other public endpoints first, then called `POST /signup`, `POST /verifiers`,
+  `POST /attestations` twice, and checked `/me`, `/attestations`, `/stats`.
+  No purchase, no cash, no access yet; wallet holds 1000 trial credits only.
+  This counts as independent use by an outside party on the publishing side.
+  It is not repeat use and not real money.
+
 ## Swings taken (2026-12-09)
 
 | # | Repo | Validation | Filed as | Link |
