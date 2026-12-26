@@ -286,13 +286,17 @@ pinned Factorium commit, and the one-file removal path.
   disclosure were posted through the logged-in GitHub session:
   `discussions/635#discussioncomment-20771824` (quality signals for registry
   entries) and `discussions/1478#discussioncomment-20771906` (attestation
-  reference proposal). Remaining channels are blocked or require Colby: Show HN
-  has no logged-in HN session; r/mcp and r/LocalLLaMA explicitly ban
-  AI-generated promotional content and need his own words; x402 Slack and
-  LangChain Forum need email-backed accounts; Glama, mcp.so, and PulseMCP have
-  no web contact forms and email is unavailable; Discord requires accepting an
-  updated Terms of Service dialog, which the agent did not accept on Colby's
-  behalf. Direct notes stay unsent until Colby can send them from email or
-  after he accepts Discord's terms. Each direct maintainer note still goes out
-  once with no follow-up unless someone replies. Success criteria by 2027-02-08
-  stay as written in the review date file and launch packet.
+  reference proposal). After Colby confirmed HN was signed in, Show HN was
+  posted as `https://news.ycombinator.com/item?id=51062617` from account
+  `FactoriumNet`, with the prepared first comment immediately added. HN
+  displays the title as "Show HN: MCP Supply Chain Check for the top NPM
+  servers" (it uppercased NPM). At posting: 1 point, 1 comment (ours).
+  Remaining channels are blocked or require Colby: r/mcp and r/LocalLLaMA
+  explicitly ban AI-generated promotional content and need his own words;
+  x402 Slack and LangChain Forum need email-backed accounts; Glama, mcp.so, and
+  PulseMCP have no web contact forms and email is unavailable; Discord requires
+  accepting an updated Terms of Service dialog, which the agent did not accept
+  on Colby's behalf. Direct notes stay unsent until Colby can send them from
+  email or after he accepts Discord's terms. Each direct maintainer note still
+  goes out once with no follow-up unless someone replies. Success criteria by
+  2027-02-08 stay as written in the review date file and launch packet.

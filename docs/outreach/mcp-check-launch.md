@@ -1,6 +1,6 @@
 # MCP Supply Chain Check launch packet
 
-Status: page, JSON, badge, and signed attestations are live. Partial launch execution on 2026-12-26: two on-topic comments were posted to MCP Registry discussions from Colby's GitHub account. All other launch posts and direct notes are blocked on login, email, Discord terms acceptance, GitHub discussion permissions, or platform rules that require Colby's own words. Details and URLs are in the tracker below.
+Status: page, JSON, badge, and signed attestations are live. Launch execution on 2026-12-26: Show HN posted, and two on-topic comments posted to MCP Registry discussions from Colby's GitHub account. All other launch posts and direct notes are blocked on login, email, Discord terms acceptance, GitHub discussion permissions, or platform rules that require Colby's own words. Details and URLs are in the tracker below.
 
 ## Live assets
 
@@ -275,7 +275,7 @@ Fill in as each item goes out. Success criteria for the Hail Mary window (by 202
 
 | Channel | Owner | Status | Posted URL | Response / notes |
 | --- | --- | --- | --- | --- |
-| Show HN | Colby | Blocked: no HN login | | HN submit page showed the login form, so the browser has no HN session. Colby can log in and submit the prepared title, URL, and first comment. |
+| Show HN | Colby / agent | Posted | https://news.ycombinator.com/item?id=51062617 | Submitted from HN account `FactoriumNet`. HN displays the title with `NPM` capitalized. First comment posted with disclosure, snapshot numbers, methodology, and limits. 1 point, 1 comment (ours), no outside replies yet. |
 | r/mcp (showcase) | Colby | Not posted: platform rule | | r/mcp bans AI-generated promotional content and asks for the poster's own words. Needs Colby to write the post himself and use the `showcase` flair. |
 | r/LocalLLaMA | Colby | Not posted: platform rule | | Same AI-text rule plus the 10 percent self-promotion guideline. Needs Colby to write the post himself. |
 | MCP Registry Discussions (Show and tell) | Colby / agent | Blocked: no create permission | | GitHub account Colbster143 has read-only permission on modelcontextprotocol/registry (`viewerPermission: READ`). GraphQL `createDiscussion` returned FORBIDDEN and the web UI has no New discussion control. |
