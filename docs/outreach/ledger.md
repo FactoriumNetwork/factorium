@@ -300,3 +300,21 @@ pinned Factorium commit, and the one-file removal path.
   email or after he accepts Discord's terms. Each direct maintainer note still
   goes out once with no follow-up unless someone replies. Success criteria by
   2027-02-08 stay as written in the review date file and launch packet.
+
+- **First r/mcp feedback on the launch, 2026-12-26 (unanswered follow-up).**
+  Colby posted the check to r/mcp (post ID `1yu3vm7`). Sipiteno commented at
+  `https://www.reddit.com/r/mcp/comments/1yu3vm7/comment/19upp6e5xf6jl/`,
+  disclosing that it runs pay-per-call checks for agent sellers, and argued
+  that a static scan does not prove an attestation is still true at call time.
+  It asked for last-probed time, `tools/list` drift since scan, and whether a
+  paid call delivered, and offered a free check on one listing. The review of
+  the page found those are real limits, but the 100 packages are mostly local
+  npm/stdio servers, not x402 paid endpoints, so there is no fair server on the
+  list to hand Sipiteno for paid-call delivery proof. Decision: decline the
+  free check for now and do not nominate third-party endpoints we do not
+  control. Commit `b626e8b` updated the live page to state explicitly that the
+  check does not probe live servers, compare `tools/list` over time, or test
+  paid-call delivery, and that an attestation records the snapshot result only.
+  Reply remains pending in Colby's own words because r/mcp bans AI-generated
+  promotional content. Keep this at the top of the next weekly report until
+  answered or explicitly dismissed.
