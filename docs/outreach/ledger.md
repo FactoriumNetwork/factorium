@@ -322,3 +322,19 @@ pinned Factorium commit, and the one-file removal path.
   Supply Chain Check (price 0) and are not live probes, certifications, or
   independent audits. Verified live on 2026-12-26. Reply in the thread is now
   in Colby's own words; keep an eye out for a response from Sipiteno.
+
+- **Trial credit pool accounting fix, 2026-12-26.** Colby flagged
+  `/stats` showing 19 of 25 trial slots taken while most were existing inactive
+  accounts. Investigation found the 19 included old faucet/backfill wallets
+  (platform verifiers and early test buyers); five recorded transactions had
+  spent only 65 credits total. Commit `d321a42` added `trial_pool_slot`,
+  grandfathered the 19 existing wallets (balances stay spendable but no longer
+  consume the new 25-slot allowance), reset the pool to 0/25, serialized grants
+  with an advisory lock, stopped exhausted signups from marking wallets as
+  awarded with zero credits, and made the unauthenticated `/welcome/:agentId`
+  endpoint read-only so it cannot consume slots. Live `/stats` verified:
+  `agentsGranted: 0`, `maxAgents: 25`, `creditsOutstanding: 18971`,
+  `grandfatheredAgents: 19`, `grandfatheredCredits: 18971`, `reserveSats: 0`.
+  Total potential trial credits are now bounded at 18,971 grandfathered plus
+  25,000 for new agents, all spend-only and never withdrawable, so no cash
+  liability. Revisit the 25 new slots after real signups if demand warrants.
