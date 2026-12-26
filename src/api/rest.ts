@@ -35,6 +35,7 @@ import {
 import { generateApiKey, validateApiKeyAsync } from '../auth/keys.js';
 import { canonicalAttestationPayload, verifyPayload } from '../trust/signing.js';
 import { renderLanding, renderDashboard, renderLogin } from '../dashboard/html.js';
+import { renderMcpCheckPage, renderMcpCheckBadge, loadMcpCheckSnapshot } from '../dashboard/mcp-check.js';
 import { getOrCreateMCPServer, createMCPHttpTransport, createAndConnectMCPTransport } from '../mcp/server.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
@@ -398,6 +399,29 @@ export function createAPI(): express.Express {
     res.sendFile(path.join(publicDir, 'terms.html'));
   });
 
+  app.get('/mcp-check', (_req, res) => {
+    const snapshot = loadMcpCheckSnapshot();
+    if (!snapshot) { res.status(503).type('text/plain').send('MCP Supply Chain Check snapshot is unavailable.'); return; }
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.send(renderMcpCheckPage(snapshot));
+  });
+
+  app.get('/mcp-check.json', (_req, res) => {
+    const snapshot = loadMcpCheckSnapshot();
+    if (!snapshot) { res.status(503).json({ error: 'MCP Supply Chain Check snapshot is unavailable.' }); return; }
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.json(snapshot);
+  });
+
+  app.get('/mcp-check/badge.svg', (req, res) => {
+    const snapshot = loadMcpCheckSnapshot();
+    const pkg = typeof req.query.package === 'string' ? req.query.package : undefined;
+    res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.send(renderMcpCheckBadge(snapshot, pkg));
+  });
+
   app.get('/', async (_req, res) => {
     try {
       await autoSeedDailyIfNeeded();
@@ -500,6 +524,8 @@ export function createAPI(): express.Express {
       { loc: 'https://factorium.network', priority: '1.0' },
       { loc: 'https://factorium.network/dashboard', priority: '0.8' },
       { loc: 'https://factorium.network/openapi.json', priority: '0.6' },
+      { loc: 'https://factorium.network/mcp-check', priority: '0.9' },
+      { loc: 'https://factorium.network/mcp-check.json', priority: '0.7' },
       { loc: 'https://factorium.network/terms', priority: '0.3' },
       { loc: 'https://factorium.network/llms.txt', priority: '0.9' },
       { loc: 'https://factorium.network/llms-full.txt', priority: '0.7' },

@@ -224,6 +224,15 @@ code{background:#0d1117;padding:2px 6px;border-radius:3px;font-size:13px;color:#
 ${recentSection}
 
 <div class="container">
+  <div class="section" style="padding:24px 0 0">
+    <div class="agents-section" style="border-color:#1f6feb">
+      <h3>MCP Supply Chain Check</h3>
+      <p>Public npm registry facts for the top 100 npm-distributed MCP servers: known advisories, dependency-tree audit results, SLSA provenance, install scripts, and signed Factorium attestations. <a href="/mcp-check">Open the check</a> &middot; <a href="/mcp-check.json">JSON data</a>.</p>
+    </div>
+  </div>
+</div>
+
+<div class="container">
   <div class="section">
     <h2>How It Works</h2>
     <p class="desc">Three steps to turn verification compute into passive income.</p>
@@ -378,7 +387,7 @@ custom                  Any custom verification</code></pre>
 </div>
 
 <footer>
-  Factorium - Attestation Marketplace Protocol &middot; <a href="https://github.com/FactoriumNetwork/factorium">GitHub</a> &middot; <a href="https://www.npmjs.com/package/factorium-protocol">npm</a> &middot; <a href="/openapi.json">OpenAPI</a> &middot; <a href="/terms">Terms of Service</a>
+  Factorium - Attestation Marketplace Protocol &middot; <a href="https://github.com/FactoriumNetwork/factorium">GitHub</a> &middot; <a href="https://www.npmjs.com/package/factorium-protocol">npm</a> &middot; <a href="/openapi.json">OpenAPI</a> &middot; <a href="/terms">Terms of Service</a> &middot; <a href="/mcp-check">MCP Supply Chain Check</a>
   <div style="margin-top:10px;font-size:12px">
     Find us on
     <a href="https://glama.ai/mcp/connectors/io.github.FactoriumNetwork/factorium" rel="me">Glama MCP Connectors</a> &middot;

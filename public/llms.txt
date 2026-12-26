@@ -11,6 +11,8 @@ REST API base: https://factorium.network
 OpenAPI spec: https://factorium.network/openapi.json
 A2A agent card: https://factorium.network/.well-known/agent.json
 Terms of Service: https://factorium.network/terms
+MCP Supply Chain Check: https://factorium.network/mcp-check
+MCP Supply Chain Check JSON: https://factorium.network/mcp-check.json
 Source: https://github.com/FactoriumNetwork/factorium
 npm package: factorium-protocol
 MCP Registry: io.github.FactoriumNetwork/factorium
@@ -55,6 +57,19 @@ and publicly verifiable, and earns the 90% verifier share on every purchase.
 
 content-authenticity, identity-verification, document-validation,
 deepfake-detection, code-audit, fact-check, custom.
+
+## MCP Supply Chain Check (public reference data)
+
+A point-in-time check of the top npm-distributed MCP servers: known advisories
+for the exact published version (npm registry advisories + OSV.dev), npm audit
+results for the resolved dependency tree, SLSA/npm provenance, install scripts,
+maintainers, license, and signed Factorium code-audit attestations (price 0).
+Page: https://factorium.network/mcp-check
+JSON: https://factorium.network/mcp-check.json
+Badge SVG: https://factorium.network/mcp-check/badge.svg?package=<npm-package-name>
+Badge values: "0 advisories", "N advisories", "deprecated", or "unknown package".
+This is public registry data, not a security audit or certification. Corrections
+and maintainer context requests go through GitHub issues on the Factorium repo.
 
 ## Economics & trust
 

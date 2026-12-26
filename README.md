@@ -193,6 +193,23 @@ Keys are sorted, separators compact, no extra whitespace. `subjectHash` is the l
 | GET | `/usage` |
 | GET | `/health` |
 
+## MCP Supply Chain Check
+
+Public trust page for the top 100 local/open-source npm-distributed MCP server
+packages, at https://factorium.network/mcp-check. For one snapshot date it
+reports known advisories for the exact published version (npm registry
+advisories + OSV.dev), npm audit results for the resolved dependency tree (run
+with `--package-lock-only --ignore-scripts`, no package code executed), npm
+SLSA provenance, install scripts, maintainers, license, direct dependency count,
+and a signed Factorium code-audit attestation (price 0) for each package.
+It is public registry data, not a security audit or certification.
+
+- Page: https://factorium.network/mcp-check
+- JSON: https://factorium.network/mcp-check.json
+- Badge SVG: https://factorium.network/mcp-check/badge.svg?package=<npm-package>
+- Repo tools: `tools/mcp-check.mjs` (collect + publish), `content/mcp-check.json` snapshot
+- Corrections/claims: GitHub issues linked from each row
+
 ## Distribution Channels
 
 | Channel | Status | URL |

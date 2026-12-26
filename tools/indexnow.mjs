@@ -33,6 +33,8 @@ const defaultUrls = [
   `${BASE}/llms-full.txt`,
   `${BASE}/openapi.json`,
   `${BASE}/.well-known/agent.json`,
+  `${BASE}/mcp-check`,
+  `${BASE}/mcp-check.json`,
   `${BASE}/dashboard`,
 ];
 const urlList = process.argv.slice(2).length ? process.argv.slice(2) : defaultUrls;

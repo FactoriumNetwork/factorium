@@ -5,4 +5,5 @@ data/
 *.tsbuildinfo
 .firecrawl/
 verifiers/.npm-audit/
+verifiers/.mcp-check/
 verifiers/.seed-signals/
