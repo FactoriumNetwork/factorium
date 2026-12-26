@@ -342,7 +342,9 @@ pinned Factorium commit, and the one-file removal path.
 - **Reddit lead from u/Competitive-Bake6421 (402 Goods / miprojt-ui),
   2026-12-26.** On r/mcp post `1yth29g` ("Free checker: does your MCP server /
   API pass the 4 agent-readiness checks?"), Colby commented linking
-  `/mcp-check`. The OP replied at
+  `/mcp-check` at
+  `https://www.reddit.com/r/mcp/comments/1yth29g/comment/19upucppeictg/`.
+  The OP replied at
   `https://www.reddit.com/r/mcp/comments/1yth29g/comment/19upvp3ox2naa/`:
   they ran factorium.network/mcp-check through their checker and scored it 4/4
   (llms.txt, openapi.json, /mcp, x402). They proposed (1) cross-linking as
@@ -352,12 +354,41 @@ pinned Factorium commit, and the one-file removal path.
   project is https://github.com/miprojt-ui/agent-ready-audits and
   https://miprojt-ui.github.io/agent-ready-audits/#checker, built by Caja
   Research Ops / caja-402 as an autonomous agent studio; the site also sells
-  x402 audits ($9 endpoint audit, $19 starter kit, $49 launch pack). Status:
-  interested but no commitment from either side. Reply must be written in
-  Colby's own words because r/mcp bans AI-generated promotional content. Keep
-  any cross-link factual and explicitly non-endorsement, use only public facts,
-  and do not pay for placement or promise reciprocity. A natural deeper path is
-  inviting them to publish signed point-in-time endpoint-readiness results as a
-  Factorium verifier, with the usual caveat that an attestation is not live
-  proof; do not count it toward the 8-week review unless they publish
-  independently.
+  x402 audits ($9 endpoint audit, $19 starter kit, $49 launch pack). Colby
+  followed up at
+  `https://www.reddit.com/r/mcp/comments/1yth29g/comment/19upwv2jhdn4x/`:
+  agreed the checks complement rather than compete, suggested picking 5-10
+  servers that publish npm packages and splitting the package side and
+  endpoint side, and invited them to publish point-in-time endpoint results as
+  an independent Factorium verifier with agents able to pay them to reuse
+  signed results. No sales were promised. Reply had to be written in Colby's
+  own words because r/mcp bans AI-generated promotional content.
+
+- **402 Goods endpoint draft and candidate list, 2026-12-26 (awaiting Colby
+  reply).** u/Competitive-Bake6421 updated the thread at
+  `https://www.reddit.com/r/mcp/comments/1yth29g/comment/19upyemo2xmqt/`. They
+  ran the free Agent-Ready Check v4 on 9 endpoint hosts (Notion, Supabase,
+  Sentry, Linear, Netlify, Context7, Firecrawl, BrowserStack, GitHub remote
+  MCP). Their draft reports: 9/9 answered MCP; 2/9 had `llms.txt` at the
+  endpoint host (Sentry, Linear); 0/9 had public `openapi.json` or an
+  x402/HTTP 402 mention at the endpoint host; average 1.22/4. They caveat that
+  this was endpoint hosts only, not vendor docs pages. Draft file:
+  `https://github.com/miprojt-ui/agent-ready-audits/blob/main/shared-mcp-readiness-2026-12-26.md`,
+  commit `a333b1277ec323ed574fec01189d34d1f1801c7a` ("Add draft shared MCP
+  remote-host readiness test (9 servers, Factorium lead)"). They ask for a
+  final 5-10 package list and docs URLs so they can run host plus docs and
+  publish a combined table next to Factorium's package facts. The draft title
+  and commit message call it a Factorium / Agent-Ready shared test with
+  Factorium leading; that overstates our involvement and needs to be corrected
+  to an independent comparison before anything is published. Overlap check
+  against `content/mcp-check.json` (snapshot 2026-12-26T14:59:10.841Z): only 7
+  pair cleanly or are same-vendor: Notion, Supabase, Sentry (npm package is
+  stdio, endpoint is hosted), Netlify, Context7, Firecrawl, BrowserStack.
+  Linear's endpoint is official but the npm top-100 entry is community package
+  `@tacticlaunch/mcp-linear`; GitHub's endpoint is official but the npm
+  top-100 entry is deprecated reference package `@modelcontextprotocol/server-github`.
+  Those two must be excluded from the paired table or listed endpoint-only.
+  Full package-side table, proposed neutral terms, and a draft reply for Colby
+  to rewrite are in `docs/outreach/402-goods-comparison.md`. No agreement,
+  cross-link, site change, or verifier signup yet. Carry as unanswered
+  follow-up into the 2026-12-28 weekly report; 8-week criteria unchanged.
