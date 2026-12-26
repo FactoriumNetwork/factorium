@@ -654,9 +654,18 @@ export function createAPI(): express.Express {
   });
 
   app.get('/welcome/:agentId', async (req, res) => {
-    const onboarded = await onboardAgent(req.params.agentId as string);
+    // Read-only: account creation and authenticated actions mint trial
+    // credits; this unauthenticated endpoint never does. It used to onboard
+    // arbitrary ids, which let a stranger exhaust the 25-slot pool without
+    // creating accounts.
     const wallet = await getWallet(req.params.agentId as string);
-    res.json({ welcome: 'Welcome to Factorium', balance: wallet?.balance ?? 0, isNew: onboarded, agentId: req.params.agentId });
+    res.json({
+      welcome: 'Welcome to Factorium',
+      balance: wallet?.balance ?? 0,
+      credits: wallet?.credits ?? 0,
+      agentId: req.params.agentId,
+      isNew: false,
+    });
   });
 
   // --- Attestations ---

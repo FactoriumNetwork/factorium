@@ -237,6 +237,19 @@ export async function initDatabase(): Promise<void> {
     );
   }
 
+  // Migrate existing databases: separate the current 25-slot trial pool from
+  // wallets granted under the old faucet/backfill. Those older balances stay
+  // spendable, but dormant, test, and platform/verifier wallets no longer
+  // consume slots that should be available to real new agents.
+  await db.query(`ALTER TABLE payment_wallets ADD COLUMN IF NOT EXISTS trial_pool_slot BOOLEAN NOT NULL DEFAULT FALSE`);
+  const trialPoolReset = await db.query(
+    `INSERT INTO platform_settings (key, value) VALUES ('trial_pool_v2_reset', 'done')
+     ON CONFLICT (key) DO NOTHING RETURNING key`
+  );
+  if (trialPoolReset.rowCount) {
+    await db.query(`UPDATE payment_wallets SET trial_pool_slot = FALSE`);
+  }
+
   // Migrate existing databases: timestamp columns were TEXT and cannot be
   // compared with NOW() in PostgreSQL. Convert them to TIMESTAMPTZ.
   const tsCols: Array<[string, string]> = [
