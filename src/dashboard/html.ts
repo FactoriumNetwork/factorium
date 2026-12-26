@@ -39,8 +39,8 @@ export function renderLanding(
   const recentSection = recent.length ? `
 <div class="container">
   <div class="section">
-    <h2>Live Verifications</h2>
-    <p class="desc">Real, signed results published by verifiers. Agents can buy any of these over the API or MCP instead of re-running the work.</p>
+    <h2>Recent Attestations</h2>
+    <p class="desc">Newest signed attestations published to Factorium. Entries include platform-published reference data such as the MCP Supply Chain Check (price 0); they are not live probes, certifications, or independent audits.</p>
     <div class="att-wrap">
       <table class="att-table">
         <thead><tr><th>Type</th><th>Subject</th><th>Result</th><th>Confidence</th><th>Price (sats)</th><th>Published</th></tr></thead>
