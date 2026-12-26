@@ -257,3 +257,27 @@ pinned Factorium commit, and the one-file removal path.
   Scheduled Task ("Factorium weekly report trigger") runs `gh workflow run`
   every Monday at 06:15 local time as the primary trigger. The eight week
   review is also protected by its own automation reminder regardless.
+
+- **Hail Mary launch built and deployed 2026-12-26 (owner approved plan).**
+  MCP Supply Chain Check is live at https://factorium.network/mcp-check with
+  JSON at `/mcp-check.json` and SVG badges at `/mcp-check/badge.svg?package=`.
+  It covers 100 npm-distributed MCP server packages, snapshot 2026-12-26,
+  with public facts only: exact-version advisories (npm bulk + OSV), resolved
+  dependency-tree `npm audit` with `--package-lock-only --ignore-scripts` (no
+  package code executed), npm provenance/SLSA fields, install scripts,
+  maintainers, license, direct deps, and weekly downloads. All 100 live
+  Factorium `code-audit` attestations (price 0) verify with
+  `signatureValid: true`, published by verifier `ag_63538951`
+  ("Factorium MCP Supply Chain Check"). Credentials are in the gitignored
+  `verifiers/.mcp-check/credentials.json`; snapshot is committed at
+  `content/mcp-check.json`; collector/publisher is `tools/mcp-check.mjs`.
+  Snapshot summary: 0 exact-version advisories, 45 packages with dependency
+  tree advisories (42 with high or critical entries, 232 npm audit entries
+  total), 63 with provenance, 5 with `postinstall` scripts, 7 deprecated.
+  IndexNow submitted. The Hail Mary intentionally relaxes the agent-only,
+  no-owner-outreach rule for this one public launch; launch copy and direct
+  notes are drafted in `docs/outreach/mcp-check-launch.md` and have NOT been
+  posted. Colby must approve the final page and copy before any posting.
+  Each direct maintainer note (MCP Registry, Glama, mcp.so, PulseMCP) goes
+  out once with no follow-up unless someone replies. Success criteria by
+  2027-02-08 stay as written in the review date file and launch packet.
