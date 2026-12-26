@@ -276,8 +276,23 @@ pinned Factorium commit, and the one-file removal path.
   total), 63 with provenance, 5 with `postinstall` scripts, 7 deprecated.
   IndexNow submitted. The Hail Mary intentionally relaxes the agent-only,
   no-owner-outreach rule for this one public launch; launch copy and direct
-  notes are drafted in `docs/outreach/mcp-check-launch.md` and have NOT been
-  posted. Colby must approve the final page and copy before any posting.
-  Each direct maintainer note (MCP Registry, Glama, mcp.so, PulseMCP) goes
-  out once with no follow-up unless someone replies. Success criteria by
-  2027-02-08 stay as written in the review date file and launch packet.
+  notes are in `docs/outreach/mcp-check-launch.md`.
+
+- **Launch execution 2026-12-26 (Colby approved "go ahead with all").** The
+  MCP Registry Show and tell discussion could not be created because the
+  GitHub account `Colbster143` has read-only permission on
+  `modelcontextprotocol/registry` (`createDiscussion` returned FORBIDDEN and the
+  web UI hides New discussion). Instead, two on-topic comments with full
+  disclosure were posted through the logged-in GitHub session:
+  `discussions/635#discussioncomment-20771824` (quality signals for registry
+  entries) and `discussions/1478#discussioncomment-20771906` (attestation
+  reference proposal). Remaining channels are blocked or require Colby: Show HN
+  has no logged-in HN session; r/mcp and r/LocalLLaMA explicitly ban
+  AI-generated promotional content and need his own words; x402 Slack and
+  LangChain Forum need email-backed accounts; Glama, mcp.so, and PulseMCP have
+  no web contact forms and email is unavailable; Discord requires accepting an
+  updated Terms of Service dialog, which the agent did not accept on Colby's
+  behalf. Direct notes stay unsent until Colby can send them from email or
+  after he accepts Discord's terms. Each direct maintainer note still goes out
+  once with no follow-up unless someone replies. Success criteria by 2027-02-08
+  stay as written in the review date file and launch packet.

@@ -1,6 +1,6 @@
 # MCP Supply Chain Check launch packet
 
-Status: page, JSON, badge, and signed attestations are live. Launch posts and direct maintainer notes have NOT been sent. They are waiting on Colby's approval of the page and this copy.
+Status: page, JSON, badge, and signed attestations are live. Partial launch execution on 2026-12-26: two on-topic comments were posted to MCP Registry discussions from Colby's GitHub account. All other launch posts and direct notes are blocked on login, email, Discord terms acceptance, GitHub discussion permissions, or platform rules that require Colby's own words. Details and URLs are in the tracker below.
 
 ## Live assets
 
@@ -48,10 +48,10 @@ Top 5 by weekly downloads: `@playwright/mcp` (10,275,220), `chrome-devtools-mcp`
 
 ## Approval gates
 
-- [ ] Colby approves the live page and the launch copy below.
-- [ ] Colby chooses whether to post himself or have the agent post through his logged-in browser. Nothing is posted until he says so.
-- [ ] Post to each channel once. Send each direct maintainer note once and do not follow up unless someone replies.
-- [ ] Record the posted URLs and any replies in the tracker at the bottom of this file.
+- [x] Colby approved the live page and the launch copy on 2026-12-26 ("Go ahead with all").
+- [x] Agent posting through the logged-in browser was authorized. Two MCP Registry comments were posted; other channels are blocked or need Colby's own words.
+- [ ] Post to each remaining channel once and send each direct maintainer note once. Do not follow up unless someone replies.
+- [x] Record posted URLs and outcomes in the tracker at the bottom of this file.
 
 ## 1. Hacker News (Show HN)
 
@@ -275,13 +275,13 @@ Fill in as each item goes out. Success criteria for the Hail Mary window (by 202
 
 | Channel | Owner | Status | Posted URL | Response / notes |
 | --- | --- | --- | --- | --- |
-| Show HN | Colby | Not posted | | |
-| r/mcp (showcase) | Colby | Not posted | | |
-| r/LocalLLaMA | Colby | Not posted | | |
-| MCP Registry Discussions (Show and tell) | Colby / agent | Not posted | | |
-| x402 Slack | Colby | Not posted | | |
-| LangChain Forum Talking Shop | Colby / agent | Not posted | | |
-| MCP Registry direct note | Colby / agent | Not sent | | |
-| Glama direct note | Colby | Not sent | | |
-| mcp.so direct note | Colby | Not sent | | |
-| PulseMCP direct note | Colby | Not sent | | |
+| Show HN | Colby | Blocked: no HN login | | HN submit page showed the login form, so the browser has no HN session. Colby can log in and submit the prepared title, URL, and first comment. |
+| r/mcp (showcase) | Colby | Not posted: platform rule | | r/mcp bans AI-generated promotional content and asks for the poster's own words. Needs Colby to write the post himself and use the `showcase` flair. |
+| r/LocalLLaMA | Colby | Not posted: platform rule | | Same AI-text rule plus the 10 percent self-promotion guideline. Needs Colby to write the post himself. |
+| MCP Registry Discussions (Show and tell) | Colby / agent | Blocked: no create permission | | GitHub account Colbster143 has read-only permission on modelcontextprotocol/registry (`viewerPermission: READ`). GraphQL `createDiscussion` returned FORBIDDEN and the web UI has no New discussion control. |
+| x402 Slack | Colby | Blocked: not joined | | Slack join needs an email-backed account. No Slack session was available. |
+| LangChain Forum Talking Shop | Colby / agent | Blocked: not logged in | | Forum showed Sign Up and Log In. Signup needs an account and email. |
+| MCP Registry direct note | Colby / agent | Posted as two on-topic comments | https://github.com/modelcontextprotocol/registry/discussions/635#discussioncomment-20771824 and https://github.com/modelcontextprotocol/registry/discussions/1478#discussioncomment-20771906 | Commented on the quality-signals thread and the attestation-reference proposal thread with disclosure and limits. No reply yet. |
+| Glama direct note | Colby | Not sent: email unavailable | | glama.ai/support lists only support@glama.ai and Discord. No contact form. Discord is blocked by the updated Terms of Service dialog, which the agent did not accept on Colby's behalf. |
+| mcp.so direct note | Colby | Not sent: email unavailable | | /support and /contact return 404. The available channels are support@mcp.so and Discord. Discord is blocked by the Terms of Service dialog. |
+| PulseMCP direct note | Colby | Not sent: email unavailable | | Contact channel is hello@pulsemcp.com and Discord. Submissions are still paused. Discord is blocked by the Terms of Service dialog. |
