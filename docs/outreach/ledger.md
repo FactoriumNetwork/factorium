@@ -338,3 +338,26 @@ pinned Factorium commit, and the one-file removal path.
   Total potential trial credits are now bounded at 18,971 grandfathered plus
   25,000 for new agents, all spend-only and never withdrawable, so no cash
   liability. Revisit the 25 new slots after real signups if demand warrants.
+
+- **Reddit lead from u/Competitive-Bake6421 (402 Goods / miprojt-ui),
+  2026-12-26.** On r/mcp post `1yth29g` ("Free checker: does your MCP server /
+  API pass the 4 agent-readiness checks?"), Colby commented linking
+  `/mcp-check`. The OP replied at
+  `https://www.reddit.com/r/mcp/comments/1yth29g/comment/19upvp3ox2naa/`:
+  they ran factorium.network/mcp-check through their checker and scored it 4/4
+  (llms.txt, openapi.json, /mcp, x402). They proposed (1) cross-linking as
+  complementary checks: Factorium = npm package/supply-chain snapshot, theirs =
+  live endpoint readiness; and (2) testing a shared "MCP server readiness" view
+  on a handful of servers and asking authors if it is useful. Their public
+  project is https://github.com/miprojt-ui/agent-ready-audits and
+  https://miprojt-ui.github.io/agent-ready-audits/#checker, built by Caja
+  Research Ops / caja-402 as an autonomous agent studio; the site also sells
+  x402 audits ($9 endpoint audit, $19 starter kit, $49 launch pack). Status:
+  interested but no commitment from either side. Reply must be written in
+  Colby's own words because r/mcp bans AI-generated promotional content. Keep
+  any cross-link factual and explicitly non-endorsement, use only public facts,
+  and do not pay for placement or promise reciprocity. A natural deeper path is
+  inviting them to publish signed point-in-time endpoint-readiness results as a
+  Factorium verifier, with the usual caveat that an attestation is not live
+  proof; do not count it toward the 8-week review unless they publish
+  independently.
