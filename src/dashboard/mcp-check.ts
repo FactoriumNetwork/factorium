@@ -431,7 +431,7 @@ footer a{color:#58a6ff}
   <p class="meta">Snapshot date ${esc(snapshot.snapshotDate)} &middot; ${snapshot.packages.length} npm packages &middot; ${esc(String(s.attestationsPublished || snapshot.packages.filter((p) => p.attestation?.id).length))} signed attestations &middot; Verifier: ${verifierLine}</p>
 
   <div class="notice">
-    <strong>Read this first.</strong> This page reports public registry data for one point in time. It is not a security audit, certification, endorsement, or warranty. "0 known advisories" means the public sources returned no advisories for that exact version on ${esc(snapshot.snapshotDate)}; it does not mean the package is safe. Advisories can be published later, and static facts cannot detect malicious code, prompt injection, credential handling, or runtime behavior. Review a package yourself before running it.
+    <strong>Read this first.</strong> This page reports public registry data for one point in time. It is not a security audit, certification, endorsement, or warranty. "0 known advisories" means the public sources returned no advisories for that exact version on ${esc(snapshot.snapshotDate)}; it does not mean the package is safe. Advisories can be published later, and static facts cannot detect malicious code, prompt injection, credential handling, or runtime behavior. This check does not probe live servers, compare <code>tools/list</code> output over time, or test whether paid calls deliver. Review a package yourself before running it.
   </div>
 
   <div class="stats-grid">
@@ -533,6 +533,7 @@ ${rows}
     <h3>What this check does not do</h3>
     <ul>
       <li>It does not read, review, or execute package source code, and it does not run the MCP server or test its tools.</li>
+      <li>It does not probe live servers, compare <code>tools/list</code> output over time, or test whether paid calls deliver. An attestation records the snapshot result; it is not call-time proof that the server is still live or unchanged.</li>
       <li>It does not inspect runtime behavior, network calls, credential handling, prompt-injection exposure, or tool permissions.</li>
       <li>It does not monitor advisories published after the snapshot date.</li>
       <li>It does not audit transitive maintainers, registry account security, or typosquatting beyond the listed package names.</li>
