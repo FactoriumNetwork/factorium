@@ -315,6 +315,10 @@ pinned Factorium commit, and the one-file removal path.
   control. Commit `b626e8b` updated the live page to state explicitly that the
   check does not probe live servers, compare `tools/list` over time, or test
   paid-call delivery, and that an attestation records the snapshot result only.
-  Reply remains pending in Colby's own words because r/mcp bans AI-generated
-  promotional content. Keep this at the top of the next weekly report until
-  answered or explicitly dismissed.
+  Colby replied on Reddit that the check was not a claim of live behavior, then
+  flagged that the landing page still labeled its recent-attestations section
+  "Live Verifications". Commit `1e2d1a5` renamed it "Recent Attestations" and
+  added: entries include platform-published reference data such as the MCP
+  Supply Chain Check (price 0) and are not live probes, certifications, or
+  independent audits. Verified live on 2026-12-26. Reply in the thread is now
+  in Colby's own words; keep an eye out for a response from Sipiteno.
