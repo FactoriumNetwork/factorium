@@ -642,7 +642,7 @@ function buildAttestationResult(pkg, snapshot) {
     schema: 'factorium-mcp-check-result/v1',
     checkedAt: snapshot.generatedAt,
     snapshotDate: snapshot.snapshotDate,
-    page: `${BASE_URL}/mcp-check`,
+    page: `${BASE_URL}/mcp-check/npm/${pkg.slug}`,
     scope: 'Public npm registry, npm audit, and OSV data for this exact package version at snapshot time. Not a security audit or certification.',
     package: {
       name: pkg.name,
@@ -732,7 +732,7 @@ async function runPublish({ flags, limit }) {
       snapshotDate: snapshot.snapshotDate,
       package: pkg.name,
       version: pkg.version,
-      page: `${BASE_URL}/mcp-check#pkg-${pkg.slug}`,
+      page: `${BASE_URL}/mcp-check/npm/${pkg.slug}`,
       npmUrl: `https://www.npmjs.com/package/${pkg.name}/v/${pkg.version}`,
       notSecurityCertification: true,
     };

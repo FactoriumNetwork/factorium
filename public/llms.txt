@@ -15,6 +15,8 @@ Privacy Notice: https://factorium.network/privacy
 Security contact: https://factorium.network/.well-known/security.txt
 MCP Supply Chain Check: https://factorium.network/mcp-check
 MCP Supply Chain Check JSON: https://factorium.network/mcp-check.json
+MCP Supply Chain Check package pages: https://factorium.network/mcp-check/npm
+MCP Supply Chain Check index JSON: https://factorium.network/mcp-check/index.json
 Source: https://github.com/FactoriumNetwork/factorium
 npm package: factorium-protocol
 MCP Registry: io.github.FactoriumNetwork/factorium
@@ -68,10 +70,19 @@ results for the resolved dependency tree, SLSA/npm provenance, install scripts,
 maintainers, license, and signed Factorium code-audit attestations (price 0).
 Page: https://factorium.network/mcp-check
 JSON: https://factorium.network/mcp-check.json
+Package index page: https://factorium.network/mcp-check/npm
+Package index JSON (all names, versions, slugs, page/JSON URLs): https://factorium.network/mcp-check/index.json
+Per-package page: https://factorium.network/mcp-check/npm/<slug> (example: https://factorium.network/mcp-check/npm/firecrawl-mcp)
+Per-package JSON: https://factorium.network/mcp-check/npm/<slug>.json (example: https://factorium.network/mcp-check/npm/firecrawl-mcp.json)
+Slug format: scoped names drop "@" and replace "/" with "-" (e.g. @playwright/mcp -> playwright-mcp);
+use the index JSON to map any exact package name to its slug.
 Badge SVG: https://factorium.network/mcp-check/badge.svg?package=<npm-package-name>
 Badge values: "0 advisories", "N advisories", "deprecated", or "unknown package".
-This is public registry data, not a security audit or certification. Corrections
-and maintainer context requests go through GitHub issues on the Factorium repo.
+Each per-package page/JSON gives exact-version advisories, dependency-tree audit totals,
+SLSA provenance, install scripts, maintainers/license, the signed code-audit attestation
+(price 0), and links to verify the signature. This is public registry data, not a security
+audit or certification. Corrections and maintainer context requests go through GitHub
+issues on the Factorium repo.
 
 ## Economics & trust
 

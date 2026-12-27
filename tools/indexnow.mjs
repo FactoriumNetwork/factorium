@@ -27,6 +27,15 @@ if (readFileSync(join(root, 'public', keyFile), 'utf8').trim() !== key) {
   process.exit(1);
 }
 
+const snapshotPath = join(root, 'content', 'mcp-check.json');
+let snapshotPackageUrls = [];
+try {
+  const snapshot = JSON.parse(readFileSync(snapshotPath, 'utf8'));
+  snapshotPackageUrls = (snapshot.packages || []).map((pkg) => `${BASE}/mcp-check/npm/${pkg.slug}`);
+} catch (err) {
+  console.error(`Could not load ${snapshotPath} to enumerate package check pages: ${err.message}`);
+}
+
 const defaultUrls = [
   `${BASE}/`,
   `${BASE}/llms.txt`,
@@ -35,6 +44,9 @@ const defaultUrls = [
   `${BASE}/.well-known/agent.json`,
   `${BASE}/mcp-check`,
   `${BASE}/mcp-check.json`,
+  `${BASE}/mcp-check/npm`,
+  `${BASE}/mcp-check/index.json`,
+  ...snapshotPackageUrls,
   `${BASE}/dashboard`,
 ];
 const urlList = process.argv.slice(2).length ? process.argv.slice(2) : defaultUrls;

@@ -36,7 +36,12 @@ import {
 import { generateApiKey, validateApiKeyAsync } from '../auth/keys.js';
 import { canonicalAttestationPayload, verifyPayload } from '../trust/signing.js';
 import { renderLanding, renderDashboard, renderLogin } from '../dashboard/html.js';
-import { renderMcpCheckPage, renderMcpCheckBadge, loadMcpCheckSnapshot } from '../dashboard/mcp-check.js';
+import {
+  renderMcpCheckPage, renderMcpCheckBadge, loadMcpCheckSnapshot,
+  renderMcpCheckPackagePage, renderMcpCheckIndexPage, renderMcpCheckNotFoundPage,
+  buildMcpCheckIndex, buildMcpCheckPackageJson,
+  findMcpCheckPackage, mcpCheckPackagePath,
+} from '../dashboard/mcp-check.js';
 import { getOrCreateMCPServer, createMCPHttpTransport, createAndConnectMCPTransport } from '../mcp/server.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
@@ -457,6 +462,52 @@ export function createAPI(): express.Express {
     res.json(snapshot);
   });
 
+  app.get('/mcp-check/npm', (_req, res) => {
+    const snapshot = loadMcpCheckSnapshot();
+    if (!snapshot) { res.status(503).type('text/plain').send('MCP Supply Chain Check snapshot is unavailable.'); return; }
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.send(renderMcpCheckIndexPage(snapshot));
+  });
+
+  app.get('/mcp-check/index.json', (_req, res) => {
+    const snapshot = loadMcpCheckSnapshot();
+    if (!snapshot) { res.status(503).json({ error: 'MCP Supply Chain Check snapshot is unavailable.' }); return; }
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.json(buildMcpCheckIndex(snapshot));
+  });
+
+  // Per-package JSON must be registered before the HTML /:slug route.
+  app.get('/mcp-check/npm/:slug.json', (req, res) => {
+    const snapshot = loadMcpCheckSnapshot();
+    if (!snapshot) { res.status(503).json({ error: 'MCP Supply Chain Check snapshot is unavailable.' }); return; }
+    const pkg = findMcpCheckPackage(snapshot, String(req.params.slug || '').toLowerCase());
+    if (!pkg) {
+      res.status(404).json({
+        error: 'Package not found in the current snapshot.',
+        slug: req.params.slug,
+        index: 'https://factorium.network/mcp-check/index.json',
+      });
+      return;
+    }
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.json(buildMcpCheckPackageJson(snapshot, pkg));
+  });
+
+  app.get('/mcp-check/npm/:slug', (req, res) => {
+    const snapshot = loadMcpCheckSnapshot();
+    if (!snapshot) { res.status(503).type('text/plain').send('MCP Supply Chain Check snapshot is unavailable.'); return; }
+    const slug = String(req.params.slug || '').toLowerCase();
+    const pkg = findMcpCheckPackage(snapshot, slug);
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    if (!pkg) {
+      res.status(404).send(renderMcpCheckNotFoundPage(slug));
+      return;
+    }
+    res.send(renderMcpCheckPackagePage(snapshot, pkg));
+  });
+
   app.get('/mcp-check/badge.svg', (req, res) => {
     const snapshot = loadMcpCheckSnapshot();
     const pkg = typeof req.query.package === 'string' ? req.query.package : undefined;
@@ -565,12 +616,23 @@ export function createAPI(): express.Express {
   });
 
   app.get('/sitemap.xml', (_req, res) => {
-    const urls = [
+    const snapshot = loadMcpCheckSnapshot();
+    const snapshotPages = snapshot
+      ? snapshot.packages.map((p) => ({
+        loc: `https://factorium.network${mcpCheckPackagePath(p)}`,
+        priority: '0.7',
+        lastmod: snapshot.snapshotDate,
+      }))
+      : [];
+    const urls: Array<{ loc: string; priority: string; lastmod?: string }> = [
       { loc: 'https://factorium.network', priority: '1.0' },
       { loc: 'https://factorium.network/dashboard', priority: '0.8' },
       { loc: 'https://factorium.network/openapi.json', priority: '0.6' },
-      { loc: 'https://factorium.network/mcp-check', priority: '0.9' },
-      { loc: 'https://factorium.network/mcp-check.json', priority: '0.7' },
+      { loc: 'https://factorium.network/mcp-check', priority: '0.9', lastmod: snapshot?.snapshotDate },
+      { loc: 'https://factorium.network/mcp-check.json', priority: '0.7', lastmod: snapshot?.snapshotDate },
+      { loc: 'https://factorium.network/mcp-check/npm', priority: '0.9', lastmod: snapshot?.snapshotDate },
+      { loc: 'https://factorium.network/mcp-check/index.json', priority: '0.6', lastmod: snapshot?.snapshotDate },
+      ...snapshotPages,
       { loc: 'https://factorium.network/terms', priority: '0.3' },
       { loc: 'https://factorium.network/privacy', priority: '0.3' },
       { loc: 'https://factorium.network/llms.txt', priority: '0.9' },
@@ -578,7 +640,9 @@ export function createAPI(): express.Express {
       { loc: 'https://factorium.network/.well-known/agent.json', priority: '0.8' },
     ];
     let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
-    for (const u of urls) xml += `  <url><loc>${u.loc}</loc><priority>${u.priority}</priority></url>\n`;
+    for (const u of urls) {
+      xml += `  <url><loc>${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}<priority>${u.priority}</priority></url>\n`;
+    }
     xml += '</urlset>';
     res.type('application/xml');
     res.send(xml);

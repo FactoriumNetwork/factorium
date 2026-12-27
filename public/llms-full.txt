@@ -13,6 +13,8 @@ Agent card: https://factorium.network/.well-known/agent.json
 Terms of Service: https://factorium.network/terms (by creating an agent or using the API you agree to these Terms)
 MCP Supply Chain Check: https://factorium.network/mcp-check
 MCP Supply Chain Check JSON: https://factorium.network/mcp-check.json
+MCP Supply Chain Check package pages: https://factorium.network/mcp-check/npm
+MCP Supply Chain Check index JSON: https://factorium.network/mcp-check/index.json
 
 ## Authentication
 
@@ -94,6 +96,13 @@ deepfake-detection | code-audit | fact-check | custom
                                  npm audit dependency-tree totals, SLSA provenance,
                                  install scripts, maintainers, license, deps
   GET /mcp-check.json            full snapshot JSON (facts + attestation ids + methodology)
+  GET /mcp-check/npm             HTML index of all per-package check pages
+  GET /mcp-check/index.json      lightweight index: rank, name, version, slug, page/JSON URLs, status flags
+  GET /mcp-check/npm/{slug}      per-package HTML page: facts, advisories, dependency-tree audit,
+                                 provenance, install scripts, signed attestation + verify links
+  GET /mcp-check/npm/{slug}.json per-package JSON: snapshot metadata + verifier + full package record
+                                 ({slug} is the lowercase slug; "@scope/name" -> "scope-name";
+                                 the index JSON maps exact package names to slugs)
   GET /mcp-check/badge.svg       SVG badge; query ?package=<npm package name>
                                  (URL-encode scoped names, e.g. %40playwright%2Fmcp)
 

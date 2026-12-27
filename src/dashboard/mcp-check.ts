@@ -155,6 +155,18 @@ function badgePath(packageName: string): string {
   return `/mcp-check/badge.svg?package=${encodeURIComponent(packageName)}`;
 }
 
+export function mcpCheckPackagePath(pkg: Pick<McpCheckPackage, 'slug'>): string {
+  return `/mcp-check/npm/${pkg.slug}`;
+}
+
+export function mcpCheckPackageJsonPath(pkg: Pick<McpCheckPackage, 'slug'>): string {
+  return `/mcp-check/npm/${pkg.slug}.json`;
+}
+
+export function findMcpCheckPackage(snapshot: McpCheckSnapshot, slug: string): McpCheckPackage | null {
+  return snapshot.packages.find((p) => p.slug === slug) || null;
+}
+
 function githubIssueUrl(title: string, body: string): string {
   return 'https://github.com/FactoriumNetwork/factorium/issues/new?title='
     + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
@@ -262,12 +274,13 @@ function renderPackageRow(pkg: McpCheckPackage, snapshotDate: string): string {
   const deprecatedTag = pkg.deprecated
     ? ` <span class="pill warn" title="${esc(pkg.deprecationMessage || 'Deprecated on npm')}">deprecated</span>`
     : '';
+  const pkgPage = mcpCheckPackagePath(pkg);
   return `<tr id="pkg-${esc(pkg.slug)}" data-flags="${esc(flags)}" data-search="${esc(search)}">
   <td class="muted">${pkg.rank}</td>
   <td>
-    <div class="pkg-name"><a href="${esc(npmUrl)}" target="_blank" rel="noopener">${esc(pkg.name)}</a><span class="pkg-ver">@${esc(pkg.version)}</span>${deprecatedTag}</div>
+    <div class="pkg-name"><a href="${esc(pkgPage)}">${esc(pkg.name)}</a><span class="pkg-ver">@${esc(pkg.version)}</span>${deprecatedTag}</div>
     <div class="pkg-desc">${esc(trimText(pkg.description || 'No description in npm metadata.', 150))}</div>
-    <div class="pkg-links"><a href="#pkg-${esc(pkg.slug)}">permalink</a> &middot; <a href="${esc(correctionUrl(pkg.name, pkg.version, snapshotDate))}" target="_blank" rel="noopener">claim / correct</a></div>
+    <div class="pkg-links"><a href="${esc(pkgPage)}">check page</a> &middot; <a href="${esc(npmUrl)}" target="_blank" rel="noopener">npm</a> &middot; <a href="${esc(correctionUrl(pkg.name, pkg.version, snapshotDate))}" target="_blank" rel="noopener">claim / correct</a></div>
   </td>
   <td title="Weekly npm downloads on the snapshot date">${esc(formatNumber(pkg.weeklyDownloads))}</td>
   <td title="${esc(pkg.publishedAt || '')}">${esc(published)}</td>
@@ -285,7 +298,7 @@ export function renderMcpCheckPage(snapshot: McpCheckSnapshot): string {
   const verifier = snapshot.verifier;
   const example = snapshot.packages[0];
   const exampleBadge = example ? `https://factorium.network${badgePath(example.name)}` : 'https://factorium.network/mcp-check/badge.svg?package=example';
-  const exampleAnchor = example ? `https://factorium.network/mcp-check#pkg-${example.slug}` : 'https://factorium.network/mcp-check';
+  const exampleAnchor = example ? `https://factorium.network${mcpCheckPackagePath(example)}` : 'https://factorium.network/mcp-check/npm';
   const exampleMarkdown = `[![MCP supply chain check](${exampleBadge})](${exampleAnchor})`;
   const exampleHtml = `<a href="${exampleAnchor}"><img src="${exampleBadge}" alt="MCP supply chain check${example ? ` for ${example.name}` : ''}" /></a>`;
   const firstAttestation = snapshot.packages.find((p) => p.attestation?.id)?.attestation || null;
@@ -312,11 +325,18 @@ export function renderMcpCheckPage(snapshot: McpCheckSnapshot): string {
     url: 'https://factorium.network/mcp-check',
     dateModified: snapshot.snapshotDate,
     isAccessibleForFree: true,
-    distribution: [{
-      '@type': 'DataDownload',
-      encodingFormat: 'application/json',
-      contentUrl: 'https://factorium.network/mcp-check.json',
-    }],
+    distribution: [
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'application/json',
+        contentUrl: 'https://factorium.network/mcp-check.json',
+      },
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'application/json',
+        contentUrl: 'https://factorium.network/mcp-check/index.json',
+      },
+    ],
     creator: { '@type': 'Organization', name: 'Factorium', url: 'https://factorium.network' },
   };
 
@@ -423,6 +443,8 @@ footer a{color:#58a6ff}
   <p class="lede">What the public npm registry, npm audit, and OSV say about ${snapshot.packages.length} of the most-downloaded npm-distributed MCP servers: known advisories, dependency-tree audit results, SLSA provenance, install scripts, maintainers, and signed Factorium attestations. Nothing on this page is a security certification or a guarantee that a package is safe.</p>
   <div class="actions">
     <a class="btn-primary" href="/mcp-check.json">Download JSON</a>
+    <a class="btn-secondary" href="/mcp-check/npm">All package pages</a>
+    <a class="btn-secondary" href="/mcp-check/index.json">Index JSON</a>
     <a class="btn-secondary" href="#methodology">Methodology</a>
     <a class="btn-secondary" href="#badges">Embed a badge</a>
     <a class="btn-secondary" href="#corrections">Claim or correct</a>
@@ -481,7 +503,7 @@ ${rows}
         </tbody>
       </table>
     </div>
-    <p class="small muted" style="margin-top:10px">Machine-readable version of this table, including advisory identifiers and audit breakdowns: <a href="/mcp-check.json">https://factorium.network/mcp-check.json</a>. Install scripts shown are <code>preinstall</code>, <code>install</code>, and <code>postinstall</code> entries in the published package.json. Provenance links point to the source commit decoded from the npm SLSA attestation.</p>
+    <p class="small muted" style="margin-top:10px">Every package also has its own check page at <code>https://factorium.network/mcp-check/npm/&lt;slug&gt;</code> and per-package JSON at <code>.../npm/&lt;slug&gt;.json</code> (see the <a href="/mcp-check/npm">package page index</a> or <a href="/mcp-check/index.json">index JSON</a>). Machine-readable version of this table, including advisory identifiers and audit breakdowns: <a href="/mcp-check.json">https://factorium.network/mcp-check.json</a>. Install scripts shown are <code>preinstall</code>, <code>install</code>, and <code>postinstall</code> entries in the published package.json. Provenance links point to the source commit decoded from the npm SLSA attestation.</p>
   </div>
 </section>
 
@@ -630,7 +652,7 @@ export function renderMcpCheckBadge(snapshot: McpCheckSnapshot | null, packageNa
       ? 'dependency audit unavailable'
       : `${dep} dependency-tree advisor${dep === 1 ? 'y' : 'ies'}`;
     title = `MCP Supply Chain Check: ${pkg.name}@${pkg.version}. ${exact} known advisor${exact === 1 ? 'y' : 'ies'} for this version; ${depText}; ${pkg.provenance?.present ? 'SLSA provenance published' : 'no npm provenance published'}; install scripts: ${pkg.installScripts?.length ? pkg.installScripts.join(', ') : 'none'}. Snapshot ${snapshot.snapshotDate}. Public registry facts, not a security certification.`;
-    href = `https://factorium.network/mcp-check#pkg-${pkg.slug}`;
+    href = `https://factorium.network${mcpCheckPackagePath(pkg)}`;
   } else if (!snapshot) {
     title = 'MCP Supply Chain Check: snapshot unavailable.';
   } else if (packageName) {
@@ -655,4 +677,548 @@ export function renderMcpCheckBadge(snapshot: McpCheckSnapshot | null, packageNa
     <text x="${rightX}" y="14" fill="#ffffff" font-family="Verdana,DejaVu Sans,Geneva,sans-serif" font-size="11" font-weight="600" text-anchor="middle">${escXml(right)}</text>
   </a>
 </svg>`;
+}
+
+function packageStatusBits(pkg: McpCheckPackage): {
+  exactCount: number;
+  depOk: boolean;
+  depTotal: number | null;
+  provPresent: boolean;
+  scripts: string[];
+} {
+  const exactCount = pkg.advisories?.exactVersion?.count ?? 0;
+  const depOk = Boolean(pkg.dependencyAudit?.ok);
+  const depTotal = depOk ? (pkg.dependencyAudit?.total ?? 0) : null;
+  const provPresent = Boolean(pkg.provenance?.present);
+  const scripts = pkg.installScripts || [];
+  return { exactCount, depOk, depTotal, provPresent, scripts };
+}
+
+function packageSummarySentence(pkg: McpCheckPackage): string {
+  const { exactCount, depOk, depTotal, provPresent, scripts } = packageStatusBits(pkg);
+  const exactText = exactCount === 0
+    ? '0 known advisories for this exact version'
+    : `${exactCount} known advisor${exactCount === 1 ? 'y' : 'ies'} for this exact version${
+      pkg.advisories?.exactVersion?.maxSeverity && pkg.advisories.exactVersion.maxSeverity !== 'unknown'
+        ? ` (max ${pkg.advisories.exactVersion.maxSeverity})`
+        : ''
+    }`;
+  const depText = depOk
+    ? (depTotal === 0 ? '0 dependency-tree advisories' : `${depTotal} dependency-tree advisor${depTotal === 1 ? 'y' : 'ies'}`)
+    : 'dependency-tree audit unavailable';
+  return [
+    exactText,
+    depText,
+    provPresent ? 'SLSA provenance published' : 'no npm provenance published',
+    scripts.length ? `install scripts: ${scripts.join(', ')}` : 'no install scripts',
+  ].join('; ');
+}
+
+const MCP_CHECK_PAGE_STYLE = `
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;background:#0d1117;color:#c9d1d9;line-height:1.6;min-height:100vh}
+a{color:#58a6ff;text-decoration:none}
+a:hover{text-decoration:underline}
+.container{max-width:980px;margin:0 auto;padding:0 24px}
+header{background:#161b22;border-bottom:1px solid #30363d;padding:20px 0}
+header .container{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.logo{font-size:22px;font-weight:700;color:#58a6ff}
+.logo span{color:#8b949e;font-weight:400;font-size:14px;margin-left:8px}
+.btn-secondary{display:inline-block;background:#21262d;color:#c9d1d9;border:1px solid #30363d;padding:8px 16px;border-radius:6px;font-size:14px;font-weight:600}
+.btn-secondary:hover{background:#30363d;text-decoration:none}
+main{padding:40px 0 64px}
+nav.breadcrumb{font-size:13px;color:#8b949e;margin-bottom:14px}
+.eyebrow{color:#58a6ff;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px}
+h1{font-size:32px;color:#f0f6fc;line-height:1.2;margin-bottom:8px;word-break:break-word}
+.lede{font-size:16px;color:#b1bac4;max-width:820px;margin-bottom:16px}
+h2{font-size:22px;color:#f0f6fc;margin:30px 0 10px}
+h3{font-size:16px;color:#f0f6fc;margin:18px 0 6px}
+p{margin-bottom:10px;font-size:15px}
+ul{margin:0 0 12px 22px}
+li{margin-bottom:6px;font-size:14px}
+code{background:#161b22;padding:2px 6px;border-radius:3px;font-size:13px;color:#58a6ff;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;word-break:break-word}
+.muted{color:#8b949e}
+.small{font-size:12px;line-height:1.5}
+.notice{border-left:3px solid #d29922;background:#d2992211;padding:14px 16px;border-radius:0 6px 6px 0;margin:18px 0;font-size:14px}
+.notice strong{color:#f0f6fc}
+.status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:14px}
+.value{font-size:24px;font-weight:700;color:#f0f6fc}
+.label{font-size:12px;color:#8b949e;margin-top:2px}
+.pill{display:inline-block;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap;line-height:1.5}
+.pill.ok{background:#23863622;color:#3fb950;border:1px solid #23863655}
+.pill.prov{background:#1f6feb22;color:#58a6ff;border:1px solid #1f6feb55}
+.pill.script{background:#d2992222;color:#d29922;border:1px solid #d2992255}
+.pill.bad{background:#b6232422;color:#f85149;border:1px solid #b6232455}
+.pill.warn{background:#d2992222;color:#d29922;border:1px solid #d2992255}
+.pill.muted{background:#21262d;color:#8b949e;border:1px solid #30363d}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0 14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #21262d;vertical-align:top}
+th{color:#8b949e;font-weight:600}
+table.kv th{width:180px}
+footer{border-top:1px solid #30363d;padding:26px 0;text-align:center;color:#484f58;font-size:13px;margin-top:36px}
+footer a{color:#58a6ff}
+@media (max-width:640px){h1{font-size:26px}.container{padding:0 16px}table.kv th{width:110px}}
+`;
+
+function jsonLdScript(obj: unknown): string {
+  return `<script type="application/ld+json">\n${JSON.stringify(obj).replace(/<\//g, '<\\/')}\n</script>`;
+}
+
+export function renderMcpCheckPackagePage(snapshot: McpCheckSnapshot, pkg: McpCheckPackage): string {
+  const exact = pkg.advisories?.exactVersion;
+  const exactCount = exact?.count ?? 0;
+  const dep = pkg.dependencyAudit;
+  const depOk = Boolean(dep?.ok);
+  const depTotal = depOk ? (dep?.total ?? 0) : null;
+  const prov = pkg.provenance;
+  const provPresent = Boolean(prov?.present);
+  const scripts = pkg.installScripts || [];
+  const a = pkg.attestation;
+  const npmUrl = `https://www.npmjs.com/package/${pkg.name}/v/${pkg.version}`;
+  const pagePath = mcpCheckPackagePath(pkg);
+  const jsonPath = mcpCheckPackageJsonPath(pkg);
+  const pageUrl = `https://factorium.network${pagePath}`;
+  const jsonUrl = `https://factorium.network${jsonPath}`;
+  const badgeUrl = `https://factorium.network${badgePath(pkg.name)}`;
+  const published = pkg.publishedAt ? pkg.publishedAt.slice(0, 10) : 'n/a';
+  const summarySentence = packageSummarySentence(pkg);
+  const title = `${pkg.name}@${pkg.version} — npm advisories, provenance, signed attestation | Factorium`;
+  const metaDescription = `Public npm registry facts for ${pkg.name}@${pkg.version} at snapshot ${snapshot.snapshotDate}: ${summarySentence}. Signed Factorium attestation. Not a security certification.`;
+  const correction = correctionUrl(pkg.name, pkg.version, snapshot.snapshotDate);
+
+  const advisoryItems = (exact?.items || []).map((item) => {
+    const href = item.url || `https://osv.dev/vulnerability/${encodeURIComponent(item.id)}`;
+    const sev = item.severity && item.severity !== 'unknown'
+      ? ` <span class="pill warn">${esc(item.severity)}</span>`
+      : '';
+    const summary = item.summary ? ` — ${esc(item.summary)}` : '';
+    const aliases = item.aliases?.length
+      ? ` <span class="small muted">aliases: ${esc(item.aliases.join(', '))}</span>`
+      : '';
+    const sources = item.sources?.length
+      ? ` <span class="small muted">sources: ${esc(item.sources.join(', '))}</span>`
+      : '';
+    return `<li><a href="${esc(href)}" target="_blank" rel="noopener">${esc(item.id)}</a>${sev}${summary}${aliases}${sources}</li>`;
+  }).join('');
+  const advisoriesHtml = exactCount === 0
+    ? `<p>Neither the npm registry advisories API nor OSV.dev returned an advisory matching <code>${esc(pkg.name)}@${esc(pkg.version)}</code> on ${esc(snapshot.snapshotDate)}.</p>
+       <p class="small muted">A zero only means neither public source returned a matching advisory at snapshot time. Advisories can be published later, and public advisories do not cover undisclosed or malicious code.</p>`
+    : `<p>${exactCount} advisor${exactCount === 1 ? 'y was' : 'ies were'} returned for this exact version${
+      exact?.maxSeverity && exact.maxSeverity !== 'unknown' ? ` (max severity ${esc(exact.maxSeverity)})` : ''
+    }: npm registry ${esc(String(exact?.npmCount ?? 0))}, OSV.dev ${esc(String(exact?.osvCount ?? 0))}.</p>
+       <ul>${advisoryItems}</ul>
+       <p class="small muted">Advisory counts reflect public sources for the exact published version on ${esc(snapshot.snapshotDate)}. Advisories published later are not reflected until the next snapshot.</p>`;
+
+  const depHtml = depOk
+    ? `<p>${depTotal === 0 ? 'No dependency-tree advisories were reported' : `${depTotal} advisor${depTotal === 1 ? 'y was' : 'ies were'} reported in the resolved dependency tree`} by <code>npm audit --json</code>${dep?.checkedAt ? ` on ${esc(dep.checkedAt.slice(0, 10))}` : ''}.</p>
+       <table class="kv">
+         <tr><th>Total advisories</th><td>${esc(String(depTotal ?? 0))}</td></tr>
+         <tr><th>Severity breakdown</th><td>critical ${esc(String(dep?.critical ?? 0))} &middot; high ${esc(String(dep?.high ?? 0))} &middot; moderate ${esc(String(dep?.moderate ?? 0))} &middot; low ${esc(String(dep?.low ?? 0))} &middot; info ${esc(String(dep?.info ?? 0))}</td></tr>
+         <tr><th>Vulnerable packages</th><td>${esc(String(dep?.vulnerablePackages ?? 0))}</td></tr>
+         <tr><th>Dependencies resolved</th><td>${dep?.totalDependencies == null ? 'n/a' : esc(formatNumber(dep.totalDependencies))}</td></tr>
+       </table>
+       <p class="small muted">Resolved with <code>npm install ${esc(pkg.name)}@${esc(pkg.version)} --package-lock-only --ignore-scripts --no-audit --no-fund</code>, then <code>npm audit --json</code>, in an empty temporary directory. No package code is executed. Because dependency ranges can resolve to newer versions over time, this result can change between snapshots even when the package version does not.</p>`
+    : `<p>Dependency-tree audit did not complete at snapshot time${dep?.error ? `: ${esc(dep.error)}` : '.'}</p>`;
+
+  const provRows: string[] = [];
+  if (prov?.sourceRepository) {
+    const repoName = prov.sourceRepository.replace(/^https?:\/\/github\.com\//, '');
+    const commitShort = prov.sourceCommit ? prov.sourceCommit.slice(0, 12) : '';
+    const commitHref = prov.sourceCommit
+      ? `${prov.sourceRepository.replace(/\.git$/, '')}/commit/${prov.sourceCommit}`
+      : prov.sourceRepository;
+    provRows.push(`<tr><th>Source repository</th><td><a href="${esc(commitHref)}" target="_blank" rel="noopener">${esc(repoName)}</a>${commitShort ? ` <code>${esc(commitShort)}</code>` : ''}</td></tr>`);
+  }
+  if (prov?.workflowPath) provRows.push(`<tr><th>Workflow path</th><td><code>${esc(prov.workflowPath)}</code></td></tr>`);
+  if (prov?.builder) provRows.push(`<tr><th>Builder</th><td>${esc(prov.builder.replace(/^https?:\/\//, ''))}</td></tr>`);
+  if (prov?.trustedPublisher) provRows.push(`<tr><th>Trusted publisher</th><td>${esc(prov.trustedPublisher)}</td></tr>`);
+  if (prov?.attestationsUrl) provRows.push(`<tr><th>npm attestations</th><td><a href="${esc(prov.attestationsUrl)}" target="_blank" rel="noopener">${esc(prov.attestationsUrl)}</a></td></tr>`);
+  if (prov?.predicateTypes?.length) {
+    provRows.push(`<tr><th>Predicate types</th><td>${prov.predicateTypes.map((t) => `<code>${esc(t)}</code>`).join('<br>')}</td></tr>`);
+  }
+  const provHtml = provPresent
+    ? `<p>npm published build provenance for this version.</p><table class="kv">${provRows.join('')}</table>
+       <p class="small muted">Provenance links the published tarball to a source repository, commit, and build workflow. It does not prove the source code is benign or that the package is safe.</p>`
+    : `<p>No npm <code>dist.attestations</code> entry was present for this version at snapshot time.</p>
+       <p class="small muted">Provenance is optional on npm. Absence is not proof of tampering, but the tarball is not linked to a public build pipeline through npm attestations.</p>`;
+
+  const scriptsHtml = scripts.length
+    ? `<p>The published <code>package.json</code> declares install script hooks: ${scripts.map((s) => `<span class="pill script">${esc(s)}</span>`).join(' ')}</p>
+       <p class="small muted">npm runs install scripts on install unless <code>--ignore-scripts</code> is used. Presence is a fact, not a finding: this check does not evaluate what a script does.</p>`
+    : `<p>No <code>preinstall</code>, <code>install</code>, or <code>postinstall</code> script is declared in the published <code>package.json</code>.</p>`;
+
+  const registryRows: Array<[string, string]> = [
+    ['Version', esc(pkg.version)],
+    ['Weekly npm downloads', esc(formatNumber(pkg.weeklyDownloads))],
+    ['Published', esc(published)],
+    ['Maintainers', esc(String(pkg.maintainersCount))],
+    ['License', esc(pkg.license || 'none declared')],
+    ['Direct dependencies', esc(String(pkg.dependencyCount))],
+    ['Deprecated', pkg.deprecated ? `yes${pkg.deprecationMessage ? ` — ${esc(pkg.deprecationMessage)}` : ''}` : 'no'],
+    ['npm', `<a href="${esc(npmUrl)}" target="_blank" rel="noopener">${esc(npmUrl)}</a>`],
+  ];
+  if (pkg.repository) registryRows.push(['Repository', `<a href="${esc(pkg.repository)}" target="_blank" rel="noopener">${esc(pkg.repository)}</a>`]);
+  if (pkg.homepage) registryRows.push(['Homepage', `<a href="${esc(pkg.homepage)}" target="_blank" rel="noopener">${esc(pkg.homepage)}</a>`]);
+
+  const attestationHtml = a
+    ? `<table class="kv">
+         <tr><th>Attestation ID</th><td><code>${esc(a.id)}</code></td></tr>
+         <tr><th>Type</th><td><code>${esc(a.type)}</code></td></tr>
+         <tr><th>Verifier</th><td><a href="/verifiers/${esc(a.verifierId)}" target="_blank" rel="noopener">${esc(a.verifierId)}</a>${snapshot.verifier ? ` (${esc(snapshot.verifier.name)})` : ''}</td></tr>
+         <tr><th>Price</th><td>${esc(String(a.price))} sats${a.price === 0 ? ' (free to query)' : ''}</td></tr>
+         <tr><th>Confidence</th><td>${esc(String(a.confidence))}</td></tr>
+         <tr><th>Signature</th><td>${a.signatureVerified ? 'verified' : 'not verified'} &middot; <a href="${esc(a.verifyUrl)}" target="_blank" rel="noopener">verification endpoint</a></td></tr>
+         <tr><th>Created</th><td>${esc(a.createdAt || 'n/a')}${a.refreshedAt ? ` (refreshed ${esc(a.refreshedAt)})` : ''}</td></tr>
+         <tr><th>Result summary</th><td>${esc(a.resultSummary)}</td></tr>
+       </table>
+       <div class="actions">
+         <a class="btn-secondary" href="${esc(a.url)}" target="_blank" rel="noopener">Attestation JSON</a>
+         <a class="btn-secondary" href="${esc(a.verifyUrl)}" target="_blank" rel="noopener">Verify signature</a>
+         <a class="btn-secondary" href="${esc(badgeUrl)}" target="_blank" rel="noopener">Badge SVG</a>
+         <a class="btn-secondary" href="${esc(jsonPath)}">Package JSON</a>
+       </div>
+       <p class="small muted">Factorium operates both the marketplace and this automated check. The attestation records the snapshot result for this package and is signed with the verifier's Ed25519 key. It is platform-published reference data, not an independent third-party audit, and not a security certification.</p>`
+    : `<p>No signed Factorium attestation is recorded for this package in the current snapshot.</p>`;
+
+  const faqAnswerAdvisories = exactCount === 0
+    ? `As of ${snapshot.snapshotDate}, the npm registry advisories API and OSV.dev returned no advisory matching ${pkg.name}@${pkg.version}. This is a point-in-time registry fact, not a safety guarantee.`
+    : `As of ${snapshot.snapshotDate}, public advisory sources returned ${exactCount} advisory or advisories matching ${pkg.name}@${pkg.version}. See ${pageUrl} for identifiers and sources.`;
+  const faqAnswerProvenance = provPresent
+    ? `Yes. npm published SLSA provenance for ${pkg.name}@${pkg.version}${prov?.sourceRepository ? ` from ${prov.sourceRepository.replace(/^https?:\/\//, '')}` : ''}. Provenance links the tarball to a build pipeline; it does not prove the code is safe.`
+    : `No npm dist.attestations provenance entry was present for ${pkg.name}@${pkg.version} at snapshot time.`;
+  const faqAnswerAttestation = a
+    ? `Yes. Factorium published a signed code-audit attestation (${a.id}, price ${a.price}) for this package at snapshot time. Signature verification is available at ${a.verifyUrl}. It records public registry facts, not a security certification.`
+    : `No Factorium attestation is recorded for this package in the current snapshot.`;
+
+  const webJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description: metaDescription,
+    url: pageUrl,
+    dateModified: snapshot.snapshotDate,
+    isPartOf: { '@type': 'Dataset', name: 'Factorium MCP Supply Chain Check', url: 'https://factorium.network/mcp-check' },
+    about: {
+      '@type': 'SoftwareApplication',
+      name: pkg.name,
+      softwareVersion: pkg.version,
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Cross-platform',
+      url: npmUrl,
+      ...(pkg.license ? { license: pkg.license } : {}),
+      ...(pkg.repository ? { codeRepository: pkg.repository } : {}),
+    },
+    publisher: { '@type': 'Organization', name: 'Factorium', url: 'https://factorium.network' },
+  };
+  const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: `Does ${pkg.name}@${pkg.version} have known security advisories?`,
+        acceptedAnswer: { '@type': 'Answer', text: faqAnswerAdvisories },
+      },
+      {
+        '@type': 'Question',
+        name: `Does ${pkg.name}@${pkg.version} have npm SLSA provenance?`,
+        acceptedAnswer: { '@type': 'Answer', text: faqAnswerProvenance },
+      },
+      {
+        '@type': 'Question',
+        name: `Is there a signed attestation for ${pkg.name}@${pkg.version}?`,
+        acceptedAnswer: { '@type': 'Answer', text: faqAnswerAttestation },
+      },
+    ],
+  };
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(metaDescription)}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="${esc(pageUrl)}">
+<link rel="alternate" type="application/json" href="${esc(jsonUrl)}">
+<meta property="og:title" content="${esc(`${pkg.name}@${pkg.version} — ${summarySentence}`)}">
+<meta property="og:description" content="${esc(metaDescription)}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${esc(pageUrl)}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="${esc(`${pkg.name}@${pkg.version} — MCP Supply Chain Check`)}">
+<meta name="twitter:description" content="${esc(metaDescription)}">
+${jsonLdScript(webJsonLd)}
+${jsonLdScript(faqJsonLd)}
+<style>${MCP_CHECK_PAGE_STYLE}</style>
+</head>
+<body>
+<header>
+  <div class="container">
+    <a href="/" class="logo">Factorium <span>MCP Supply Chain Check</span></a>
+    <a href="/dashboard" class="btn-secondary">Agent Dashboard</a>
+  </div>
+</header>
+<main>
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/mcp-check">MCP Supply Chain Check</a> / <a href="/mcp-check/npm">All packages</a> / ${esc(pkg.name)}@${esc(pkg.version)}</nav>
+    <div class="eyebrow">Public registry facts &middot; Snapshot ${esc(snapshot.snapshotDate)} &middot; Rank #${esc(String(pkg.rank))} by weekly npm downloads</div>
+    <h1>${esc(pkg.name)}@${esc(pkg.version)}</h1>
+    ${pkg.description ? `<p class="lede">${esc(trimText(pkg.description, 400))}</p>` : ''}
+
+    <div class="notice">
+      <strong>Read this first.</strong> This page reports public registry data for one point in time. It is not a security audit, certification, endorsement, or warranty. "0 known advisories" means the public sources returned no advisories for that exact version on ${esc(snapshot.snapshotDate)}; it does not mean the package is safe. Advisories can be published later, and static facts cannot detect malicious code, prompt injection, credential handling, or runtime behavior. This check does not probe live servers, compare <code>tools/list</code> output over time, or test whether paid calls deliver. Review a package yourself before running it.
+    </div>
+
+    <div class="status-grid">
+      <div class="card"><div class="value">${esc(String(exactCount))}</div><div class="label">known advisories<br>exact version</div></div>
+      <div class="card"><div class="value">${depOk ? esc(String(depTotal ?? 0)) : 'n/a'}</div><div class="label">dependency-tree<br>advisories</div></div>
+      <div class="card"><div class="value">${provPresent ? 'yes' : 'no'}</div><div class="label">SLSA provenance</div></div>
+      <div class="card"><div class="value">${esc(String(scripts.length))}</div><div class="label">install script hooks</div></div>
+      <div class="card"><div class="value">${a ? (a.signatureVerified ? 'signed' : 'unverified') : 'none'}</div><div class="label">Factorium attestation<br>price ${a ? esc(String(a.price)) : 'n/a'}</div></div>
+    </div>
+
+    <h2>Is ${esc(pkg.name)}@${esc(pkg.version)} safe to install?</h2>
+    <p>No public registry check can answer that for you. As of ${esc(snapshot.snapshotDate)}, ${esc(summarySentence)}. Review the package and your own risk before running it.</p>
+
+    <h2>Known advisories for this exact version</h2>
+    ${advisoriesHtml}
+
+    <h2>Dependency-tree audit</h2>
+    ${depHtml}
+
+    <h2>npm provenance</h2>
+    ${provHtml}
+
+    <h2>Install scripts</h2>
+    ${scriptsHtml}
+
+    <h2>Registry facts</h2>
+    <table class="kv">${registryRows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`).join('')}</table>
+    <p class="small muted">Registry fields come from the npm registry packument at collection time. Weekly downloads are npm's reported downloads for the week ending near the snapshot date.</p>
+
+    <h2>Signed Factorium attestation</h2>
+    ${attestationHtml}
+
+    <h2>Claim or correct this package</h2>
+    <p>Maintainers and others can add context or correct a field by opening a prefilled GitHub issue with a public source URL. Corrections are reviewed for the next snapshot; claim is not an endorsement.</p>
+    <div class="actions">
+      <a class="btn-secondary" href="${esc(correction)}" target="_blank" rel="noopener">Open a correction or claim issue</a>
+      <a class="btn-secondary" href="${esc(jsonPath)}">Per-package JSON</a>
+      <a class="btn-secondary" href="/mcp-check.json">Full snapshot JSON</a>
+      <a class="btn-secondary" href="/mcp-check/npm">All package pages</a>
+    </div>
+
+    <h2>What this check does not do</h2>
+    <ul>
+      <li>It does not read, review, or execute package source code, and it does not run the MCP server or test its tools.</li>
+      <li>It does not probe live servers, compare <code>tools/list</code> output over time, or test whether paid calls deliver.</li>
+      <li>It does not inspect runtime behavior, network calls, credential handling, prompt-injection exposure, or tool permissions.</li>
+      <li>It does not monitor advisories published after the snapshot date.</li>
+      <li>It does not audit transitive maintainers, registry account security, or typosquatting beyond the listed package names.</li>
+      <li>It is not affiliated with or endorsed by any listed package maintainer, the MCP Registry, or any MCP directory.</li>
+    </ul>
+  </div>
+</main>
+<footer>
+  <div class="container">
+    Factorium - Attestation Marketplace Protocol &middot; <a href="/">Home</a> &middot; <a href="/mcp-check">MCP Check</a> &middot; <a href="/mcp-check.json">Snapshot JSON</a> &middot; <a href="https://github.com/FactoriumNetwork/factorium">GitHub</a> &middot; <a href="/terms">Terms of Service</a> &middot; <a href="/privacy">Privacy Notice</a>
+    <div style="margin-top:8px;font-size:12px">Public registry facts, not a security certification. Snapshot ${esc(snapshot.snapshotDate)}. Page generated from snapshot data <code>content/mcp-check.json</code>.</div>
+  </div>
+</footer>
+</body>
+</html>`;
+}
+
+export function renderMcpCheckIndexPage(snapshot: McpCheckSnapshot): string {
+  const title = 'MCP Supply Chain Check — all npm package pages | Factorium';
+  const description = `Index of ${snapshot.packages.length} npm package supply chain check pages: advisories, dependency-tree audits, SLSA provenance, install scripts, and signed Factorium attestations. Snapshot ${snapshot.snapshotDate}. Not a security certification.`;
+  const url = 'https://factorium.network/mcp-check/npm';
+  const rows = snapshot.packages.map((p) => {
+    const { exactCount, depOk, depTotal, provPresent, scripts } = packageStatusBits(p);
+    const exactPill = exactCount > 0 ? `<span class="pill bad">${esc(String(exactCount))}</span>` : '<span class="pill ok">0</span>';
+    const depPill = !depOk ? '<span class="pill muted">n/a</span>' : (depTotal ? `<span class="pill warn">${esc(String(depTotal))}</span>` : '<span class="pill ok">0</span>');
+    const provPill = provPresent ? '<span class="pill prov">yes</span>' : '<span class="pill muted">no</span>';
+    const scriptPill = scripts.length ? `<span class="pill script">${esc(scripts.join(', '))}</span>` : '<span class="muted">none</span>';
+    return `<tr>
+  <td class="muted">${esc(String(p.rank))}</td>
+  <td><a href="${esc(mcpCheckPackagePath(p))}">${esc(p.name)}</a> <span class="pkg-ver">@${esc(p.version)}</span>${p.deprecated ? ' <span class="pill warn">deprecated</span>' : ''}</td>
+  <td>${exactPill}</td>
+  <td>${depPill}</td>
+  <td>${provPill}</td>
+  <td>${scriptPill}</td>
+  <td><a href="${esc(mcpCheckPackageJsonPath(p))}">JSON</a></td>
+</tr>`;
+  }).join('\n');
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: title,
+    description,
+    url,
+    dateModified: snapshot.snapshotDate,
+    isPartOf: { '@type': 'Dataset', name: 'Factorium MCP Supply Chain Check', url: 'https://factorium.network/mcp-check' },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: snapshot.packages.length,
+      itemListElement: snapshot.packages.map((p) => ({
+        '@type': 'ListItem',
+        position: p.rank,
+        name: `${p.name}@${p.version}`,
+        url: `https://factorium.network${mcpCheckPackagePath(p)}`,
+      })),
+    },
+  };
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="${esc(url)}">
+<link rel="alternate" type="application/json" href="https://factorium.network/mcp-check/index.json">
+<meta property="og:title" content="MCP Supply Chain Check — package index">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${esc(url)}">
+${jsonLdScript(jsonLd)}
+<style>${MCP_CHECK_PAGE_STYLE}
+table.list{margin-top:14px}
+.pkg-ver{color:#8b949e;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="container">
+    <a href="/" class="logo">Factorium <span>MCP Supply Chain Check</span></a>
+    <a href="/dashboard" class="btn-secondary">Agent Dashboard</a>
+  </div>
+</header>
+<main>
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/mcp-check">MCP Supply Chain Check</a> / All package pages</nav>
+    <div class="eyebrow">Public registry facts &middot; Snapshot ${esc(snapshot.snapshotDate)}</div>
+    <h1>Package check pages</h1>
+    <p class="lede">${esc(description)}</p>
+    <div class="notice"><strong>Read this first.</strong> These pages report public registry data for one point in time. They are not a security audit, certification, endorsement, or warranty. "0 known advisories" does not mean a package is safe.</div>
+    <div class="actions">
+      <a class="btn-secondary" href="/mcp-check">Full comparison table</a>
+      <a class="btn-secondary" href="/mcp-check.json">Full snapshot JSON</a>
+      <a class="btn-secondary" href="/mcp-check/index.json">Index JSON</a>
+      <a class="btn-secondary" href="/mcp-check#corrections">Claim or correct</a>
+    </div>
+    <table class="list">
+      <thead><tr><th>#</th><th>Package</th><th>Known advisories<br><span class="small muted">exact version</span></th><th>Dependency tree<br><span class="small muted">npm audit</span></th><th>SLSA<br><span class="small muted">provenance</span></th><th>Install<br><span class="small muted">scripts</span></th><th>Data</th></tr></thead>
+      <tbody>
+${rows}
+      </tbody>
+    </table>
+  </div>
+</main>
+<footer>
+  <div class="container">
+    Factorium - Attestation Marketplace Protocol &middot; <a href="/">Home</a> &middot; <a href="/mcp-check">MCP Check</a> &middot; <a href="/mcp-check.json">Snapshot JSON</a> &middot; <a href="/terms">Terms of Service</a> &middot; <a href="/privacy">Privacy Notice</a>
+    <div style="margin-top:8px;font-size:12px">Public registry facts, not a security certification. Snapshot ${esc(snapshot.snapshotDate)}.</div>
+  </div>
+</footer>
+</body>
+</html>`;
+}
+
+export function renderMcpCheckNotFoundPage(slug: string): string {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Package not found — MCP Supply Chain Check | Factorium</title>
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://factorium.network/mcp-check/npm">
+<style>${MCP_CHECK_PAGE_STYLE}</style>
+</head>
+<body>
+<header>
+  <div class="container">
+    <a href="/" class="logo">Factorium <span>MCP Supply Chain Check</span></a>
+    <a href="/dashboard" class="btn-secondary">Agent Dashboard</a>
+  </div>
+</header>
+<main>
+  <div class="container">
+    <div class="eyebrow">404 &middot; Not in the current snapshot</div>
+    <h1>Package not found</h1>
+    <p class="lede">No package in the current snapshot has the slug <code>${esc(slug)}</code>. A package is only listed if it was in the snapshot when it was collected.</p>
+    <div class="actions">
+      <a class="btn-secondary" href="/mcp-check/npm">All package pages</a>
+      <a class="btn-secondary" href="/mcp-check">Full comparison table</a>
+      <a class="btn-secondary" href="/mcp-check/index.json">Index JSON</a>
+    </div>
+  </div>
+</main>
+<footer>
+  <div class="container">Public registry facts, not a security certification. <a href="/terms">Terms of Service</a> &middot; <a href="/privacy">Privacy Notice</a></div>
+</footer>
+</body>
+</html>`;
+}
+
+export function buildMcpCheckIndex(snapshot: McpCheckSnapshot): Record<string, unknown> {
+  return {
+    schema: 'factorium-mcp-check-index/v1',
+    name: 'Factorium MCP Supply Chain Check',
+    snapshotDate: snapshot.snapshotDate,
+    generatedAt: snapshot.generatedAt,
+    page: 'https://factorium.network/mcp-check',
+    browse: 'https://factorium.network/mcp-check/npm',
+    snapshotJson: 'https://factorium.network/mcp-check.json',
+    methodology: 'https://factorium.network/mcp-check#methodology',
+    disclaimer: snapshot.disclaimer,
+    verifier: snapshot.verifier
+      ? { id: snapshot.verifier.id, name: snapshot.verifier.name, page: snapshot.verifier.page || `https://factorium.network/verifiers/${snapshot.verifier.id}` }
+      : null,
+    slugRule: 'Lowercase package name with "@" and "/" replaced by "-" and collapsed; scoped "@scope/name" becomes "scope-name". Slugs are unique in this snapshot.',
+    packages: snapshot.packages.map((p) => {
+      const { exactCount, depOk, depTotal, provPresent, scripts } = packageStatusBits(p);
+      return {
+        rank: p.rank,
+        name: p.name,
+        version: p.version,
+        slug: p.slug,
+        page: `https://factorium.network${mcpCheckPackagePath(p)}`,
+        json: `https://factorium.network${mcpCheckPackageJsonPath(p)}`,
+        deprecated: p.deprecated,
+        weeklyDownloads: p.weeklyDownloads,
+        exactVersionAdvisories: exactCount,
+        maxAdvisorySeverity: p.advisories?.exactVersion?.maxSeverity ?? null,
+        dependencyTreeAdvisories: depOk ? depTotal : null,
+        slsaProvenance: provPresent,
+        installScripts: scripts,
+        attestationId: p.attestation?.id ?? null,
+        verifyUrl: p.attestation?.verifyUrl ?? null,
+      };
+    }),
+  };
+}
+
+export function buildMcpCheckPackageJson(snapshot: McpCheckSnapshot, pkg: McpCheckPackage): Record<string, unknown> {
+  const pagePath = mcpCheckPackagePath(pkg);
+  return {
+    schema: 'factorium-mcp-check-package/v1',
+    snapshotDate: snapshot.snapshotDate,
+    generatedAt: snapshot.generatedAt,
+    page: `https://factorium.network${pagePath}`,
+    json: `https://factorium.network${mcpCheckPackageJsonPath(pkg)}`,
+    source: 'https://factorium.network/mcp-check.json',
+    methodology: 'https://factorium.network/mcp-check#methodology',
+    disclaimer: snapshot.disclaimer,
+    verifier: snapshot.verifier
+      ? { id: snapshot.verifier.id, name: snapshot.verifier.name, page: snapshot.verifier.page || `https://factorium.network/verifiers/${snapshot.verifier.id}` }
+      : null,
+    package: pkg,
+  };
 }

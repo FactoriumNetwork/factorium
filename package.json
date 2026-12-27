@@ -20,7 +20,13 @@
     "fact-check",
     "decentralized",
     "compute-efficiency",
-    "protocol"
+    "protocol",
+    "mcp-security",
+    "supply-chain-security",
+    "package-security",
+    "npm-audit",
+    "slsa",
+    "provenance"
   ],
   "repository": {
     "type": "git",

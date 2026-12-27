@@ -205,7 +205,11 @@ and a signed Factorium code-audit attestation (price 0) for each package.
 It is public registry data, not a security audit or certification.
 
 - Page: https://factorium.network/mcp-check
+- Package index: https://factorium.network/mcp-check/npm
+- Index JSON: https://factorium.network/mcp-check/index.json
 - JSON: https://factorium.network/mcp-check.json
+- Per-package page: `https://factorium.network/mcp-check/npm/<slug>` (e.g. `/mcp-check/npm/firecrawl-mcp`)
+- Per-package JSON: `https://factorium.network/mcp-check/npm/<slug>.json`
 - Badge SVG: https://factorium.network/mcp-check/badge.svg?package=<npm-package>
 - Repo tools: `tools/mcp-check.mjs` (collect + publish), `content/mcp-check.json` snapshot
 - Corrections/claims: GitHub issues linked from each row
@@ -220,6 +224,8 @@ It is public registry data, not a security audit or certification.
 | REST API | Active | `https://factorium.network` |
 | npm Package | Active | `factorium-protocol` |
 | llms.txt (for LLMs/agents) | Available | `/llms.txt`, `/llms-full.txt` |
+| MCP check package pages | Available | `/mcp-check/npm` (+ `/mcp-check/npm/<slug>` and `<slug>.json`) |
+| MCP check index JSON | Available | `/mcp-check/index.json` |
 | A2A Agent Card | Available | `/.well-known/agent.json` |
 | OpenAPI Spec | Available | `/openapi.json` |
 | LangChain Tool | Available | `tools/langchain.ts` |
