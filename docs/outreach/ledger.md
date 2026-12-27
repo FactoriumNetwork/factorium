@@ -569,3 +569,38 @@ pinned Factorium commit, and the one-file removal path.
     updated while locked at `1.0.7`; MCP Registry shows `1.0.9` vs repo
     `1.0.10`; Smithery absent and PulseMCP blocked. No money spent, no
     independent outside use or purchase, 8-week criteria unchanged.
+
+- **npm 2FA, maintainer transfer dead end, and GitHub install switch,
+  2026-12-27.**
+  Colby enabled 2FA on the `colbyeggleston` npm account (registered security
+  key `PCPIN`, enabled "Require two-factor authentication for write actions")
+  and signed in fresh in normal Brave. The package Settings page then accepted
+  a maintainer invitation for `factoriumnetwork` ("factoriumnetwork has been
+  invited as a maintainer"; Invitations 1, Maintainers 1 `colbyeggleston`).
+  The invite was not accepted: the `factoriumnetwork` account has 0 packages,
+  no invitation email arrived, and Colby cannot change its email or access the
+  address any longer. Registry check after the invite: `factorium-protocol`
+  latest and only version remains `1.0.7` (modified 2026-05-15), maintainer
+  `colbyeggleston` only. npm also restricts bypass-2FA tokens for account
+  changes (Aug 2026) and direct publishing (Jan 2027), so no token workaround
+  was used.
+  Per Colby's decision ("go with your plan b", 2026-12-27), the npm registry
+  copy is left at `1.0.7` and GitHub becomes the install path:
+  - Commit `0299907`: README removes the npm version badge, switches install
+    to `npm install github:FactoriumNetwork/factorium`, and states the npm
+    registry copy is stale at 1.0.7; the distribution table lists GitHub
+    source as Active and npm registry as Stale (1.0.7). `public/llms.txt` and
+    `public/llms-full.txt` give the GitHub install command with the same stale
+    note. Dashboard footer drops the npm link (JSON-LD `sameAs` identity
+    metadata still includes the npm package URL). `tools/weekly-visibility.mjs`
+    now checks npm stays at the known stale `1.0.7` (PASS) instead of warning
+    that it differs from the repo version; it warns only if npm changes
+    unexpectedly.
+  - Build passed (`npm run build`). Live-verified after Render deploy:
+    `/llms.txt` and `/llms-full.txt` carry the GitHub install command and
+    stale note, landing page footer has no visible npm link (only JSON-LD
+    `sameAs`), `/health` returns version 1.0.10. No npm publish, no purchase,
+    no spending; 8-week validation criteria unchanged.
+  - Cleanup note: revoke the pending invitation for the inaccessible
+    `factoriumnetwork` account from the package Settings page when convenient,
+    so no unaccepted maintainer invite remains.
