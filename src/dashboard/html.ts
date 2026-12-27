@@ -445,7 +445,7 @@ custom                  Any custom verification</code></pre>
 </div>
 
 <footer>
-  Factorium - Attestation Marketplace Protocol &middot; <a href="https://github.com/FactoriumNetwork/factorium">GitHub</a> &middot; <a href="https://www.npmjs.com/package/factorium-protocol">npm</a> &middot; <a href="/openapi.json">OpenAPI</a> &middot; <a href="/terms">Terms of Service</a> &middot; <a href="/mcp-check">MCP Supply Chain Check</a>
+  Factorium - Attestation Marketplace Protocol &middot; <a href="https://github.com/FactoriumNetwork/factorium">GitHub</a> &middot; <a href="https://www.npmjs.com/package/factorium-protocol">npm</a> &middot; <a href="/openapi.json">OpenAPI</a> &middot; <a href="/terms">Terms of Service</a> &middot; <a href="/privacy">Privacy Notice</a> &middot; <a href="/mcp-check">MCP Supply Chain Check</a>
   <div style="margin-top:10px;font-size:12px">
     Find us on
     <a href="https://glama.ai/mcp/connectors/io.github.FactoriumNetwork/factorium" rel="me">Glama MCP Connectors</a> &middot;

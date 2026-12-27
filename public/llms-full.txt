@@ -67,7 +67,7 @@ Market / misc
   GET  /transactions           ?limit=
   GET  /transactions/{buyerId}
   GET  /stats                  totals, volume, fees, top verifiers
-  GET  /usage                  last-24h + all-time usage and activity
+  GET  /usage                  aggregate last-24h + all-time usage counts
   GET  /health
   GET  /x402/info              x402 config + gated route pricing (no secrets)
   POST /hash                   {subject} -> {subject, hash}

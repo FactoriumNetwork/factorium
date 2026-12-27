@@ -562,7 +562,7 @@ ${rows}
 
 <footer>
   <div class="container">
-    Factorium - Attestation Marketplace Protocol &middot; <a href="/">Home</a> &middot; <a href="/mcp-check.json">MCP Check JSON</a> &middot; <a href="https://github.com/FactoriumNetwork/factorium">GitHub</a> &middot; <a href="/openapi.json">OpenAPI</a> &middot; <a href="/terms">Terms of Service</a>
+    Factorium - Attestation Marketplace Protocol &middot; <a href="/">Home</a> &middot; <a href="/mcp-check.json">MCP Check JSON</a> &middot; <a href="https://github.com/FactoriumNetwork/factorium">GitHub</a> &middot; <a href="/openapi.json">OpenAPI</a> &middot; <a href="/terms">Terms of Service</a> &middot; <a href="/privacy">Privacy Notice</a>
     <div style="margin-top:8px;font-size:12px">Public registry facts, not a security certification. Snapshot ${esc(snapshot.snapshotDate)}.</div>
   </div>
 </footer>

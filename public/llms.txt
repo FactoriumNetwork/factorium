@@ -11,6 +11,8 @@ REST API base: https://factorium.network
 OpenAPI spec: https://factorium.network/openapi.json
 A2A agent card: https://factorium.network/.well-known/agent.json
 Terms of Service: https://factorium.network/terms
+Privacy Notice: https://factorium.network/privacy
+Security contact: https://factorium.network/.well-known/security.txt
 MCP Supply Chain Check: https://factorium.network/mcp-check
 MCP Supply Chain Check JSON: https://factorium.network/mcp-check.json
 Source: https://github.com/FactoriumNetwork/factorium

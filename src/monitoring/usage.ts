@@ -31,6 +31,7 @@ export async function getUsageReport(): Promise<Record<string, unknown>> {
       (SELECT COUNT(*) FROM attestations WHERE created_at > NOW() - INTERVAL '24 hours') as new_attestations,
       (SELECT COUNT(*) FROM verifiers WHERE registered_at > NOW() - INTERVAL '24 hours') as new_verifiers
     FROM api_requests
+    WHERE timestamp > NOW() - INTERVAL '24 hours'
   `);
 
   const topEndpoints = await db.query(
@@ -85,5 +86,24 @@ export async function getUsageReport(): Promise<Record<string, unknown>> {
     },
     recentActivity: recentActivity.rows,
     recentRequests: recentRequests.rows,
+  };
+}
+
+// Public /usage response: aggregate counts only. Raw IP addresses, user
+// agents, per-request rows, and activity details stay internal.
+export async function getPublicUsageReport(): Promise<Record<string, unknown>> {
+  const report = await getUsageReport();
+  const last24 = (report.last24Hours || {}) as Record<string, unknown>;
+  return {
+    last24Hours: {
+      totalRequests: last24.totalRequests,
+      uniqueIps: last24.uniqueIps,
+      transactions: last24.transactions,
+      transactionVolume: last24.transactionVolume,
+      newAttestations: last24.newAttestations,
+      newVerifiers: last24.newVerifiers,
+      topEndpoints: last24.topEndpoints,
+    },
+    allTime: report.allTime,
   };
 }

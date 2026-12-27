@@ -25,7 +25,8 @@ import {
 import { isLightningConfigured } from '../payments/provider.js';
 import { paymentMiddleware } from '@x402/express';
 import { isX402Enabled, getX402ResourceServer, buildX402RouteConfig, getX402Info } from '../payments/x402.js';
-import { logApiRequest, logActivity, getUsageReport } from '../monitoring/usage.js';
+import { logApiRequest, logActivity, getUsageReport, getPublicUsageReport } from '../monitoring/usage.js';
+import { securityHeaders } from './security-headers.js';
 import { autoSeedDailyIfNeeded } from '../scheduler/auto-seed.js';
 import { onboardAgent, getTrialCreditStatus } from '../onboarding/agent-onboard.js';
 import {
@@ -329,7 +330,7 @@ const OPENAPI_SPEC = {
     },
     '/stats': { get: { summary: 'Marketplace statistics', responses: { '200': { description: 'Stats' } } } },
     '/demand': { get: { summary: 'Most-requested subjects with no attestation yet (unmet demand board)', responses: { '200': { description: 'Demand misses ranked by request count' } } } },
-    '/usage': { get: { summary: 'Usage report and activity feed', responses: { '200': { description: 'Usage report' } } } },
+    '/usage': { get: { summary: 'Public aggregate usage metrics (no request logs or IP addresses)', responses: { '200': { description: 'Last-24h and all-time aggregate usage metrics' } } } },
     '/me': { get: { summary: 'Current agent profile and wallet (auth required)', security: [{ agentAuth: [], apiKey: [] }], responses: { '200': { description: 'Agent profile' } } } },
     '/health': { get: { summary: 'Service health', responses: { '200': { description: 'Health status' } } } },
   },
@@ -403,6 +404,7 @@ function signupAllowed(ip: string): boolean {
 export function createAPI(): express.Express {
   const app = express();
   app.set('trust proxy', true);
+  app.use(securityHeaders);
   app.use(cors());
   app.use(express.json());
 
@@ -433,6 +435,11 @@ export function createAPI(): express.Express {
   app.get('/terms', (_req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=300');
     res.sendFile(path.join(publicDir, 'terms.html'));
+  });
+
+  app.get('/privacy', (_req, res) => {
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.sendFile(path.join(publicDir, 'privacy.html'));
   });
 
   app.get('/mcp-check', (_req, res) => {
@@ -565,6 +572,7 @@ export function createAPI(): express.Express {
       { loc: 'https://factorium.network/mcp-check', priority: '0.9' },
       { loc: 'https://factorium.network/mcp-check.json', priority: '0.7' },
       { loc: 'https://factorium.network/terms', priority: '0.3' },
+      { loc: 'https://factorium.network/privacy', priority: '0.3' },
       { loc: 'https://factorium.network/llms.txt', priority: '0.9' },
       { loc: 'https://factorium.network/llms-full.txt', priority: '0.7' },
       { loc: 'https://factorium.network/.well-known/agent.json', priority: '0.8' },
@@ -665,7 +673,7 @@ export function createAPI(): express.Express {
   });
 
   app.get('/usage', async (_req, res) => {
-    try { await autoSeedDailyIfNeeded(); res.json(await getUsageReport()); } catch (err) { res.status(500).json({ error: String(err) }); }
+    try { await autoSeedDailyIfNeeded(); res.json(await getPublicUsageReport()); } catch (err) { res.status(500).json({ error: String(err) }); }
   });
 
   // Unmet demand: subjects buyers asked for that nobody has published yet.
