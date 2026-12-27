@@ -89,6 +89,12 @@ Excluded from the paired table or endpoint-only:
 - Linear: tested endpoint https://mcp.linear.app/mcp is official; the Factorium npm top-100 entry is community package `@tacticlaunch/mcp-linear@1.4.6`, not Linear's hosted server. Snapshot facts for that npm entry: provenance yes, dependency-tree audit 2 vulnerable entries (2 high) of 169, 1 declared install script.
 - GitHub: tested endpoint https://api.githubcopilot.com/mcp/ is GitHub's remote MCP server; the Factorium npm top-100 entry is deprecated reference package `@modelcontextprotocol/server-github@2025.4.8`, not GitHub's hosted server. Snapshot facts: provenance no, dependency-tree audit 3 vulnerable entries (3 high) of 46, 0 declared install scripts.
 
+## Suggested reply for Colby to rewrite (not posted)
+
+For Colby to send from his own account or skip. r/mcp bans AI-generated promotional content, so rewrite it in your own voice; do not paste as-is. No ask or reciprocal link is required.
+
+> Small update: I added an independent profile for Agent-Ready Check to Factorium's verifier listing so buyers looking at the marketplace can see what you offer, including the free checker and 3-point look and the paid audits, starter kit, and launch pack. It is labeled as your own service and criteria, not a Factorium endorsement or verification. Your seven signed endpoint attestations are live on Factorium at 1 sat each. Thanks again for updating the comparison as an independent test and labeling the endpoint-only scope. If any offer, price, or link in the profile changes or is wrong, let me know and I will update it.
+
 ## Open follow-ups
 
 - Carry this lead, the listing update, and the open Sipiteno call-time-proof feedback into the 2026-12-28 weekly report. The 8-week criteria stay unchanged.
