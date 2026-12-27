@@ -493,3 +493,25 @@ pinned Factorium commit, and the one-file removal path.
   closed. If Colby later wants DMARC reporting, create a working mailbox first
   and add a `rua` tag. Carry this outcome into the 2026-12-28 weekly report;
   8-week criteria unchanged.
+
+- **Zero-knowledge agent discovery test, 2026-12-27.** After reviewing a
+  shared GPT conversation about reusable verified results and semantic
+  search, Colby asked whether Factorium is still invisible to an agent with
+  no prior knowledge. A fresh general subagent was given only a real
+  pre-install task for four MCP packages
+  (`@modelcontextprotocol/server-brave-search@0.6.2`,
+  `firecrawl-mcp@3.47.0`, `@supabase/mcp-server-supabase@0.23.0`,
+  `@notionhq/notion-mcp-server@2.7.0`) and instructed not to read local
+  files or repository context and to use only public web search and fetch.
+  It did not find or mention Factorium. It did find and verify public signed
+  records from AgentAvow, ATPP (RedThread Security), and KillerSkills, plus
+  npm provenance, OSV, and Pluginboard, and reported detailed scope limits
+  for each. It said it would combine several sources rather than trust one.
+  Factorium already had matching attestations for all four exact package
+  versions (`code-audit` price 0 for all four; 402 Goods `custom` price 1 for
+  three of them), so this was a distribution/discoverability failure, not
+  an inventory gap. This was an internal diagnostic, not independent outside
+  use, a purchase, or a validation-window signal; 8-week criteria unchanged.
+  Follow-up: assess which target queries surface Factorium and where the
+  competing services are indexed/listed, then fix discovery rather than add
+  features.
