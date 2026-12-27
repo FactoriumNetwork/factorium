@@ -389,6 +389,45 @@ pinned Factorium commit, and the one-file removal path.
   top-100 entry is deprecated reference package `@modelcontextprotocol/server-github`.
   Those two must be excluded from the paired table or listed endpoint-only.
   Full package-side table, proposed neutral terms, and a draft reply for Colby
-  to rewrite are in `docs/outreach/402-goods-comparison.md`. No agreement,
-  cross-link, site change, or verifier signup yet. Carry as unanswered
-  follow-up into the 2026-12-28 weekly report; 8-week criteria unchanged.
+  to rewrite are in `docs/outreach/402-goods-comparison.md`. At that point no
+  agreement, cross-link, site change, or verifier signup existed. Resolved the
+  same day; see next entry.
+
+- **402 Goods independent comparison, verifier registration, and Factorium
+  listing, 2026-12-26.** Colby posted the corrected reply at
+  `https://www.reddit.com/r/mcp/comments/1yth29g/comment/19uq11tjg4fhh/`: 7
+  aligned pairs, Linear and GitHub excluded from pairing, Sentry labeled same
+  vendor/different surface, independent non-partnership framing, optional link
+  to their free checker only, and the verifier invite kept open. 402 Goods
+  accepted at
+  `https://www.reddit.com/r/mcp/comments/1yth29g/comment/19uq2c1au5s2q/`,
+  updated their file to a strict independent comparison (repo commit `c6fe36f`,
+  `https://github.com/miprojt-ui/agent-ready-audits/blob/main/shared-mcp-readiness-2026-12-26.md`),
+  and registered as independent verifier `ag_b728e573` at endpoint
+  `https://agent-ready-check.x402-crypto-price.workers.dev/`. They published 7
+  signed `custom` attestations at price 1 each (schema `agent-ready-check/v1`,
+  confidence 0.95) for the seven paired npm packages; live check showed 7/7
+  signature-valid, reputation 100, stake 100. Colby replied at
+  `https://www.reddit.com/r/mcp/comments/1yth29g/comment/19uq2jj9hcpy9/`
+  welcoming them, noting 1 sat works for testing, and asking where real supply
+  and demand price the market. No duplicate welcome needed.
+  Factorium listing update, commit `53e0af1`: added
+  `content/verifier-profiles.json` and an optional `profile` object on verifier
+  records, returned by `/verifiers`, `/verifiers/:id`, `/verifiers/top`, MCP
+  `list_verifiers`, and MCP `check_verifier_reputation`, documented in
+  OpenAPI. The landing page now shows an "Independent Verifier Services"
+  section with 402 Goods' free Agent-Ready Check and free 3-point look plus
+  their published paid offers ($0.10 intro Quick Fix Pack, $9/24h Endpoint
+  Audit, $19 Starter Kit, $49/72h Launch Pack), links, contact, source date,
+  and explicit disclosure that this is an independent third-party listing, not
+  a partnership, sponsorship, endorsement, or Factorium verification of their
+  endpoints, prices, delivery, or results, and that Factorium earns no fee on
+  orders placed with them. Full record and guardrails in
+  `docs/outreach/402-goods-comparison.md`. Carry listing and follow-ups into
+  the 2026-12-28 weekly report; 8-week criteria unchanged. Live verified after
+  deploy: `/verifiers/ag_b728e573` and `/verifiers` include the 6-offer
+  profile; landing page renders "Independent Verifier Services" with
+  disclosures and links; `/openapi.json` documents `profile`; all 7 of 402
+  Goods' attestations returned `signatureValid:true` (7 ok, 0 bad); `/stats`
+  unchanged at 7 verifiers, 128 attestations, active trial slots 1/25,
+  reserve 0.

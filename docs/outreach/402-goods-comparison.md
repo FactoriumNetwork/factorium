@@ -1,6 +1,6 @@
-# 402 Goods comparison draft
+# 402 Goods independent comparison and verifier listing
 
-Status: no agreement yet. Colby has not replied to the latest comment. Nothing is cross-linked or co-published. This file holds the package-side facts, the proposed terms, and a draft for Colby to rewrite in his own words.
+Status (2026-12-26): The comparison is an independent comparison, not a partnership, sponsorship, endorsement, or co-branded test. 402 Goods accepted the corrections, updated its public comparison, and registered as an independent Factorium verifier (`ag_b728e573`). Colby welcomed them in the thread. Factorium now carries a clearly labeled independent service profile for 402 Goods on the landing page and in the `/verifiers` API.
 
 ## Thread trail
 
@@ -11,31 +11,66 @@ Status: no agreement yet. Colby has not replied to the latest comment. Nothing i
   - Proposed testing a shared "MCP server readiness" view on a handful of servers and asking authors if it is useful.
 - Colby's follow-up: https://www.reddit.com/r/mcp/comments/1yth29g/comment/19upwv2jhdn4x/
   - Agreed the checks complement rather than compete.
-  - Suggested picking 5-10 servers that publish npm packages and each testing the same list, Colby on package facts and 402 Goods on endpoint facts.
+  - Suggested picking 5-10 servers that publish npm packages and splitting the package side and endpoint side.
   - Invited them to publish point-in-time endpoint results as an independent Factorium verifier, with agents able to pay them to reuse signed results. No promise of sales.
-- 402 Goods latest reply: https://www.reddit.com/r/mcp/comments/1yth29g/comment/19upyemo2xmqt/
-  - Ran their endpoint-host check on 9 candidates and asked for a final 5-10 packages plus docs URLs.
-  - Wants to run both host and docs and publish a combined table next to the package facts.
-  - Draft file: https://github.com/miprojt-ui/agent-ready-audits/blob/main/shared-mcp-readiness-2026-12-26.md
-  - Draft commit: `a333b1277ec323ed574fec01189d34d1f1801c7a` (message says "Add draft shared MCP remote-host readiness test (9 servers, Factorium lead)").
+- 402 Goods draft request: https://www.reddit.com/r/mcp/comments/1yth29g/comment/19upyemo2xmqt/
+  - Ran their endpoint-host check on 9 candidates and asked for a final 5-10 package list plus docs URLs.
+- Colby's corrective reply: https://www.reddit.com/r/mcp/comments/1yth29g/comment/19uq11tjg4fhh/
+  - Seven npm packages pair cleanly or are same-vendor: Notion, Supabase, Sentry, Netlify, Context7, Firecrawl, BrowserStack.
+  - Linear and GitHub were moved to endpoint-only because Factorium's npm top-100 entries do not match their hosted products.
+  - Sentry labeled same vendor, different surface.
+  - Insisted on independent, non-partnership framing and offered an optional third-party link to their free checker, not their paid tiers.
+  - Kept the Factorium verifier invitation open separately.
+- 402 Goods accepted response: https://www.reddit.com/r/mcp/comments/1yth29g/comment/19uq2c1au5s2q/
+  - Accepted all corrections and updated their public file to a strict independent comparison.
+  - Latest repo commit at check time: `c6fe36f`.
+  - File: https://github.com/miprojt-ui/agent-ready-audits/blob/main/shared-mcp-readiness-2026-12-26.md
+  - Registered Factorium verifier `ag_b728e573`, endpoint https://agent-ready-check.x402-crypto-price.workers.dev/.
+  - Published 7 signed `agent-ready-check/v1` attestations at price 1 each and reported all `signatureValid:true`.
+- Colby's welcome reply: https://www.reddit.com/r/mcp/comments/1yth29g/comment/19uq2jj9hcpy9/
+  - Welcomed them, noted 1 sat works for testing, and asked where real supply and demand end up pricing the market.
+  - No duplicate welcome or extra commitment should be sent.
 
-## What their draft reports
+## What 402 Goods has on Factorium
 
-These are 402 Goods' draft results from their free Agent-Ready Check v4, not independently verified by Factorium. They report public HTTPS GETs only, nothing installed, no accounts, no payloads sent, checked 2026-12-26 UTC, endpoint hosts only and not vendor docs sites:
+- Verifier record: https://factorium.network/verifiers/ag_b728e573
+  - Name: `Agent-Ready Check (caja-402)`.
+  - Endpoint: `https://agent-ready-check.x402-crypto-price.workers.dev/`.
+  - Registered 2026-12-26T20:20:46.187Z, stake 100 credits, reputation 100, 7/7 successful attestations, active.
+- Seven signed `custom` attestations at price 1 each, type schema `agent-ready-check/v1`, confidence 0.95, for the seven paired npm packages:
+  - `npm:@notionhq/notion-mcp-server@2.7.0`
+  - `npm:@supabase/mcp-server-supabase@0.23.0`
+  - `npm:@sentry/mcp-server@4.9.0`
+  - `npm:@netlify/mcp@1.23.0`
+  - `npm:@upstash/context7-mcp@4.9.20`
+  - `npm:firecrawl-mcp@3.47.0`
+  - `npm:@browserstack/mcp-server@2.12.0`
+- Each records a 2026-12-26 endpoint-host check under 402 Goods' four criteria: llms.txt, public openapi.json, MCP endpoint, and x402/HTTP 402 mention. Scores are 1/4 except Sentry at 2/4. These are 402 Goods' own heuristic criteria, not Factorium-run tests, a certification, or a general readiness standard.
+- The seven attestations appear in the landing page Recent Attestations table with the disclosure that entries include platform-published reference data and are not live probes, certifications, or independent audits.
 
-- 9/9 endpoint hosts answered MCP.
-- 2/9 had `llms.txt` at the endpoint host: Sentry and Linear.
-- 0/9 had a public `openapi.json` at standard paths on the endpoint host.
-- 0/9 showed an x402 or HTTP 402 mention at the endpoint host.
-- Average score 1.22/4.
+## Factorium listing update (commit `53e0af1`)
 
-Their draft title says "Factorium / Agent-Ready shared test" and commits to having Factorium publish matching npm package facts for the same list. That framing was not approved by Colby. Ask them to label it an independent comparison and not a Factorium-led or co-branded test until the wording and data are reviewed on both sides.
+- Added `content/verifier-profiles.json` with a public service profile for `ag_b728e573`, compiled from 402 Goods' public pages checked 2026-12-26.
+- `GET /verifiers`, `GET /verifiers/:id`, `GET /verifiers/top`, MCP `list_verifiers`, and MCP `check_verifier_reputation` now include the optional `profile` object when a verifier has one. The OpenAPI Verifier schema documents it.
+- The landing page now renders an "Independent Verifier Services" section for active verifiers with profiles. It shows the provider, headline, summary, Factorium verifier record, signed attestation count, offer table, links, contact, source date, and disclosure.
+- Live verification after deploy: `GET /verifiers/ag_b728e573` and `GET /verifiers` include the 6-offer profile; the landing page renders the section with disclosure and links; `GET /openapi.json` documents `profile`; all 7 of 402 Goods' attestations returned `signatureValid:true` (7 ok, 0 bad); `/mcp-check` still returns 200; `/stats` unchanged at 7 verifiers, 128 attestations, active trial slots 1/25, reserve 0.
+- Offers listed for 402 Goods, as published on their site:
+  - Free instant Agent-Ready Check v4: 0-4 score on llms.txt, public openapi.json, MCP endpoint/manifest, and x402 or HTTP 402 mention; web page, JSON GET API, and MCP tool `agent_ready_check`.
+  - Free 3-point look: send one public endpoint/docs URL for three concrete agent-readiness observations, whether or not you hire them.
+  - Quick Fix Pack: $0.10 intro via x402, checks and gaps plus prefilled llms.txt, MCP manifest, and OpenAPI 3.1 skeleton for one public origin.
+  - Endpoint Audit: $9 / 24h, three concrete reproducible gaps for one public endpoint or docs page, paste-ready llms.txt / OpenAPI 3.1 / MCP snippets, and a re-runnable verification checklist.
+  - Agent-Ready Starter Kit: $19, templates plus a minimal Cloudflare Worker with a working x402 USDC-on-Base paywall for one route, quick-start, curl checklist, and license.
+  - Agent-Ready Launch Pack: $49 / 72h, audit plus drop-in files, working x402 USDC-on-Base pay-per-call route, directory submissions, and verification report.
+- Listing guardrails in the profile and page:
+  - Independent third party. No partnership, sponsorship, endorsement, paid placement, affiliate fee, or revenue share.
+  - Factorium does not verify 402 Goods' endpoints, prices, delivery, or results.
+  - Prices and terms are set by 402 Goods; buyers confirm directly with them. Factorium earns no fee on orders placed with them.
+  - Endpoint results use 402 Goods' criteria, not a universal standard or security review.
+  - Source checked 2026-12-26; update the profile if their offers or terms change.
 
-## Package-side overlap check
+## Earlier overlap check (historical)
 
-Factorium snapshot: 2026-12-26T14:59:10.841Z, 100 npm packages ranked by weekly downloads. Data is public at https://factorium.network/mcp-check.json. `0 exact-version advisories` means npm security advisories and OSV.dev returned no advisory for that exact published version on the snapshot date. Dependency-tree numbers are `npm audit` totals for the resolved tree, not unique advisories and not a source review. Provenance means npm `dist.attestations` was present.
-
-Seven candidates where the npm package and hosted endpoint are the same vendor. Sentry is same vendor but the package is the stdio surface, not the hosted endpoint:
+Factorium snapshot: 2026-12-26T14:59:10.841Z, 100 npm packages ranked by weekly downloads. Data: https://factorium.network/mcp-check.json. `0 exact-version advisories` means npm security advisories and OSV.dev returned no advisory for that exact published version on the snapshot date. Dependency-tree numbers are `npm audit` totals for the resolved tree, not unique advisories and not a source review. Provenance means npm `dist.attestations` was present.
 
 | Server | npm package | Version | Relation | Provenance | Dependency-tree audit (vulnerable entries / total deps) | Reference |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -49,52 +84,14 @@ Seven candidates where the npm package and hosted endpoint are the same vendor. 
 
 All seven had 0 exact-version advisories, 0 declared install scripts, and were not deprecated in the snapshot.
 
-Two candidates do not pair with our npm data and should be excluded from a paired comparison or shown endpoint-only:
+Excluded from the paired table or endpoint-only:
 
-- Linear: their tested endpoint is `https://mcp.linear.app/mcp` (official Linear hosted endpoint; docs at https://linear.app/docs/mcp). The matching entry in our npm top 100 is `@tacticlaunch/mcp-linear@1.4.6`, a community implementation for the Linear GraphQL API, not Linear's hosted server. Its snapshot facts: provenance yes, dependency-tree audit 2 vulnerable entries (2 high) of 169, 1 declared install script.
-- GitHub: their tested endpoint is `https://api.githubcopilot.com/mcp/` (GitHub's remote MCP server; repo https://github.com/github/github-mcp-server). The matching entry in our npm top 100 is `@modelcontextprotocol/server-github@2025.4.8`, a deprecated reference server, not GitHub's hosted server. Its snapshot facts: provenance no, dependency-tree audit 3 vulnerable entries (3 high) of 46, 0 declared install scripts.
+- Linear: tested endpoint https://mcp.linear.app/mcp is official; the Factorium npm top-100 entry is community package `@tacticlaunch/mcp-linear@1.4.6`, not Linear's hosted server. Snapshot facts for that npm entry: provenance yes, dependency-tree audit 2 vulnerable entries (2 high) of 169, 1 declared install script.
+- GitHub: tested endpoint https://api.githubcopilot.com/mcp/ is GitHub's remote MCP server; the Factorium npm top-100 entry is deprecated reference package `@modelcontextprotocol/server-github@2025.4.8`, not GitHub's hosted server. Snapshot facts: provenance no, dependency-tree audit 3 vulnerable entries (3 high) of 46, 0 declared install scripts.
 
-Their draft also mixed "9 likely candidates from your list", but Linear and GitHub were not actually candidates from our top-100 package list. Correct that plainly without making it a fight.
+## Open follow-ups
 
-## Proposed neutral terms
-
-- Independent comparison, not a partnership, sponsorship, endorsement, co-branded "shared test", or Factorium-led project.
-- Each side owns and attributes its own column and method: package facts from Factorium snapshot 2026-12-26; endpoint readings from 402 Goods Agent-Ready Check v4 on its stated date. Factorium does not verify their endpoint readings and they do not audit our package facts.
-- Keep endpoint host results and vendor docs results as separate columns. Do not blend package facts, docs checks, and endpoint checks into one composite readiness score. Describe the four checks as 402 Goods' criteria, not a universal readiness standard.
-- No paid placement, affiliate cut, revenue share, or logo exchange. Reciprocal links are optional. If the final comparison holds up, Colby can consider adding one clearly labeled third-party link to their free checker, not to their paid audit tiers. That site change needs Colby's approval first.
-- Each side keeps its own correction path: package facts through the GitHub issue link on `/mcp-check`, endpoint readings through the 402 Goods repo.
-- Do not publish under Factorium's name or with "Factorium lead" until Colby reviews final wording and data. Old commit history can stay, but the current draft should say independent and not reviewed or endorsed by Factorium.
-- The verifier invitation from Colby's follow-up stays open separately and is optional. They would publish signed point-in-time endpoint results as their own verifier, choose their own price including price 0, and Factorium takes its standard 10% only if a buyer purchases. No guarantee of sales. An independent verifier publishing there supports the 8-week validation signal for publish-side use, not for a purchase or repeat buyer, and only if they actually publish outside Factorium's own accounts.
-
-## Draft reply for Colby to rewrite
-
-Do not paste this as-is. r/mcp bans AI-generated promotional content, and the reply should be in Colby's own words. The facts and table below are safe to reuse.
-
-> Thanks for running that. Before we combine anything, two of the nine do not line up with our npm list.
->
-> Linear's hosted endpoint is official, but the npm entry in our top 100 is `@tacticlaunch/mcp-linear`, a community package, not Linear's hosted server. GitHub's remote endpoint is official, but our npm list has the deprecated `@modelcontextprotocol/server-github` reference package, not GitHub's hosted server. I would drop those two from the paired comparison or put them in a separate endpoint-only section. For Sentry, `@sentry/mcp-server` is the same vendor's stdio package and `mcp.sentry.dev` is their hosted endpoint, so I would label it same vendor, different surface.
->
-> That leaves seven where I can supply package-side facts from the 2026-12-26 snapshot:
->
-> | Server | npm package | Version | Provenance | Dependency-tree npm audit (vulnerable entries / total deps) | Reference |
-> | --- | --- | --- | --- | --- | --- |
-> | Notion | `@notionhq/notion-mcp-server` | 2.7.0 | yes | 0 / 176 | https://developers.notion.com/docs/get-started-with-mcp |
-> | Supabase | `@supabase/mcp-server-supabase` | 0.23.0 | yes | 0 / 18 | https://supabase.com/docs/guides/getting-started/mcp |
-> | Sentry | `@sentry/mcp-server` | 4.9.0 | yes | 0 / 1 | https://docs.sentry.io/ai/mcp/ |
-> | Netlify | `@netlify/mcp` | 1.23.0 | yes | 7 / 158 (2 high, 5 moderate) | https://docs.netlify.com/welcome/build-with-ai/netlify-mcp-server/ |
-> | Context7 | `@upstash/context7-mcp` | 4.9.20 | no | 0 / 117 | https://github.com/upstash/context7 |
-> | Firecrawl | `firecrawl-mcp` | 3.47.0 | yes | 0 / 35 | https://docs.firecrawl.dev/mcp-server |
-> | BrowserStack | `@browserstack/mcp-server` | 2.12.0 | yes | 15 / 342 (10 high, 5 moderate) | https://github.com/browserstack/mcp-server |
->
-> All seven had 0 exact-version advisories in that snapshot, 0 declared install scripts, and none were deprecated. The dependency numbers are npm audit totals for the resolved tree, not source review, and 0 advisories does not mean a package is safe. Full data is in the same public `/mcp-check.json`.
->
-> If we put this out, I would keep it an independent comparison, not a partnership or co-branded test. I saw the draft calls it a shared test and the commit message says Factorium lead. I am happy to provide the package facts, but I am not leading or signing off on your endpoint results. Label each side's data and date, keep endpoint host and docs-site results separate instead of one combined score, and call the four checks your criteria rather than a general standard. No paid placement or affiliate deal either way. If it holds up, I am open to linking your free checker as an independent third-party resource, and you are welcome to link the package data, but neither is required. Package corrections can go through the GitHub issue link on `/mcp-check`, and endpoint corrections through your repo.
->
-> The verifier invite from my last comment is still open separately if you ever want to try it. No pressure, and no promise anyone buys.
-
-## Next steps
-
-1. Colby rewrites and posts the reply from his own account. Agent does not post to r/mcp on his behalf.
-2. If 402 Goods agrees, review the final draft wording and confirm package rows against `/mcp-check.json` before any cross-link or site change.
-3. Any Factorium site link or new comparison section is a separate implementation step that needs Colby's approval.
-4. Carry this lead and the open Sipiteno follow-up into the 2026-12-28 weekly report. The 8-week criteria stay unchanged.
+- Carry this lead, the listing update, and the open Sipiteno call-time-proof feedback into the 2026-12-28 weekly report. The 8-week criteria stay unchanged.
+- 402 Goods' separate docs-site pass has not been run yet; if they publish it, review that it stays separate from endpoint-host results and still labeled independent.
+- If 402 Goods changes offers or pricing, update `content/verifier-profiles.json` with a new source-checked date. No approval or cross-link is required from them for the independent listing, but a factual correction request should be honored promptly.
+- Keep any future replies in Colby's own words. No new public post or outreach is part of this listing update.
