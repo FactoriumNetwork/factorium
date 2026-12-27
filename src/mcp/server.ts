@@ -555,6 +555,7 @@ function createServer(): Server {
                 disputeRate: verifier.totalAttestations > 0
                   ? (verifier.disputedAttestations / verifier.totalAttestations).toFixed(4)
                   : '0',
+                ...(verifier.profile ? { profile: verifier.profile } : {}),
               }, null, 2),
             }],
           };

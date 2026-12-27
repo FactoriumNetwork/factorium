@@ -12,6 +12,31 @@ export const AttestationTypeEnum = z.enum([
 
 export type AttestationType = z.infer<typeof AttestationTypeEnum>;
 
+export interface VerifierOffer {
+  name: string;
+  price: string;
+  description: string;
+  url?: string;
+}
+
+export interface VerifierLink {
+  label: string;
+  url: string;
+}
+
+export interface VerifierProfile {
+  provider: string;
+  headline: string;
+  summary: string;
+  disclosure: string;
+  sourceUrl: string;
+  sourceCheckedAt: string;
+  contact?: string;
+  factoriumAttestationsNote?: string;
+  offers: VerifierOffer[];
+  links: VerifierLink[];
+}
+
 export interface Verifier {
   id: string;
   name: string;
@@ -24,6 +49,8 @@ export interface Verifier {
   disputedAttestations: number;
   registeredAt: string;
   active: boolean;
+  /** Optional public service profile. Not a Factorium endorsement or verification. */
+  profile?: VerifierProfile;
 }
 
 export interface Attestation {

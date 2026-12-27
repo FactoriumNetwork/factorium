@@ -2,6 +2,7 @@ import { v4 as uuid } from 'uuid';
 import { createPublicKey } from 'crypto';
 import { getDatabase } from './database.js';
 import { generateVerifierKeypair } from '../trust/signing.js';
+import { getVerifierProfile } from './verifier-profiles.js';
 import type { Verifier, StakingEvent } from '../types/index.js';
 
 interface VerifierRow {
@@ -19,6 +20,7 @@ interface VerifierRow {
 }
 
 function rowToVerifier(row: VerifierRow): Verifier {
+  const profile = getVerifierProfile(row.id);
   return {
     id: row.id,
     name: row.name,
@@ -31,6 +33,7 @@ function rowToVerifier(row: VerifierRow): Verifier {
     disputedAttestations: row.disputed_attestations,
     registeredAt: row.registered_at,
     active: row.active === 1,
+    ...(profile ? { profile } : {}),
   };
 }
 

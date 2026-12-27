@@ -96,6 +96,42 @@ const OPENAPI_SPEC = {
           totalAttestations: { type: 'integer' },
           disputedAttestations: { type: 'integer' },
           active: { type: 'boolean' },
+          profile: {
+            type: 'object',
+            description: 'Optional public service profile for an independent verifier. Informational only; Factorium does not verify, sponsor, or endorse the listed services.',
+            properties: {
+              provider: { type: 'string' },
+              headline: { type: 'string' },
+              summary: { type: 'string' },
+              disclosure: { type: 'string' },
+              sourceUrl: { type: 'string' },
+              sourceCheckedAt: { type: 'string' },
+              contact: { type: 'string' },
+              factoriumAttestationsNote: { type: 'string' },
+              offers: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    name: { type: 'string' },
+                    price: { type: 'string' },
+                    description: { type: 'string' },
+                    url: { type: 'string' },
+                  },
+                },
+              },
+              links: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    label: { type: 'string' },
+                    url: { type: 'string' },
+                  },
+                },
+              },
+            },
+          },
         },
       },
       Bounty: {
@@ -429,6 +465,7 @@ export function createAPI(): express.Express {
       const usage = await getUsageReport();
       const bounties = await listOpenBounties(undefined, 100);
       const recent = await queryAttestations({ limit: 8, sortBy: 'createdAt', sortOrder: 'desc' });
+      const verifiers = await listVerifiers(true);
       res.setHeader('Content-Type', 'text/html');
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.send(renderLanding(
@@ -440,6 +477,7 @@ export function createAPI(): express.Express {
           resultSummary: a.resultSummary, confidence: a.confidence,
           price: a.price, createdAt: a.createdAt,
         })),
+        verifiers,
       ));
     } catch (err) {
       res.status(500).send(String(err));

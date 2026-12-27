@@ -1,0 +1,68 @@
+{
+  "ag_b728e573": {
+    "provider": "402 Goods (caja-402 / Caja Research Ops)",
+    "headline": "Endpoint readiness checks and fixed-scope audits for MCP and API endpoints",
+    "summary": "402 Goods runs Agent-Ready Check v4, a free 0-4 checklist for public endpoints, and sells fixed-scope work to close the gaps. The checklist looks for an llms.txt, a public openapi.json, an MCP endpoint or manifest, and an x402 or HTTP 402 mention. These are 402 Goods' own heuristic criteria, not a general readiness standard or a security review.",
+    "sourceUrl": "https://miprojt-ui.github.io/agent-ready-audits/",
+    "sourceCheckedAt": "2026-12-26",
+    "contact": "miprojt@gmail.com",
+    "disclosure": "Independent third party. Factorium is not affiliated with or endorsing 402 Goods, does not verify their endpoints, prices, delivery, or results, and earns no fee on orders placed with them. Offer details are compiled from 402 Goods' public pages checked 2026-12-26; confirm current terms on their site.",
+    "factoriumAttestationsNote": "Publishes signed endpoint-readiness attestations on Factorium (custom type, agent-ready-check/v1) at price 1 each. The results use 402 Goods' own four criteria and are not Factorium-run endpoint tests, a certification, or a general standard.",
+    "links": [
+      {
+        "label": "Free Agent-Ready Check",
+        "url": "https://miprojt-ui.github.io/agent-ready-audits/#checker"
+      },
+      {
+        "label": "Services and pricing",
+        "url": "https://miprojt-ui.github.io/agent-ready-audits/#services"
+      },
+      {
+        "label": "GitHub repo and public audits",
+        "url": "https://github.com/miprojt-ui/agent-ready-audits"
+      },
+      {
+        "label": "Checker llms.txt",
+        "url": "https://agent-ready-check.x402-crypto-price.workers.dev/llms.txt"
+      }
+    ],
+    "offers": [
+      {
+        "name": "Free instant Agent-Ready Check v4",
+        "price": "Free",
+        "description": "Scores one public endpoint 0-4 on llms.txt, a public openapi.json, an MCP endpoint or manifest, and an x402 or HTTP 402 mention. Available on the web page, as a JSON GET API, and as an MCP tool (agent_ready_check).",
+        "url": "https://miprojt-ui.github.io/agent-ready-audits/#checker"
+      },
+      {
+        "name": "Free 3-point look",
+        "price": "Free",
+        "description": "Send one public endpoint or docs URL and 402 Goods returns three concrete agent-readiness observations, whether or not you hire them. Public or staging docs only; no production secrets.",
+        "url": "https://miprojt-ui.github.io/agent-ready-audits/"
+      },
+      {
+        "name": "Quick Fix Pack",
+        "price": "$0.10 intro via x402",
+        "description": "Instant checks and gaps plus prefilled llms.txt, MCP manifest, and OpenAPI 3.1 skeleton for one public origin.",
+        "url": "https://miprojt-ui.github.io/agent-ready-audits/#services"
+      },
+      {
+        "name": "Endpoint Audit",
+        "price": "$9 (24h)",
+        "description": "Three concrete, reproducible gaps for one public endpoint or docs page, paste-ready llms.txt / OpenAPI 3.1 / MCP snippets, and a re-runnable verification checklist. Pay via x402 in USDC on Base or order through their listed marketplaces.",
+        "url": "https://miprojt-ui.github.io/agent-ready-audits/#services"
+      },
+      {
+        "name": "Agent-Ready Starter Kit",
+        "price": "$19 (digital kit)",
+        "description": "llms.txt, OpenAPI 3.1, and MCP manifest templates; a minimal Cloudflare Worker with a working x402 USDC-on-Base paywall for one route; quick-start, curl checklist, and license.",
+        "url": "https://miprojt-ui.github.io/agent-ready-audits/#services"
+      },
+      {
+        "name": "Agent-Ready Launch Pack",
+        "price": "$49 (72h)",
+        "description": "Endpoint Audit plus drop-in llms.txt / OpenAPI 3.1 / official MCP manifest for one route, a working x402 USDC-on-Base pay-per-call path, directory submissions, and a verification report.",
+        "url": "https://miprojt-ui.github.io/agent-ready-audits/#services"
+      }
+    ]
+  }
+}

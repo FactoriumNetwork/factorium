@@ -1,3 +1,5 @@
+import type { Verifier } from '../types/index.js';
+
 export interface RecentAttestation {
   id: string;
   type: string;
@@ -16,11 +18,42 @@ function esc(s: unknown): string {
     .replace(/"/g, '&quot;');
 }
 
+function renderVerifierProfile(v: Verifier): string {
+  const p = v.profile;
+  if (!p) return '';
+  const offers = Array.isArray(p.offers) ? p.offers : [];
+  const links = Array.isArray(p.links) ? p.links : [];
+  const offerRows = offers.map((o) => `<tr>
+      <td>${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.name)}</a>` : esc(o.name)}</td>
+      <td>${esc(o.price)}</td>
+      <td>${esc(o.description)}</td>
+    </tr>`).join('');
+  const linkItems = links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join(' &middot; ');
+  const contact = p.contact ? ` &middot; <a href="mailto:${esc(p.contact)}">${esc(p.contact)}</a>` : '';
+  return `<div class="profile-card" id="verifier-${esc(v.id)}">
+    <div class="profile-head">
+      <h3>${esc(v.name)}</h3>
+      <span class="profile-provider">${esc(p.provider)}</span>
+    </div>
+    <p class="profile-headline">${esc(p.headline)}</p>
+    <p class="profile-meta">Factorium verifier <a href="/verifiers/${esc(encodeURIComponent(v.id))}" target="_blank" rel="noopener">${esc(v.id)}</a> &middot; ${esc(String(v.totalAttestations))} signed attestations &middot; source checked ${esc(p.sourceCheckedAt)}</p>
+    <p class="profile-summary">${esc(p.summary)}</p>
+    ${p.factoriumAttestationsNote ? `<p class="profile-note">${esc(p.factoriumAttestationsNote)}</p>` : ''}
+    ${offerRows ? `<div class="att-wrap"><table class="profile-offers">
+      <thead><tr><th>Offer</th><th>Price</th><th>What it is</th></tr></thead>
+      <tbody>${offerRows}</tbody>
+    </table></div>` : ''}
+    <p class="profile-links">Links: ${linkItems}${contact}${p.sourceUrl ? ` &middot; <a href="${esc(p.sourceUrl)}" target="_blank" rel="noopener">Source page</a>` : ''}</p>
+    <div class="profile-disclosure">${esc(p.disclosure)}</div>
+  </div>`;
+}
+
 export function renderLanding(
   stats: Record<string, unknown>,
   usage: Record<string, unknown>,
   bounties: number = 0,
   recent: RecentAttestation[] = [],
+  verifiers: Verifier[] = [],
 ): string {
   const s = stats as Record<string, unknown>;
   const u = usage as Record<string, unknown>;
@@ -69,6 +102,16 @@ ${JSON.stringify({
   })),
 }).replace(/<\//g, '<\\/')}
 </script>` : '';
+
+  const profiledVerifiers = verifiers.filter((v) => v.profile);
+  const profileSection = profiledVerifiers.length ? `
+<div class="container">
+  <div class="section">
+    <h2>Independent Verifier Services</h2>
+    <p class="desc">Profiles for independent verifiers that publish on Factorium. Listings are informational and are not a partnership, sponsorship, endorsement, or verification by Factorium. Prices and terms are set by each verifier; confirm them directly before ordering.</p>
+    ${profiledVerifiers.map(renderVerifierProfile).join('')}
+  </div>
+</div>` : '';
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -193,6 +236,20 @@ footer a{color:#58a6ff}
 .api-method.post{background:#a371f7;color:#fff}
 .api-path{font-family:'SF Mono',monospace;font-size:13px;color:#c9d1d9}
 .api-desc{font-size:13px;color:#8b949e;margin-left:54px;margin-top:2px}
+.profile-card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:24px;margin-bottom:16px}
+.profile-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:6px}
+.profile-head h3{color:#f0f6fc;font-size:19px;margin:0}
+.profile-provider{color:#58a6ff;font-size:14px}
+.profile-headline{color:#f0f6fc;font-size:15px;font-weight:600;margin-bottom:6px}
+.profile-meta{color:#8b949e;font-size:13px;margin-bottom:12px}
+.profile-summary{color:#c9d1d9;font-size:14px;margin-bottom:10px}
+.profile-note{color:#8b949e;font-size:13px;margin-bottom:14px}
+.profile-offers{width:100%;border-collapse:collapse;font-size:13px}
+.profile-offers th{text-align:left;padding:10px 12px;color:#8b949e;font-weight:600;border-bottom:1px solid #30363d;white-space:nowrap}
+.profile-offers td{padding:10px 12px;border-bottom:1px solid #21262d;color:#c9d1d9;vertical-align:top}
+.profile-offers tr:last-child td{border-bottom:none}
+.profile-links{font-size:13px;color:#8b949e;margin:12px 0 10px}
+.profile-disclosure{font-size:12px;color:#8b949e;border-left:3px solid #d29922;padding:8px 12px;background:#d2992211;border-radius:0 6px 6px 0}
 code{background:#0d1117;padding:2px 6px;border-radius:3px;font-size:13px;color:#58a6ff}
 </style>
 </head>
@@ -222,6 +279,7 @@ code{background:#0d1117;padding:2px 6px;border-radius:3px;font-size:13px;color:#
 </div>
 
 ${recentSection}
+${profileSection}
 
 <div class="container">
   <div class="section" style="padding:24px 0 0">
