@@ -476,15 +476,20 @@ pinned Factorium commit, and the one-file removal path.
   keys are `last24Hours,allTime` with no raw IP/user-agent/activity rows;
   `/stats` unchanged at 7 verifiers, 128 attestations, 5 transactions, 65
   volume, 6.5 fees (all credit).
-  DNS pending: authoritative NS for `factorium.network` are
-  `dns1.registrar-servers.com` and `dns2.registrar-servers.com` (Namecheap,
-  registrar confirmed by RDAP; expiry 2027-05-01), not Cloudflare. Colby's
-  Cloudflare account (`Colbyeggleston@gmail.com`) has no domains in it, so no
-  DNS changes were made there. Colby does not recall using an @factorium.network
-  mailbox and does not recognize `dmarc@factorium.network`; site publishes
-  only `colbyeggleston@gmail.com`. Next step: with Namecheap access, add apex
-  TXT `v=spf1 include:spf.improvmx.com ~all` and `_dmarc` TXT, likely
-  `v=DMARC1; p=reject;` (no `rua` until a working mailbox is confirmed) or
-  `p=none` first if Colby wants a monitoring window. No DKIM CNAMEs needed
-  unless ImprovMX SMTP sending is configured later. Carry this item and its
-  outcome into the 2026-12-28 weekly report; 8-week criteria unchanged.
+  DNS resolved at Namecheap on 2026-12-27: authoritative NS for
+  `factorium.network` are `dns1.registrar-servers.com` and
+  `dns2.registrar-servers.com` (Namecheap, registrar confirmed by RDAP;
+  expiry 2027-05-01), not Cloudflare. Colby's Cloudflare account
+  (`Colbyeggleston@gmail.com`) had no domains in it, so nothing was changed
+  there. Colby does not recall using an @factorium.network mailbox and does
+  not recognize `dmarc@factorium.network`; site publishes only
+  `colbyeggleston@gmail.com`. With Colby signed in to Namecheap in Brave, two
+  TXT records were added via Advanced DNS: apex `v=spf1
+  include:spf.improvmx.com ~all` and `_dmarc` `v=DMARC1; p=reject;` (no
+  `rua`, since no working mailbox is confirmed, and no DKIM CNAMEs, since
+  outbound ImprovMX SMTP is not configured; A, CNAME www, and both ImprovMX MX
+  records left unchanged). Verified via Google DNS and Cloudflare DoH: both
+  TXT records resolve as saved; MX and A unchanged. Agent-opened browser tabs
+  closed. If Colby later wants DMARC reporting, create a working mailbox first
+  and add a `rua` tag. Carry this outcome into the 2026-12-28 weekly report;
+  8-week criteria unchanged.
