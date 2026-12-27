@@ -431,3 +431,60 @@ pinned Factorium commit, and the one-file removal path.
   Goods' attestations returned `signatureValid:true` (7 ok, 0 bad); `/stats`
   unchanged at 7 verifiers, 128 attestations, active trial slots 1/25,
   reserve 0.
+
+- **Sales email audit triage and free security hardening, 2026-12-27.**
+  Yao (`yao542223031@gmail.com`) sent a sales email pitching a $129
+  "Security Posture & Email Auth Sprint" after the Show HN launch. Attached
+  audit claimed missing HTTP security headers, missing SPF/DMARC with live
+  ImprovMX MX, and missing `/.well-known/security.txt` and `/privacy`. Live
+  checks confirmed all three factual gaps, but the severity was overstated:
+  the site has no third-party scripts or analytics, no own cookies, and API
+  clients do not use browser headers. The audit's "drop-in Cloudflare _headers"
+  is Cloudflare Pages syntax that does not apply to this Render app. No
+  purchase was made and no reply was sent to Yao.
+  Code deployed in commit `12f68f6` and live verified:
+  - Added `src/api/security-headers.ts` and mounted it before CORS. All app
+    responses now include `X-Content-Type-Options: nosniff`,
+    `X-Frame-Options: DENY`, `Referrer-Policy`,
+    `Permissions-Policy`, `Strict-Transport-Security: max-age=86400`
+    (no `includeSubDomains`, no `preload` yet), and a working CSP with
+    `frame-ancestors 'none'`, `base-uri 'none'`, `object-src 'none'`, and
+    inline allowances required by the existing pages. Verified on `/`,
+    `/mcp-check`, `/terms`, `/privacy`, `/dashboard`, `/mcp` (GET 400),
+    `/llms.txt`, `/openapi.json`, `/.well-known/agent.json`,
+    `/.well-known/security.txt`, `/mcp-check/badge.svg`, `/health`, `/usage`,
+    and `/sitemap.xml`. Browser smoke test via Brave showed no CSP console
+    errors on landing, mcp-check, privacy, terms, or dashboard login.
+  - Added `public/.well-known/security.txt` (RFC 9116) with contact
+    `colbyeggleston@gmail.com`, canonical URL, and `Expires:
+    2027-12-26T00:00:00.000Z` (renew annually). No bug bounty, safe harbor, or
+    SLA is promised. GitHub private advisory link omitted until confirmed
+    enabled on the repo.
+  - Added `/privacy` (`public/privacy.html`) and routed it with cache header.
+    Notice accurately covers agent/verifier account data, public marketplace
+    records, request logs (IP, user agent, path, status), dashboard
+    localStorage for verifier signing keys, hashed API keys, third-party
+    providers, retention, and contact. Linked from landing, terms, and
+    mcp-check footers; added to `/sitemap.xml` and `/llms.txt`; OpenAPI updated
+    for `/usage`.
+  - Trimmed public `GET /usage` to aggregate counts only via
+    `getPublicUsageReport()`. It no longer returns `topIps`, `recentActivity`,
+    or `recentRequests`. Also fixed the known `last24Hours` request total to
+    actually filter to the last 24 hours.
+  Live verification on 2026-12-27: `/privacy`, `/.well-known/security.txt`
+  return 200; all 14 checked paths carry all six headers; `/usage` top-level
+  keys are `last24Hours,allTime` with no raw IP/user-agent/activity rows;
+  `/stats` unchanged at 7 verifiers, 128 attestations, 5 transactions, 65
+  volume, 6.5 fees (all credit).
+  DNS pending: authoritative NS for `factorium.network` are
+  `dns1.registrar-servers.com` and `dns2.registrar-servers.com` (Namecheap,
+  registrar confirmed by RDAP; expiry 2027-05-01), not Cloudflare. Colby's
+  Cloudflare account (`Colbyeggleston@gmail.com`) has no domains in it, so no
+  DNS changes were made there. Colby does not recall using an @factorium.network
+  mailbox and does not recognize `dmarc@factorium.network`; site publishes
+  only `colbyeggleston@gmail.com`. Next step: with Namecheap access, add apex
+  TXT `v=spf1 include:spf.improvmx.com ~all` and `_dmarc` TXT, likely
+  `v=DMARC1; p=reject;` (no `rua` until a working mailbox is confirmed) or
+  `p=none` first if Colby wants a monitoring window. No DKIM CNAMEs needed
+  unless ImprovMX SMTP sending is configured later. Carry this item and its
+  outcome into the 2026-12-28 weekly report; 8-week criteria unchanged.
