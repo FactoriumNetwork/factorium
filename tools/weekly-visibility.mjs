@@ -68,7 +68,7 @@ async function main() {
   try {
     const npm = await get('https://registry.npmjs.org/factorium-protocol');
     const latest = npm.json?.['dist-tags']?.latest;
-    row('npm', 'npm package latest matches repo version', latest === repoVersion ? 'PASS' : 'WARN', `npm=${latest} repo=${repoVersion} (npm publish may be blocked on account ownership; GitHub-run publisher unaffected)`);
+    row('npm', 'npm registry stays at known stale 1.0.7 (install docs point to GitHub)', latest === '1.0.7' ? 'PASS' : 'WARN', `npm=${latest} repo=${repoVersion}; README and llms install from GitHub`);
   } catch (e) { row('npm', 'registry query', 'FAIL', e.message); }
 
   try {

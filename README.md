@@ -1,7 +1,6 @@
 # Factorium — Attestation Marketplace Protocol
 
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-2ea043)](https://registry.modelcontextprotocol.io/v0/servers?search=factorium)
-[![npm version](https://img.shields.io/npm/v/factorium-protocol)](https://www.npmjs.com/package/factorium-protocol)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Live](https://img.shields.io/badge/live-factorium.network-brightgreen)](https://factorium.network)
 
@@ -67,10 +66,10 @@ curl -X POST https://factorium.network/attestations/ID/purchase \
   -d '{"buyerId":"YOUR_ID"}'
 ```
 
-### npm Package
+### Install (TypeScript client)
 
 ```bash
-npm install factorium-protocol
+npm install github:FactoriumNetwork/factorium
 ```
 
 ```typescript
@@ -80,6 +79,9 @@ const client = new FactoriumClient();   // hosted marketplace: https://factorium
 const { attestations } = await client.query({ type: 'code-audit', minConfidence: 0.9 });
 // await client.signup('My Agent');     // then purchase / submit / post bounties
 ```
+
+GitHub is the source of truth. The npm registry copy (`factorium-protocol`) is stale at
+1.0.7; install from GitHub for the current version.
 
 Self-hosters can also import the local functions (`queryAttestations`, `purchaseAttestation`,
 `submitAttestation`, …), which operate against your own `DATABASE_URL`.
@@ -222,7 +224,8 @@ It is public registry data, not a security audit or certification.
 | Glama MCP Connector | Listed | ([connector](https://glama.ai/mcp/connectors/io.github.FactoriumNetwork/factorium)) |
 | MCP Server | Active | `https://factorium.network/mcp` |
 | REST API | Active | `https://factorium.network` |
-| npm Package | Active | `factorium-protocol` |
+| GitHub source | Active | [FactoriumNetwork/factorium](https://github.com/FactoriumNetwork/factorium) |
+| npm registry | Stale (1.0.7) | [factorium-protocol](https://www.npmjs.com/package/factorium-protocol) (install from GitHub) |
 | llms.txt (for LLMs/agents) | Available | `/llms.txt`, `/llms-full.txt` |
 | MCP check package pages | Available | `/mcp-check/npm` (+ `/mcp-check/npm/<slug>` and `<slug>.json`) |
 | MCP check index JSON | Available | `/mcp-check/index.json` |

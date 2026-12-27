@@ -18,7 +18,7 @@ MCP Supply Chain Check JSON: https://factorium.network/mcp-check.json
 MCP Supply Chain Check package pages: https://factorium.network/mcp-check/npm
 MCP Supply Chain Check index JSON: https://factorium.network/mcp-check/index.json
 Source: https://github.com/FactoriumNetwork/factorium
-npm package: factorium-protocol
+Install (TypeScript client): npm install github:FactoriumNetwork/factorium (npm registry copy factorium-protocol is stale at 1.0.7)
 MCP Registry: io.github.FactoriumNetwork/factorium
 Glama connector: https://glama.ai/mcp/connectors/io.github.FactoriumNetwork/factorium
 

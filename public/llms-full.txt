@@ -141,6 +141,6 @@ private key (once) and an apiKey for the new verifier identity.
 
 ## Client libraries
 
-npm: factorium-protocol  ->  import { FactoriumClient } from 'factorium-protocol'
+Install: npm install github:FactoriumNetwork/factorium  ->  import { FactoriumClient } from 'factorium-protocol' (npm registry copy factorium-protocol is stale at 1.0.7)
 LangChain: tools/langchain.ts (factoriumTools)
 CrewAI: tools/crewai.py
