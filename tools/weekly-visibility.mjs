@@ -75,8 +75,27 @@ async function main() {
     const llms = await get(`${BASE}/llms.txt`);
     const hasDemandTool = /get_unmet_demand/.test(llms.text);
     const hasSellerPitch = /do not need a human/i.test(llms.text);
-    row('discovery', 'llms.txt advertises demand tool + agent self-publish', hasDemandTool && hasSellerPitch ? 'PASS' : 'WARN', `demandTool=${hasDemandTool} sellerPitch=${hasSellerPitch}`);
+    const hasPackagePages = /\/mcp-check\/npm\//.test(llms.text);
+    row('discovery', 'llms.txt advertises demand tool, agent self-publish, and package pages', hasDemandTool && hasSellerPitch && hasPackagePages ? 'PASS' : 'WARN', `demandTool=${hasDemandTool} sellerPitch=${hasSellerPitch} packagePages=${hasPackagePages}`);
   } catch (e) { row('discovery', 'GET /llms.txt', 'FAIL', e.message); }
+
+  try {
+    const idx = await get(`${BASE}/mcp-check/index.json`);
+    const pkgs = idx.json?.packages || [];
+    row('discovery', 'MCP check package index reachable', idx.ok && pkgs.length > 0 ? 'PASS' : 'WARN', idx.ok ? `packages=${pkgs.length} snapshot=${idx.json?.snapshotDate}` : `HTTP ${idx.status}`);
+    const sitemap = await get(`${BASE}/sitemap.xml`);
+    const pkgUrlCount = (sitemap.text.match(/\/mcp-check\/npm\//g) || []).length;
+    row('discovery', 'sitemap lists per-package check pages', sitemap.ok && pkgs.length > 0 && pkgUrlCount >= pkgs.length ? 'PASS' : 'WARN', `packageUrls=${pkgUrlCount} packages=${pkgs.length}`);
+    const first = pkgs[0];
+    if (first?.slug) {
+      const page = await get(`${BASE}/mcp-check/npm/${first.slug}`);
+      const pkgJson = await get(`${BASE}/mcp-check/npm/${first.slug}.json`);
+      const verified = pkgJson.json?.package?.attestation?.signatureVerified === true;
+      row('discovery', 'per-package check page + JSON reachable', page.ok && page.text.includes(`/mcp-check/npm/${first.slug}`) && pkgJson.ok && pkgJson.json?.package?.slug === first.slug ? 'PASS' : 'WARN', `${first.name}@${first.version} html=${page.status} json=${pkgJson.status} signature=${verified ? 'verified' : 'not verified'}`);
+    } else {
+      row('discovery', 'per-package check page + JSON reachable', 'WARN', 'index has no packages');
+    }
+  } catch (e) { row('discovery', 'package index/sitemap check', 'FAIL', e.message); }
 
   try {
     const card = await get(`${BASE}/.well-known/agent.json`);

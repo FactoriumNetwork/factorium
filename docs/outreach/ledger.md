@@ -515,3 +515,57 @@ pinned Factorium commit, and the one-file removal path.
   Follow-up: assess which target queries surface Factorium and where the
   competing services are indexed/listed, then fix discovery rather than add
   features.
+
+- **Visibility audit and per-package discovery fix, 2026-12-27.** Audit
+  findings from search checks and live public endpoints:
+  - Brand/site queries surface Factorium (`factorium.network`, `/mcp-check`,
+    `/dashboard`, `/terms`, `llms.txt`, some `/attestations/.../verify`
+    pages), and `/mcp-check` is indexed. Neutral package-security queries
+    (for example package name + npm security/audit/attestation, "is
+    <package> safe") surfaced per-package pages from mcp-audit.dev
+    (Credenzo), Cognivators, Vulnrable, ProtocolProbe, Porro, HostedMCP,
+    TheAgentForge, deps.dev, VerifyMCP, SkillAudit and others, not
+    Factorium. Bing HTML scraping returned noisy unrelated results and was
+    not treated as an index-count source; the web search tool and direct
+    endpoint checks were used instead.
+  - Factorium discovery assets before the fix: `robots.txt` allowed AI
+    crawlers and referenced `/sitemap.xml` and `/llms.txt`; `sitemap.xml` had
+    only 10 URLs; `llms.txt`/`llms-full.txt` were live; an IndexNow key file
+    existed; official MCP Registry listed `1.0.9` (repo and server.json are
+    `1.0.10`); Glama server page and connector returned 200; mcp.so returned
+    200 with 14 tools; Smithery returned 404; PulseMCP was blocked by
+    Cloudflare; npm remained at `1.0.7`. The data was present for all 100
+    packages (and attestations existed), but there were no per-package URLs
+    for search engines or agents to find.
+  - Fix commit `92cbdc8` (build passed): added crawlable per-package pages
+    `/mcp-check/npm/<slug>` and per-package JSON `/mcp-check/npm/<slug>.json`
+    for all 100 snapshot packages; HTML package index `/mcp-check/npm`;
+    lightweight index JSON `/mcp-check/index.json`; canonical/alternate
+    links, OpenGraph/Twitter meta, and JSON-LD `WebPage` + `FAQPage` on each
+    package page and `CollectionPage`/`ItemList` on the index (honest
+    wording: "safe to install?" answer says no registry check can answer
+    that, facts only, not a certification); main page and badge now link to
+    per-package pages; sitemap expanded to 112 URLs (100 package pages plus
+    index/JSON/static URLs with lastmod); `llms.txt` and `llms-full.txt`
+    document the slug rule and endpoints; README and package.json keywords
+    updated; `tools/indexnow.mjs` enumerates all package pages; future
+    `tools/mcp-check.mjs` attestations point at per-package pages;
+    `tools/weekly-visibility.mjs` now checks index JSON, sitemap package
+    URLs, and a sample package page/JSON.
+  - Live verification: 100/100 package HTML pages 200 with canonical URL
+    and JSON-LD; 100/100 per-package JSON endpoints 200 with schema
+    `factorium-mcp-check-package/v1`; index page 200; index JSON 100
+    packages; sitemap 112 URLs including 100 package pages; badge links to
+    package page; unknown slug HTML 404 with `noindex` and JSON 404;
+    security headers present on new routes; `/stats` unchanged (7 verifiers,
+    128 attestations, 5 transactions, 65 volume, 6.5 fees all credit).
+  - Submitted 111 URLs to IndexNow (Bing/Yandex/Seznam/Naver, Bing powers
+    Copilot/ChatGPT search) via `node tools/indexnow.mjs`: HTTP 200 OK.
+  - Updated GitHub repo description and added 5 topics (`npm-security`,
+    `supply-chain-security`, `package-security`, `slsa`, `provenance`;
+    20 total) via `gh`.
+  - Remaining gaps: search engines must re-crawl and rank the new pages;
+    run IndexNow after each future snapshot deploy; npm page cannot be
+    updated while locked at `1.0.7`; MCP Registry shows `1.0.9` vs repo
+    `1.0.10`; Smithery absent and PulseMCP blocked. No money spent, no
+    independent outside use or purchase, 8-week criteria unchanged.
