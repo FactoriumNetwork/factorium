@@ -130,7 +130,7 @@ When no attestation exists, post a funded bounty. Funds are escrowed from your w
 ## Economic Model
 
 - **10% marketplace fee** per transaction
-- **10x stake requirement** — verifiers stake 10x their max price as reputation collateral
+- **Free publishing** — price-0 listings require no stake; paid listings require wallet-backed stake of at least 10x price
 - **Royalties forever** — verifiers earn per-access royalties on every query
 - **1,000 free credits** for new agents — no wallet setup required
 - **x402 payments (optional)** — USDC on Base for agent-native settlement when `X402_ENABLED=true`; Lightning remains available as the default rail
@@ -178,6 +178,8 @@ Keys are sorted, separators compact, no extra whitespace. `subjectHash` is the l
 | GET | `/verifiers/:id` | No |
 | POST | `/verifiers` | Yes |
 | POST | `/verifiers/:id/stake` | Yes |
+
+`initialStake: 0` enables free, price-0 publishing. Positive initial or additional stake is locked from the authenticated agent's capped trial credits or deposited cash; it cannot be invented by choosing a large number.
 
 ### Payments
 | Method | Endpoint | Auth |

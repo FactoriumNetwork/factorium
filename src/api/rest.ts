@@ -189,7 +189,7 @@ const OPENAPI_SPEC = {
           '{"confidence","price","result","subjectHash","type","verifierId"} with keys sorted and no whitespace. ' +
           'subjectHash is the lowercase hex SHA-256 of the subject string. ' +
           'Register a verifier without publicKey to receive a generated privateKeyPem once. ' +
-          'The verifier must stake at least 10x the attestation price.',
+          'Zero stake is sufficient for a price-0 attestation. Paid attestations require wallet-backed stake of at least 10x the price.',
         security: [{ agentAuth: [], apiKey: [] }],
         requestBody: {
           required: true,
@@ -246,6 +246,7 @@ const OPENAPI_SPEC = {
     '/attestations/{id}/dispute': {
       post: {
         summary: 'Dispute an attestation (auth required)',
+        description: 'Valid credentials are required. Only the first dispute changes the listing, dispute count, and verifier reputation.',
         security: [{ agentAuth: [], apiKey: [] }],
         parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
         requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['reason'], properties: { reason: { type: 'string' }, evidence: { type: 'string' } } } } } },
@@ -297,9 +298,9 @@ const OPENAPI_SPEC = {
       get: { summary: 'List active verifiers', responses: { '200': { description: 'Verifier list', content: { 'application/json': { schema: { type: 'array', items: { $ref: '#/components/schemas/Verifier' } } } } } } },
       post: {
         summary: 'Register a verifier (auth required)',
-        description: 'Omit publicKey to have the server generate an ed25519 keypair; the private key is returned once.',
+        description: 'Zero initialStake enables free, price-0 publishing. Positive stake is locked from the authenticated agent wallet. Omit publicKey to receive a generated private key once.',
         security: [{ agentAuth: [], apiKey: [] }],
-        requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['name', 'endpoint', 'initialStake'], properties: { name: { type: 'string' }, endpoint: { type: 'string' }, publicKey: { type: 'string' }, initialStake: { type: 'number' } } } } } },
+        requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['name', 'endpoint', 'initialStake'], properties: { name: { type: 'string' }, endpoint: { type: 'string' }, publicKey: { type: 'string' }, initialStake: { type: 'integer', minimum: 0 } } } } } },
         responses: { '201': { description: 'Verifier registered' } },
       },
     },
@@ -884,8 +885,10 @@ export function createAPI(): express.Express {
 
   app.post('/attestations/:id/dispute', requireAuth, async (req, res) => {
     try {
+      const agent = await resolveAuth(req);
       const validated = DisputeSchema.parse({ attestationId: req.params.id, ...req.body });
       const updated = await disputeAttestation(validated.attestationId, validated.reason);
+      await logActivity('attestation_disputed', `Dispute filed for attestation ${updated.id}`, agent.agentId);
       res.json(updated);
     } catch (err) { res.status(400).json({ error: String(err) }); }
   });
@@ -972,7 +975,7 @@ export function createAPI(): express.Express {
       const agent = await resolveAuth(req);
       const validated = VerifierRegistrationSchema.parse(req.body);
       await onboardAgent(agent.agentId);
-      const verifier = await registerVerifier({ ...validated, id: agent.agentId });
+      const verifier = await registerVerifier({ ...validated, id: agent.agentId, fundInitialStake: true });
       await logActivity('verifier_registered', `${validated.name} registered with ${validated.initialStake} stake`, agent.agentId);
       if (verifier.privateKeyPem) {
         res.status(201).json({ ...verifier, warning: 'Save this private key now. It will never be shown again.' });

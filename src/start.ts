@@ -24,6 +24,7 @@ async function seedDatabase(): Promise<void> {
     endpoint: 'https://factorium.network/demo',
     initialStake: 10000,
     platformOwned: true,
+    fundInitialStake: false,
   });
 
   const attestations = [

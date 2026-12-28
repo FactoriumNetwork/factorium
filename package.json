@@ -79,6 +79,7 @@
     "cli": "tsx cli/cli.ts",
     "publisher": "node dist/src/publisher/publish.js",
     "check-publisher": "node scripts/check-publisher.mjs",
+    "check-stake": "node scripts/check-stake.mjs",
     "db:init": "tsx cli/cli.ts db-init",
     "db:seed": "tsx cli/cli.ts db-seed",
     "render-build": "npm install && npm run build",

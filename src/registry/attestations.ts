@@ -1,7 +1,6 @@
 import { v4 as uuid } from 'uuid';
 import { createHash } from 'crypto';
 import { getDatabase } from './database.js';
-import { updateReputation } from './verifiers.js';
 import type { Attestation, AttestationQuery, QueryResult, AttestationType, Transaction } from '../types/index.js';
 
 interface AttRow {
@@ -91,7 +90,7 @@ export async function getAttestation(id: string): Promise<Attestation | null> {
 
 export async function queryAttestations(query: AttestationQuery): Promise<QueryResult> {
   const db = getDatabase();
-  const conditions: string[] = ['disputed = 0', "(expires_at IS NULL OR expires_at > NOW())"];
+  const conditions: string[] = ['a.disputed = 0', "(a.expires_at IS NULL OR a.expires_at > NOW())", 'v.active = 1'];
   const params: unknown[] = [];
   let paramIdx = 1;
 
@@ -118,7 +117,7 @@ export async function queryAttestations(query: AttestationQuery): Promise<QueryR
   const limit = query.limit || 50;
   const offset = query.offset || 0;
 
-  const countResult = await db.query(`SELECT COUNT(*) as count FROM attestations a ${where}`, params);
+  const countResult = await db.query(`SELECT COUNT(*) as count FROM attestations a JOIN verifiers v ON a.verifier_id = v.id ${where}`, params);
   const total = parseInt(countResult.rows[0].count, 10);
 
   const dataResult = await db.query(
@@ -245,18 +244,33 @@ export async function disputeAttestation(attestationId: string, reason: string):
   const db = getDatabase();
   const attestation = await getAttestation(attestationId);
   if (!attestation) throw new Error(`Attestation not found: ${attestationId}`);
+  if (attestation.disputed) throw new Error(`Attestation is already disputed: ${attestationId}`);
 
-  await db.query(
-    'UPDATE attestations SET disputed = 1, dispute_reason = $1 WHERE id = $2',
-    [reason, attestationId]
-  );
+  const client = await db.connect();
+  try {
+    await client.query('BEGIN');
+    // Only the first dispute can transition the row. Concurrent retries no
+    // longer stack reputation penalties or inflate the dispute counter.
+    const updated = await client.query(
+      'UPDATE attestations SET disputed = 1, dispute_reason = $1 WHERE id = $2 AND disputed = 0 RETURNING verifier_id',
+      [reason, attestationId]
+    );
+    if ((updated.rowCount ?? 0) === 0) throw new Error(`Attestation is already disputed: ${attestationId}`);
 
-  await db.query(
-    'UPDATE verifiers SET disputed_attestations = disputed_attestations + 1 WHERE id = $1',
-    [attestation.verifierId]
-  );
-
-  await updateReputation(attestation.verifierId, -5);
+    await client.query(
+      `UPDATE verifiers
+          SET disputed_attestations = disputed_attestations + 1,
+              reputation_score = GREATEST(0, LEAST(1000, reputation_score - 5))
+        WHERE id = $1`,
+      [updated.rows[0].verifier_id]
+    );
+    await client.query('COMMIT');
+  } catch (err) {
+    try { await client.query('ROLLBACK'); } catch { /* ignore rollback failure */ }
+    throw err;
+  } finally {
+    client.release();
+  }
 
   return (await getAttestation(attestationId))!;
 }

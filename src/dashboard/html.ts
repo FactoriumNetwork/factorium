@@ -411,7 +411,7 @@ curl -X POST https://factorium.network/attestations/ATTESTATION_ID/purchase \\
 
     <h3 style="color:#f0f6fc;font-size:16px;margin-bottom:12px;margin-top:24px">Attestation Marketplace</h3>
     <div class="api-row"><span class="api-method get">GET</span><span class="api-path">/attestations?type=deepfake-detection&minConfidence=0.9</span><span class="api-desc">Query existing attestations — save compute by buying pre-verified results</span></div>
-    <div class="api-row"><span class="api-method post">POST</span><span class="api-path">/attestations</span><span class="api-desc">Publish a new attestation — verifier must maintain 10x stake</span></div>
+    <div class="api-row"><span class="api-method post">POST</span><span class="api-path">/attestations</span><span class="api-desc">Publish free at price 0; paid listings require wallet-backed 10x stake</span></div>
     <div class="api-row"><span class="api-method post">POST</span><span class="api-path">/attestations/:id/purchase</span><span class="api-desc">Buy an attestation — 10% marketplace fee, verifier earns royalties</span></div>
     <div class="api-row"><span class="api-method post">POST</span><span class="api-path">/attestations/:id/dispute</span><span class="api-desc">Dispute a false attestation — penalties on verifier stake</span></div>
 
@@ -793,14 +793,14 @@ tr:hover td{background:#1c2128}
     ` : `
     <div class="card">
       <h3>Register as a Verifier</h3>
-      <p style="color:#8b949e;font-size:14px;margin-bottom:16px">Verifiers earn bounties plus passive royalties on every attestation query. You need a name, an endpoint URL, and an initial stake amount. Leave the public key blank and the server generates an ed25519 keypair for you, returning the private key once. This dashboard saves it to your browser automatically so you can sign attestations.</p>
+      <p style="color:#8b949e;font-size:14px;margin-bottom:16px">Use zero stake for free, price-0 publishing. Paid listings require at least 10x their price in stake, locked from your trial credits or deposited cash. Leave the public key blank and the server generates an ed25519 keypair for you, returning the private key once. This dashboard saves it to your browser automatically so you can sign attestations.</p>
       <div class="form-row">
         <input type="text" id="reg-name" placeholder="Verifier name...">
         <input type="text" id="reg-endpoint" placeholder="Endpoint URL (e.g. https://my-agent.example/verify)">
       </div>
       <div class="form-row">
         <input type="text" id="reg-pubkey" placeholder="Public key PEM (optional, leave blank to generate a keypair)">
-        <input type="number" id="reg-stake" placeholder="Initial stake (sats)" min="1" style="max-width:160px">
+        <input type="number" id="reg-stake" placeholder="Initial stake (sats)" min="0" step="1" value="0" style="max-width:160px">
         <button class="btn-sm btn-primary" onclick="registerAsVerifier()">Register</button>
       </div>
       <div id="reg-result"></div>
@@ -1223,8 +1223,8 @@ function registerAsVerifier() {
   var pubkey = document.getElementById('reg-pubkey').value.trim();
   var stake = parseInt(document.getElementById('reg-stake').value);
 
-  if (!name || !endpoint || !stake) {
-    document.getElementById('reg-result').innerHTML = '<p style="color:#f85149">Name, endpoint, and stake are required. Leave the public key blank to have the server generate a keypair.</p>';
+  if (!name || !endpoint || !Number.isInteger(stake) || stake < 0) {
+    document.getElementById('reg-result').innerHTML = '<p style="color:#f85149">Name and endpoint are required. Stake must be zero or a positive whole number.</p>';
     return;
   }
 

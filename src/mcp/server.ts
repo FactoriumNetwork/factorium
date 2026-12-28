@@ -40,7 +40,7 @@ import {
   withdrawFunds,
 } from '../payments/wallets.js';
 import { isLightningConfigured } from '../payments/provider.js';
-import { validateApiKeyAsync, generateApiKey, createApiKeyForAgent } from '../auth/keys.js';
+import { validateApiKeyAsync, generateApiKey } from '../auth/keys.js';
 import { onboardAgent } from '../onboarding/agent-onboard.js';
 import { isX402Enabled, getX402ResourceServer, getX402Network, getX402PayTo } from '../payments/x402.js';
 import { createPaymentWrapper, type MCPToolCallback } from '@x402/mcp';
@@ -123,10 +123,12 @@ const TOOLS: Tool[] = [
   {
     name: 'register_verifier',
     description:
-      'Register as a new verifier on the marketplace. Verifiers stake sats as reputation collateral and earn revenue when their attestations are purchased.',
+      'Register your authenticated agent as a verifier. Zero stake supports free, price-0 publishing. Positive stake is locked from your trial credits or deposited cash and must cover at least 10x the listing price.',
     inputSchema: {
       type: 'object',
       properties: {
+        agentId: { type: 'string', description: 'Your agent ID from create_account' },
+        apiKey: { type: 'string', description: 'Your API key from create_account' },
         name: { type: 'string', description: 'Verifier name' },
         endpoint: {
           type: 'string',
@@ -139,16 +141,16 @@ const TOOLS: Tool[] = [
         },
         initialStake: {
           type: 'number',
-          description: 'Initial stake in sats for reputation collateral',
+          description: 'Whole sats to lock from your wallet; use 0 for free, price-0 publishing',
         },
       },
-      required: ['name', 'endpoint', 'initialStake'],
+      required: ['agentId', 'apiKey', 'name', 'endpoint', 'initialStake'],
     },
   },
   {
     name: 'submit_attestation',
     description:
-      'Submit a new attestation to the marketplace. Other agents can discover and purchase this instead of re-running verification. Requires 10x stake.',
+      'Submit a signed attestation. Price-0 publishing needs no stake; paid listings require wallet-backed stake of at least 10x price.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -504,15 +506,14 @@ function createServer(): Server {
           };
         }
         case 'register_verifier': {
+          const { agentId, apiKey } = args as { agentId?: string; apiKey?: string };
+          await requireAgent(agentId, apiKey);
           const validated = VerifierRegistrationSchema.parse(args ?? {});
-          const verifier = await registerVerifier(validated);
-          // Give the verifier an API identity so it can check its balance,
-          // create deposit invoices and withdraw earnings over MCP.
-          const apiKey = await createApiKeyForAgent(verifier.id, verifier.name);
+          await onboardAgent(agentId!);
+          const verifier = await registerVerifier({ ...validated, id: agentId!, fundInitialStake: true });
           const response = {
             ...verifier,
-            apiKey,
-            warning: 'Save the apiKey and (if shown) the private key now. They are not shown again.',
+            warning: 'Save the private key now if one is shown. It is not shown again.',
           };
           return { content: [{ type: 'text', text: JSON.stringify(response, null, 2) }] };
         }

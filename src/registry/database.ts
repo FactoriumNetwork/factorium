@@ -41,6 +41,8 @@ export async function initDatabase(): Promise<void> {
       endpoint TEXT NOT NULL,
       public_key TEXT NOT NULL,
       staked_amount REAL NOT NULL DEFAULT 0,
+      staked_credits REAL NOT NULL DEFAULT 0,
+      staked_cash REAL NOT NULL DEFAULT 0,
       reputation_score REAL NOT NULL DEFAULT 100.0,
       total_attestations INTEGER NOT NULL DEFAULT 0,
       successful_attestations INTEGER NOT NULL DEFAULT 0,
@@ -218,6 +220,8 @@ export async function initDatabase(): Promise<void> {
   await db.query(`
     ALTER TABLE payment_wallets ADD COLUMN IF NOT EXISTS credits REAL NOT NULL DEFAULT 0;
     ALTER TABLE verifiers ADD COLUMN IF NOT EXISTS platform_owned BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE verifiers ADD COLUMN IF NOT EXISTS staked_credits REAL NOT NULL DEFAULT 0;
+    ALTER TABLE verifiers ADD COLUMN IF NOT EXISTS staked_cash REAL NOT NULL DEFAULT 0;
     ALTER TABLE transactions ADD COLUMN IF NOT EXISTS credit_amount REAL NOT NULL DEFAULT 0;
   `);
 

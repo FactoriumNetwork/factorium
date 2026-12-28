@@ -50,7 +50,7 @@
     {
       "id": "register_verifier",
       "name": "Register as Verifier",
-      "description": "Register as a new verifier on the marketplace with stake as reputation collateral.",
+      "description": "Register an authenticated agent as a verifier. Zero stake enables free price-0 publishing; positive stake is locked from the agent wallet.",
       "examples": [
         "Register my deepfake detection service as a verifier with 10,000 stake"
       ]
@@ -78,7 +78,7 @@
     "verifierFees": "Verifiers pay no listing fees. Revenue = attestation price - 10% marketplace fee."
   },
   "trustAndSafety": {
-    "staking": "Verifiers stake 10x their maximum price as reputation collateral",
+    "staking": "Price-0 publishing needs no stake; paid listings require wallet-backed stake of at least 10x price",
     "reputation": "Reputation score decreases on disputes",
     "slashing": "Bad attestations can result in stake slashing",
     "transparency": "All attestations, verifier stats, and transactions are publicly queryable"

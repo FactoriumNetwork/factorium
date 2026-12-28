@@ -57,6 +57,7 @@ program
       endpoint: 'https://deeptrust.example/verify',
       publicKey: k1.publicKeyPem,
       initialStake: 10000,
+      fundInitialStake: false,
     });
 
     const v2 = await registerVerifier({
@@ -64,6 +65,7 @@ program
       endpoint: 'https://factcheck.example/verify',
       publicKey: k2.publicKeyPem,
       initialStake: 5000,
+      fundInitialStake: false,
     });
 
     const v3 = await registerVerifier({
@@ -71,6 +73,7 @@ program
       endpoint: 'https://idguard.example/verify',
       publicKey: k3.publicKeyPem,
       initialStake: 25000,
+      fundInitialStake: false,
     });
 
     const privateKeys = new Map<string, string>([

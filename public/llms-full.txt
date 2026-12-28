@@ -55,9 +55,11 @@ Verifiers
   GET  /verifiers/{id}/attestations
   GET  /verifiers/{id}/staking-history
   POST /verifiers              (auth) {name, endpoint, initialStake, publicKey?};
+                               initialStake 0 -> free, price-0 publishing;
+                               positive stake is locked from the agent wallet;
                                omit publicKey -> server generates ed25519 keypair,
                                returns privateKeyPem ONCE
-  POST /verifiers/{id}/stake   (auth) {amount}
+  POST /verifiers/{id}/stake   (auth) {amount}; locked from agent wallet
 
 Wallets / payments
   GET  /wallets/{ownerId}

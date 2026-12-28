@@ -151,7 +151,7 @@ export const VerifierRegistrationSchema = z.object({
   endpoint: z.string().url(),
   // Optional: if omitted, the server generates an ed25519 keypair and returns the private key once.
   publicKey: z.string().min(1).optional(),
-  initialStake: z.number().min(1),
+  initialStake: z.number().int().min(0),
 });
 
 export const AttestationSubmissionSchema = z.object({

@@ -247,8 +247,8 @@ Options:
   --base-url <url>        Factorium server (default: https://factorium.network)
   --name <name>           Publisher/verifier name for first-run signup
   --endpoint <url>        Verifier endpoint URL recorded at registration
-  --price <sats>          Price per purchase (default: 10). Stake must be >= 10x price.
-  --stake <sats>          Initial stake at registration (default: max(100, 10x price))
+  --price <sats>          Price per purchase (default: 0). Paid listings require stake >= 10x price.
+  --stake <sats>          Wallet-funded initial stake (default: 0 for free publishing)
   --credentials <path>    Credentials file (default: ~/.factorium/credentials.json)
   --expires-days <n>      Attestation lifetime in days (default: 30; "never" for no expiry)
   --dry-run               Audit and sign locally; create no account, post nothing
@@ -272,7 +272,7 @@ function parseArgs(argv: string[]): Parsed {
   }
   const opts: PublishOptions = {
     baseUrl: (process.env.FACTORIUM_BASE_URL || DEFAULT_BASE_URL).replace(/\/$/, ''),
-    name: 'npm audit publisher', price: 10, stake: 0,
+    name: 'npm audit publisher', price: 0, stake: 0,
     credentialsPath: defaultCredentialsPath(), dryRun: false, json: false, forceNew: false,
     expiresInSeconds: 30 * 86400, fromPackageJson: false, includeDev: false, projectDir: process.cwd(),
     maxSpecs: null,
