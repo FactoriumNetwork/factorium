@@ -270,7 +270,7 @@ code{background:#0d1117;padding:2px 6px;border-radius:3px;font-size:13px;color:#
 <div class="container">
   <div class="stats-grid">
     <div class="stat-card"><div class="stat-value">${allTime.totalAttestations || 0}</div><div class="stat-label">Total Attestations</div></div>
-    <div class="stat-card"><div class="stat-value">${allTime.totalVerifiers || 0}</div><div class="stat-label">Active Verifiers</div></div>
+    <div class="stat-card"><div class="stat-value">${verifiers.filter(v => v.active).length}</div><div class="stat-label">Active Verifiers</div></div>
     <div class="stat-card"><div class="stat-value">${allTime.totalTransactions || 0}</div><div class="stat-label">Transactions</div></div>
     <div class="stat-card"><div class="stat-value">${allTime.totalVolume || 0}</div><div class="stat-label">Volume (sats)</div></div>
     <div class="stat-card"><div class="stat-value">${bounties}</div><div class="stat-label">Open Bounties</div></div>

@@ -134,6 +134,7 @@ export interface Transaction {
 export interface MarketplaceStats {
   totalAttestations: number;
   totalVerifiers: number;
+  activeVerifiers: number;
   totalTransactions: number;
   totalVolume: number;
   totalFees: number;

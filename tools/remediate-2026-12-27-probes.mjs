@@ -10,17 +10,20 @@ if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is required; it is 
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
 const probeIds = ['ag_6e84e53e', 'ag_8761f7a0', 'ag_7745650d', 'ag_8b76d8a8', 'ag_caab58af'];
 const proofIds = ['bff5e54b-880d-45fb-9ac6-5453e6770b5c', '6c00a3e9-eae9-4a74-ab0d-5571e7692a36'];
+const regressionId = 'ag_8b9e17d6';
+const regressionAttestationId = '36ec693b-fc47-45d0-bc32-7ddb027895ff';
 const goodsId = 'ag_b728e573';
 
 async function audit(client) {
-  const [probes, proofs, goods, goodsAttestations, money] = await Promise.all([
+  const [probes, proofs, goods, goodsAttestations, regression, money] = await Promise.all([
     client.query('SELECT id,name,staked_amount,reputation_score,total_attestations,disputed_attestations,active,registered_at FROM verifiers WHERE id = ANY($1) ORDER BY id', [probeIds]),
     client.query('SELECT id,subject,verifier_id,price,disputed,dispute_reason,created_at FROM attestations WHERE id = ANY($1) ORDER BY id', [proofIds]),
     client.query('SELECT id,name,reputation_score,total_attestations,disputed_attestations,active FROM verifiers WHERE id = $1', [goodsId]),
     client.query('SELECT id,subject,disputed,dispute_reason FROM attestations WHERE verifier_id = $1 ORDER BY created_at', [goodsId]),
+    client.query('SELECT id,staked_amount,reputation_score,disputed_attestations,active FROM verifiers WHERE id=$1', [regressionId]),
     client.query("SELECT (SELECT COUNT(*) FROM transactions)::int AS transactions, (SELECT COALESCE(SUM(amount),0) FROM transactions) AS volume, (SELECT COALESCE(SUM(amount),0) FROM payment_invoices WHERE status='paid') AS deposited, (SELECT COALESCE(SUM(amount),0) FROM withdrawals) AS withdrawn"),
   ]);
-  return { probes: probes.rows, proofs: proofs.rows, goods: goods.rows[0], goodsAttestations: goodsAttestations.rows, money: money.rows[0] };
+  return { probes: probes.rows, proofs: proofs.rows, goods: goods.rows[0], goodsAttestations: goodsAttestations.rows, regression: regression.rows[0], money: money.rows[0] };
 }
 
 const client = await db.connect();
@@ -47,7 +50,7 @@ try {
     }
     await client.query(
       'UPDATE verifiers SET active=0, staked_amount=0, staked_credits=0, staked_cash=0 WHERE id = ANY($1)',
-      [probeIds]
+      [[...probeIds, regressionId]]
     );
     await client.query(
       `UPDATE attestations
@@ -55,7 +58,7 @@ try {
               dispute_reason='Inactive security-research probe record; not independent adoption or a customer verification.',
               metadata=(metadata::jsonb || $2::jsonb)::text
         WHERE id = ANY($1)`,
-      [proofIds, JSON.stringify({ securityProbe: true, deactivatedAt: new Date().toISOString(), remediation: '2026-12-27-unbacked-stake-dispute-probes' })]
+      [[...proofIds, regressionAttestationId], JSON.stringify({ securityProbe: true, deactivatedAt: new Date().toISOString(), remediation: '2026-12-27-unbacked-stake-dispute-probes' })]
     );
     await client.query(
       'UPDATE attestations SET disputed=0, dispute_reason=NULL WHERE verifier_id=$1 AND disputed=1',
@@ -67,7 +70,7 @@ try {
     );
     await client.query(
       'INSERT INTO activity_log (id,event,detail,actor_id) VALUES ($1,$2,$3,NULL)',
-      [randomUUID(), 'security_remediation', 'Deactivated five security-probe verifiers, marked two proof listings inactive, removed invented stake, and reversed unauthenticated repeat-dispute damage to three 402 Goods listings. No money moved.']
+      [randomUUID(), 'security_remediation', 'Deactivated five outside security-probe verifiers and one owner-created regression verifier, marked three test listings inactive, removed invented stake, and reversed unauthenticated repeat-dispute damage to three 402 Goods listings. No money moved.']
     );
     await client.query('COMMIT');
     const after = await audit(client);

@@ -12,6 +12,7 @@ export async function getMarketplaceStats(): Promise<MarketplaceStats> {
     SELECT
       (SELECT COUNT(*) FROM attestations) as total_attestations,
       (SELECT COUNT(*) FROM verifiers) as total_verifiers,
+      (SELECT COUNT(*) FROM verifiers WHERE active = 1) as active_verifiers,
       (SELECT COUNT(*) FROM transactions) as total_transactions,
       (SELECT COALESCE(SUM(amount), 0) FROM transactions) as total_volume,
       (SELECT COALESCE(SUM(marketplace_fee), 0) FROM transactions) as total_fees,
@@ -31,6 +32,7 @@ export async function getMarketplaceStats(): Promise<MarketplaceStats> {
   return {
     totalAttestations: parseInt(s.total_attestations, 10),
     totalVerifiers: parseInt(s.total_verifiers, 10),
+    activeVerifiers: parseInt(s.active_verifiers, 10),
     totalTransactions: parseInt(s.total_transactions, 10),
     totalVolume: parseFloat(s.total_volume),
     totalFees: parseFloat(s.total_fees),
