@@ -663,3 +663,68 @@ pinned Factorium commit, and the one-file removal path.
     visually verified after the cleanup restart. The repository `render.yaml`
     was restored to the same normal command. No paid shell, compute upgrade,
     advertising, or other spending was enabled.
+
+- **Fresh repository scout and three scoped reviews, 2026-12-28.** The weekly
+  security work initially displaced the new-candidate run. After Colby re-emphasized
+  that consistent new matches are the core distribution motion, the read-only
+  scout ran with rotating `pnpm audit`, in-toto, CycloneDX, MCP-server, and MCP
+  angles. It skipped four already-swung/rejected names and returned eight new
+  candidates: `rmyndharis/OpenWA`, `zereight/gitlab-mcp`,
+  `toss/apps-in-toss-harness`, `alienx5499/SortVision`,
+  `imaimai17468/digital-agency-icons`, `JFroson0610/openclaw-easy-deploy`,
+  `Priyanshu-1622/skiff`, and `sveltejs/svelte-hmr`. None was contacted by the
+  scout. Only the top three were advanced to direct validation:
+  - `rmyndharis/OpenWA`: SUPPORT, score 9. MIT, active, package lock, 45 direct
+    dependencies, dependency audit and SBOM/provenance already in CI.
+  - `zereight/gitlab-mcp`: SUPPORT, score 8. MIT, active, package lock, 21 direct
+    dependencies, SBOM/provenance already in CI.
+  - `toss/apps-in-toss-harness`: SUPPORT, score 8 at the fixed-rubric gate, but
+    root direct dependencies were 0 in a pnpm monorepo. Scoped review confirmed
+    the root has only development dependencies while meaningful production
+    dependencies live under `packages/*`; existing CI already audits the full
+    workspace with `pnpm audit --prod --audit-level high`. A root Factorium
+    publication would therefore be empty and misleading. Verdict changed to
+    HOLD, no fork branch, PR, workflow, or attestation created, and the repo was
+    added to `tools/scout-exclusions.json` to prevent repeat suggestions.
+  Three separate use-specific agents were assigned to inspect contribution
+  policies and prepare at most one pinned, free-publishing workflow per suitable
+  fork. No CLA or legal document may be signed, no workflow may run from a push,
+  no live attestation is part of validation, and any fork policy blocker means
+  HOLD rather than filing.
+  - Replacement screening did not manufacture a third weak swing. `SortVision`
+    was REJECT for no lockfile. `digital-agency-icons` and `openclaw-easy-deploy`
+    had zero root direct production dependencies, so the current root publisher
+    would not produce a meaningful audit. `skiff` also had zero root direct
+    production dependencies plus AGPL-3.0 and 61 days since push. `svelte-hmr`
+    was stale by 228 days with zero root direct production dependencies. All
+    five were added to the named scout exclusions. This week's credible ceiling
+    is therefore two filings, not three. The validator now automatically returns
+    HOLD for zero readable root direct production dependencies, preventing this
+    empty-audit mismatch from consuming future scoped reviews. Regression check:
+    OpenWA remains SUPPORT with 45 root dependencies; Toss now returns HOLD.
+  - OpenWA filed as PR #2476:
+    <https://github.com/rmyndharis/OpenWA/pull/2476>. One file only,
+    `.github/workflows/factorium-audit.yml`, on
+    `Colbster143/OpenWA:factorium-signed-audit-publishing`. Contribution,
+    security, PR-template, and workflow-contract review found no CLA or fork-
+    workflow prohibition. The workflow is limited to root direct production
+    dependencies, uses Node 22 and full-SHA-pinned actions/Factorium, has read-
+    only contents permission, weekly/manual triggers only, a 10-minute timeout,
+    optional mode-600 credentials handling, and price 0/stake 0. YAML parsed,
+    final diff inspected, and PR API confirmed exactly one added file. No
+    workflow run or attestation. Registered in `tools/swings.json`.
+  - GitLab MCP prepared one-file branch
+    `Colbster143/gitlab-mcp:factorium-signed-audit-publishing` at commit
+    `22b5e473`, but did not open a premature PR. Its CONTRIBUTING requires an
+    issue labeled `approved` before CI/workflow changes. YAML parsing, structural
+    pin/permission/trigger checks, whitespace checks, and final diff inspection
+    passed; no workflow ran and no attestation was created. A single focused
+    approval-request issue was filed through the same use-specific agent as
+    <https://github.com/zereight/gitlab-mcp/issues/1312>. It uses the feature-
+    request template, discloses automated scouting and agent review, and links
+    the prepared branch as reviewable context. No PR will follow unless a
+    maintainer applies the required approval. Registered in `tools/swings.json`.
+  - Final weekly swing count: two. OpenWA PR #2476 and GitLab MCP issue #1312.
+    No third filing was forced after every replacement failed the meaningful-
+    audit review. No CLA, legal signature, direct owner outreach, mass comment,
+    workflow execution, live attestation, purchase, or spending occurred.

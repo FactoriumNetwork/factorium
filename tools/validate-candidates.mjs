@@ -82,6 +82,7 @@ async function inspect(fullName) {
       if (depCount >= 5) score += 1;
     }
   } catch { findings.push('package.json unreadable'); }
+  if (depCount === 0) reasons.push('root package.json has no readable direct production dependencies; root publisher would produce an empty audit');
 
   // Policy: some repos refuse workflow changes from forks (OmniRoute, 2026-12-18).
   let forkWorkflowBan = false;
@@ -122,6 +123,7 @@ async function inspect(fullName) {
 
   let verdict = 'HOLD';
   if (reasons.some((r) => r.startsWith('archived') || r.startsWith('disabled') || r.startsWith('stale') || r.startsWith('no lockfile') || r.startsWith('repo policy refuses'))) verdict = 'REJECT';
+  else if (depCount === 0) verdict = 'HOLD';
   else if (score >= 6 && (auditsInCi || provenanceInCi || depReviewInCi)) verdict = 'SUPPORT';
   else if (score >= 4) verdict = 'HOLD';
 
@@ -134,7 +136,8 @@ async function main() {
   lines.push('Rubric: dependency audit already in CI (+3), SBOM/signing/provenance step including attest-build-provenance');
   lines.push('and npm --provenance (+2), dependency-review-action (+1), lockfile (+2), active <30d (+2),');
   lines.push('permissive license (+1), >=5 direct deps (+1); stale/archived/no lockfile = REJECT.');
-  lines.push('SUPPORT needs score >=6 plus one of audit, SBOM/signing/provenance, or dependency-review, and means prepare one scoped fork branch.');
+  lines.push('Zero readable root direct production dependencies = HOLD because the root publisher would produce an empty audit.');
+  lines.push('SUPPORT needs score >=6, a nonempty root production audit, and one of audit, SBOM/signing/provenance, or dependency-review; it means prepare one scoped fork branch.');
   lines.push('Also REJECT when CONTRIBUTING says workflow changes from forks are refused.');
   lines.push('SUPPORT never means auto-contact.');
   lines.push('');

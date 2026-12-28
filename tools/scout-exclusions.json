@@ -11,6 +11,12 @@
     { "repo": "expatfile/next-runtime-env", "reason": "REJECT: rubric failed" },
     { "repo": "kense-labs/nestify", "reason": "REJECT: rubric failed" },
     { "repo": "tianma-if/edgeever", "reason": "REJECT 2026-12-21: no lockfile, no audit step in CI, AGPL-3.0" },
-    { "repo": "XinaTian/MROffice", "reason": "HOLD 2026-12-21: root deps 0, no audit step in CI, AGPL-3.0" }
+    { "repo": "XinaTian/MROffice", "reason": "HOLD 2026-12-21: root deps 0, no audit step in CI, AGPL-3.0" },
+    { "repo": "toss/apps-in-toss-harness", "reason": "HOLD 2026-12-28: root production deps 0; meaningful dependencies are in packages/* and root publisher would misrepresent the pnpm workspace" },
+    { "repo": "alienx5499/SortVision", "reason": "REJECT 2026-12-28: no lockfile on default branch" },
+    { "repo": "imaimai17468/digital-agency-icons", "reason": "HOLD 2026-12-28: root direct production deps 0; no meaningful root audit" },
+    { "repo": "JFroson0610/openclaw-easy-deploy", "reason": "HOLD 2026-12-28: root direct production deps 0; no meaningful root audit" },
+    { "repo": "Priyanshu-1622/skiff", "reason": "HOLD 2026-12-28: root direct production deps 0, AGPL-3.0, stale 61d" },
+    { "repo": "sveltejs/svelte-hmr", "reason": "REJECT 2026-12-28: stale 228d and root direct production deps 0" }
   ]
 }
