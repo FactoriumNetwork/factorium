@@ -3,7 +3,7 @@ services:
     name: factorium
     env: node
     buildCommand: npm run render-build
-    startCommand: node tools/remediate-2026-12-27-probes.mjs --apply; node dist/src/start.js
+    startCommand: node dist/src/start.js
     envVars:
       - key: PORT
         value: "10000"

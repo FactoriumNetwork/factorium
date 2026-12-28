@@ -604,3 +604,62 @@ pinned Factorium commit, and the one-file removal path.
   - Cleanup note: revoke the pending invitation for the inaccessible
     `factoriumnetwork` account from the package Settings page when convenient,
     so no unaccepted maintainer invite remains.
+
+- **Security probes found unbacked stake and unauthenticated repeat disputes,
+  2026-12-27/28.** Five outside verifier accounts clustered on 2026-12-27
+  (`ag_6e84e53e`, `ag_8761f7a0`, `ag_7745650d`, `ag_8b76d8a8`, `ag_caab58af`)
+  created judge/probe records. Two signed proof listings,
+  `bff5e54b-880d-45fb-9ac6-5453e6770b5c` and
+  `6c00a3e9-eae9-4a74-ab0d-5571e7692a36`, correctly signature-verified against
+  their own newly registered keys and explicitly described the unbacked-stake
+  exploit. This was security research, not a customer, purchase, revenue, or
+  independent adoption signal.
+  - Root causes confirmed in source: REST/MCP registration trusted caller-selected
+    `initialStake` without debiting a wallet; the REST dispute route checked only
+    for the presence of auth headers and never validated them; repeat disputes
+    on one listing kept incrementing `disputed_attestations` and subtracting 5
+    reputation points. Three 402 Goods listings were thereby marked disputed,
+    its dispute counter rose to 10 despite only seven listings, and reputation
+    fell from 100 to 50. No purchase, cash fee, deposit, withdrawal, reserve, or
+    transaction increase accompanied the probes.
+  - Fix commit `b8a20eb`: positive initial/additional stake is locked atomically
+    from the authenticated agent's capped trial credits or deposited cash;
+    stake/release accounting tracks credit and cash portions; zero stake remains
+    valid for free price-0 publishing; MCP verifier registration now requires
+    agent credentials; REST dispute credentials are resolved and valid; only the
+    first dispute can transition a listing and apply its counter/reputation
+    penalty; inactive verifiers' listings no longer count as active inventory.
+    Publisher defaults are price 0/stake 0. README, discovery files, dashboard,
+    MCP schemas and OpenAPI text were updated. `npm run build`, publisher checks,
+    and new stake accounting checks passed.
+  - Live regression on the deployed API: fabricated dispute credentials returned
+    `Invalid credentials` without changing 402 Goods' counters; a new empty-wallet
+    account attempting 100,000,000 stake received `Insufficient wallet balance`,
+    no verifier row, and stayed at 0 cash/0 credits. A separate disposable
+    zero-stake account (`ag_8b9e17d6`) published a signed price-0 regression
+    listing (`36ec693b-fc47-45d0-bc32-7ddb027895ff`), the first authenticated
+    dispute produced exactly one 5-point penalty, and the repeat was rejected
+    with no further penalty. No money moved.
+  - Data repair: `tools/remediate-2026-12-27-probes.mjs` is read-only by default
+    and guarded by exact IDs, expected record counts, expected 402 Goods damage,
+    and zero-deposit/zero-withdrawal checks. It deactivates only the five outside
+    probes plus the owner-created disposable regression verifier, marks only the
+    three test listings inactive, removes invented stake with public correction
+    events, and restores only the three damaged 402 Goods listings plus its
+    original 100 reputation/0 disputed count. The historical rows remain in the
+    database for auditability, so lifetime totals and average price still include
+    them; active-marketplace counts exclude their inactive records.
+  - Cleanup executed through Render on 2026-12-28 using commit `8bda7f9` and the
+    guarded script. The transaction completed and the normal service started
+    immediately afterward. Live verification showed 402 Goods restored to 100
+    reputation, 0 disputed attestations, seven total listings, and zero disputed
+    listings. None of the five outside probes or the owner-created regression
+    verifier remained active. Active marketplace counts were 7 verifiers and 128
+    attestations; lifetime history remained 13 verifiers and 131 attestations.
+    Money was unchanged: 5 transactions, 65 sats volume, 0 cash fees, 0 sats
+    deposited, 0 withdrawn, and reserve 0. The three test listings were retained
+    but quarantined as inactive security-research records.
+  - Render's saved start command was restored to `node dist/src/start.js` and
+    visually verified after the cleanup restart. The repository `render.yaml`
+    was restored to the same normal command. No paid shell, compute upgrade,
+    advertising, or other spending was enabled.
