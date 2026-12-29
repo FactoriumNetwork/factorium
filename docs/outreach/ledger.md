@@ -728,3 +728,19 @@ pinned Factorium commit, and the one-file removal path.
     No third filing was forced after every replacement failed the meaningful-
     audit review. No CLA, legal signature, direct owner outreach, mass comment,
     workflow execution, live attestation, purchase, or spending occurred.
+  - Maintainer outcomes, 2026-12-28/29: both closed without adoption. OpenWA's
+    owner said `scripts/check-audit.mjs` already covers root, dashboard, SDK, and
+    transitive dependencies on every PR and main; a weekly root-direct-only
+    record added no operator value and added third-party CI trust/maintenance.
+    He welcomed only a concrete gap report for that audit gate. GitLab MCP's
+    owner passed as not planned because Dependabot, CodeQL, and OpenSSF
+    Scorecard already cover their needs and they minimize third-party CI attack
+    and maintenance surface. Brief acknowledgements were posted without arguing
+    or re-filing: OpenWA comment 8187157591 and GitLab MCP comment 8187157589.
+    Both are marked answered in `tools/swing-notes.json`.
+  - Strategic lesson: an existing audit checkbox is not enough. A candidate must
+    have a meaningful root production scope and a credible reason for agents,
+    not just the maintainer, to benefit from a reusable public record. Two good
+    technical matches independently rejected the scheduled third-party CI trust
+    and maintenance cost. Future proposals must address that cost directly and
+    avoid claiming maintainer value where their existing gate is broader.

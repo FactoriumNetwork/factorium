@@ -17,5 +17,13 @@
   "goodnight000/api-anything#382": {
     "note": "Closed 2026-12-22 by maintainer @goodnight000: passes on a weekly job that builds and runs a publisher from another project and asks for a new repository secret, for a paid attestation service the project does not use. The two failed check suites are mechanical: the PR was closed before the maintainer approved fork workflow runs, so no jobs ran and no tests failed. No reply needed, no re-file.",
     "noReply": true
+  },
+  "rmyndharis/OpenWA#2476": {
+    "note": "Closed by maintainer 2026-12-28: existing check-audit covers root, dashboard, SDK and transitive packages on every PR and main, so weekly root-direct-only publishing added no operator value and added third-party CI trust/maintenance. Acknowledged without re-filing 2026-12-29: https://github.com/rmyndharis/OpenWA/pull/2476#issuecomment-8187157591 . Only a concrete gap in scripts/check-audit.mjs would warrant a new focused issue.",
+    "noReply": true
+  },
+  "zereight/gitlab-mcp#1312": {
+    "note": "Closed not planned 2026-12-29: Dependabot, CodeQL and OpenSSF Scorecard already cover their needs and they minimize third-party CI attack/maintenance surface. Acknowledged without opening a PR 2026-12-29: https://github.com/zereight/gitlab-mcp/issues/1312#issuecomment-8187157589 .",
+    "noReply": true
   }
 }
