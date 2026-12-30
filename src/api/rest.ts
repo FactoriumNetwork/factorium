@@ -42,6 +42,9 @@ import {
   buildMcpCheckIndex, buildMcpCheckPackageJson,
   findMcpCheckPackage, mcpCheckPackagePath,
 } from '../dashboard/mcp-check.js';
+import {
+  loadPlatformCompatSnapshot, renderPlatformCompatPage, findPlatformCompatReceipts,
+} from '../dashboard/platform-compat.js';
 import { getOrCreateMCPServer, createMCPHttpTransport, createAndConnectMCPTransport } from '../mcp/server.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
@@ -491,8 +494,10 @@ export function createAPI(): express.Express {
       });
       return;
     }
+    const compat = loadPlatformCompatSnapshot();
+    const compatReceipts = findPlatformCompatReceipts(compat, pkg.name, pkg.version);
     res.setHeader('Cache-Control', 'public, max-age=300');
-    res.json(buildMcpCheckPackageJson(snapshot, pkg));
+    res.json(buildMcpCheckPackageJson(snapshot, pkg, compatReceipts));
   });
 
   app.get('/mcp-check/npm/:slug', (req, res) => {
@@ -506,7 +511,24 @@ export function createAPI(): express.Express {
       res.status(404).send(renderMcpCheckNotFoundPage(slug));
       return;
     }
-    res.send(renderMcpCheckPackagePage(snapshot, pkg));
+    const compat = loadPlatformCompatSnapshot();
+    const receipts = findPlatformCompatReceipts(compat, pkg.name, pkg.version);
+    res.send(renderMcpCheckPackagePage(snapshot, pkg, receipts));
+  });
+
+  app.get('/platform-compat', (_req, res) => {
+    const snapshot = loadPlatformCompatSnapshot();
+    if (!snapshot) { res.status(503).type('text/plain').send('Platform Compatibility Receipts snapshot is unavailable.'); return; }
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.send(renderPlatformCompatPage(snapshot));
+  });
+
+  app.get('/platform-compat.json', (_req, res) => {
+    const snapshot = loadPlatformCompatSnapshot();
+    if (!snapshot) { res.status(503).json({ error: 'Platform Compatibility Receipts snapshot is unavailable.' }); return; }
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.json(snapshot);
   });
 
   app.get('/mcp-check/badge.svg', (req, res) => {
@@ -618,6 +640,7 @@ export function createAPI(): express.Express {
 
   app.get('/sitemap.xml', (_req, res) => {
     const snapshot = loadMcpCheckSnapshot();
+    const compat = loadPlatformCompatSnapshot();
     const snapshotPages = snapshot
       ? snapshot.packages.map((p) => ({
         loc: `https://factorium.network${mcpCheckPackagePath(p)}`,
@@ -634,6 +657,8 @@ export function createAPI(): express.Express {
       { loc: 'https://factorium.network/mcp-check/npm', priority: '0.9', lastmod: snapshot?.snapshotDate },
       { loc: 'https://factorium.network/mcp-check/index.json', priority: '0.6', lastmod: snapshot?.snapshotDate },
       ...snapshotPages,
+      { loc: 'https://factorium.network/platform-compat', priority: '0.9', lastmod: compat?.probeDate || undefined },
+      { loc: 'https://factorium.network/platform-compat.json', priority: '0.7', lastmod: compat?.probeDate || undefined },
       { loc: 'https://factorium.network/terms', priority: '0.3' },
       { loc: 'https://factorium.network/privacy', priority: '0.3' },
       { loc: 'https://factorium.network/llms.txt', priority: '0.9' },

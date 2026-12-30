@@ -17,6 +17,8 @@ MCP Supply Chain Check: https://factorium.network/mcp-check
 MCP Supply Chain Check JSON: https://factorium.network/mcp-check.json
 MCP Supply Chain Check package pages: https://factorium.network/mcp-check/npm
 MCP Supply Chain Check index JSON: https://factorium.network/mcp-check/index.json
+Platform Compatibility Receipts: https://factorium.network/platform-compat
+Platform Compatibility Receipts JSON: https://factorium.network/platform-compat.json
 Source: https://github.com/FactoriumNetwork/factorium
 Install (TypeScript client): npm install github:FactoriumNetwork/factorium (npm registry copy factorium-protocol is stale at 1.0.7)
 MCP Registry: io.github.FactoriumNetwork/factorium
@@ -83,6 +85,22 @@ SLSA provenance, install scripts, maintainers/license, the signed code-audit att
 (price 0), and links to verify the signature. This is public registry data, not a security
 audit or certification. Corrections and maintainer context requests go through GitHub
 issues on the Factorium repo.
+
+## Platform Compatibility Receipts (public reference data)
+
+Point-in-time signed observations of whether an exact npm package version
+installs and starts its CLI or MCP stdio interface on a named OS, architecture,
+and Node version. Probes run on disposable GitHub-hosted runners with no
+secrets, install lifecycle scripts disabled, and bounded timeouts.
+Page: https://factorium.network/platform-compat
+JSON: https://factorium.network/platform-compat.json
+Each receipt names the exact package@version, platform and Node version, probe
+date, install/CLI/MCP results with commands and bounded output snippets, coverage
+limits, and links to its signed Factorium custom attestation (price 0). Matching
+MCP package pages at /mcp-check/npm/<slug> also list these receipts when they
+exist. Receipts are factual observations, not security audits, certifications,
+endorsements, or guarantees of universal compatibility; do not infer safety or
+untested-platform support from them.
 
 ## Economics & trust
 

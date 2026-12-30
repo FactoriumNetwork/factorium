@@ -1,5 +1,9 @@
 import fs from 'fs';
 import path from 'path';
+import {
+  renderPlatformCompatPackageSection,
+  type PlatformCompatReceipt,
+} from './platform-compat.js';
 
 /**
  * MCP Supply Chain Check: public page, JSON loader, and SVG badge.
@@ -444,6 +448,7 @@ footer a{color:#58a6ff}
   <div class="actions">
     <a class="btn-primary" href="/mcp-check.json">Download JSON</a>
     <a class="btn-secondary" href="/mcp-check/npm">All package pages</a>
+    <a class="btn-secondary" href="/platform-compat">Platform compatibility receipts</a>
     <a class="btn-secondary" href="/mcp-check/index.json">Index JSON</a>
     <a class="btn-secondary" href="#methodology">Methodology</a>
     <a class="btn-secondary" href="#badges">Embed a badge</a>
@@ -766,7 +771,11 @@ function jsonLdScript(obj: unknown): string {
   return `<script type="application/ld+json">\n${JSON.stringify(obj).replace(/<\//g, '<\\/')}\n</script>`;
 }
 
-export function renderMcpCheckPackagePage(snapshot: McpCheckSnapshot, pkg: McpCheckPackage): string {
+export function renderMcpCheckPackagePage(
+  snapshot: McpCheckSnapshot,
+  pkg: McpCheckPackage,
+  compatReceipts: PlatformCompatReceipt[] = [],
+): string {
   const exact = pkg.advisories?.exactVersion;
   const exactCount = exact?.count ?? 0;
   const dep = pkg.dependencyAudit;
@@ -1003,6 +1012,8 @@ ${jsonLdScript(faqJsonLd)}
     <h2>Signed Factorium attestation</h2>
     ${attestationHtml}
 
+    ${renderPlatformCompatPackageSection(pkg.name, pkg.version, compatReceipts)}
+
     <h2>Claim or correct this package</h2>
     <p>Maintainers and others can add context or correct a field by opening a prefilled GitHub issue with a public source URL. Corrections are reviewed for the next snapshot; claim is not an endorsement.</p>
     <div class="actions">
@@ -1205,7 +1216,11 @@ export function buildMcpCheckIndex(snapshot: McpCheckSnapshot): Record<string, u
   };
 }
 
-export function buildMcpCheckPackageJson(snapshot: McpCheckSnapshot, pkg: McpCheckPackage): Record<string, unknown> {
+export function buildMcpCheckPackageJson(
+  snapshot: McpCheckSnapshot,
+  pkg: McpCheckPackage,
+  compatReceipts: PlatformCompatReceipt[] = [],
+): Record<string, unknown> {
   const pagePath = mcpCheckPackagePath(pkg);
   return {
     schema: 'factorium-mcp-check-package/v1',
@@ -1220,5 +1235,25 @@ export function buildMcpCheckPackageJson(snapshot: McpCheckSnapshot, pkg: McpChe
       ? { id: snapshot.verifier.id, name: snapshot.verifier.name, page: snapshot.verifier.page || `https://factorium.network/verifiers/${snapshot.verifier.id}` }
       : null,
     package: pkg,
+    platformCompat: compatReceipts.length ? {
+      page: 'https://factorium.network/platform-compat',
+      json: 'https://factorium.network/platform-compat.json',
+      note: 'Point-in-time platform probes; not a security audit or certification.',
+      receipts: compatReceipts.map((r) => ({
+        id: r.id,
+        subject: r.subject,
+        environment: {
+          platformId: r.environment.platformId,
+          nodeVersion: r.environment.nodeVersion,
+          nodeMajor: r.environment.nodeMajor,
+          hosting: r.environment.hosting,
+        },
+        observedAt: r.observation.observedAt,
+        checks: r.checks,
+        attestation: r.attestation
+          ? { id: r.attestation.id, url: r.attestation.url, verifyUrl: r.attestation.verifyUrl, signatureVerified: r.attestation.signatureVerified }
+          : null,
+      })),
+    } : null,
   };
 }

@@ -218,6 +218,26 @@ It is public registry data, not a security audit or certification.
 - Repo tools: `tools/mcp-check.mjs` (collect + publish), `content/mcp-check.json` snapshot
 - Corrections/claims: GitHub issues linked from each row
 
+## Platform Compatibility Receipts
+
+Bounded point-in-time probes of exact npm package versions on disposable
+GitHub-hosted runners. For a small manifest of MCP packages, the probe checks
+clean `npm install --ignore-scripts` in a fresh temp directory, declared Node
+engine range, optional CLI invocation, and optional MCP stdio
+`initialize`/`tools/list` handshake on Windows and Linux with Node 22 and 24.
+Results are merged from uploaded runner artifacts and published as signed
+Factorium `custom` attestations (price 0) by a separate platform verifier.
+
+Receipts are factual observations, not security audits, certifications,
+endorsements, or guarantees of compatibility with other platforms or devices.
+
+- Page: https://factorium.network/platform-compat
+- JSON: https://factorium.network/platform-compat.json
+- Matching MCP package pages list receipts inline and in package JSON
+- Manifest: `tools/platform-compat-targets.json`; snapshot: `content/platform-compat.json`
+- Runner workflow: `.github/workflows/platform-compat-probe.yml` (manual, read-only, no secrets)
+- Repo tool: `tools/platform-compat.mjs` (`matrix`, `probe`, `merge`, `publish`, `summary`)
+
 ## Distribution Channels
 
 | Channel | Status | URL |
@@ -231,6 +251,7 @@ It is public registry data, not a security audit or certification.
 | llms.txt (for LLMs/agents) | Available | `/llms.txt`, `/llms-full.txt` |
 | MCP check package pages | Available | `/mcp-check/npm` (+ `/mcp-check/npm/<slug>` and `<slug>.json`) |
 | MCP check index JSON | Available | `/mcp-check/index.json` |
+| Platform Compatibility Receipts | Available | `/platform-compat` (+ `/platform-compat.json`) |
 | A2A Agent Card | Available | `/.well-known/agent.json` |
 | OpenAPI Spec | Available | `/openapi.json` |
 | LangChain Tool | Available | `tools/langchain.ts` |

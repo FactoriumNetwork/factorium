@@ -98,6 +98,21 @@ async function main() {
   } catch (e) { row('discovery', 'package index/sitemap check', 'FAIL', e.message); }
 
   try {
+    const pc = await get(`${BASE}/platform-compat.json`);
+    const page = await get(`${BASE}/platform-compat`);
+    const receipts = pc.json?.receipts || [];
+    const published = receipts.filter((r) => r.attestation?.id).length;
+    const firstAtt = receipts.find((r) => r.attestation?.id)?.attestation;
+    let sigOk = null;
+    if (firstAtt) {
+      const v = await get(`${BASE}/attestations/${firstAtt.id}/verify`);
+      sigOk = v.json?.signatureValid === true;
+    }
+    row('discovery', 'platform compatibility receipts page + JSON reachable', pc.ok && page.ok && receipts.length > 0 ? 'PASS' : 'WARN', `receipts=${receipts.length} published=${published} json=${pc.status} html=${page.status}`);
+    row('trust', 'platform compatibility receipt signature spot-check', firstAtt ? (sigOk ? 'PASS' : 'WARN') : 'WARN', firstAtt ? `${firstAtt.id} signatureValid=${sigOk}` : 'no published receipt found');
+  } catch (e) { row('discovery', 'platform compatibility check', 'FAIL', e.message); }
+
+  try {
     const card = await get(`${BASE}/.well-known/agent.json`);
     row('discovery', 'agent card version current', card.json?.version === repoVersion ? 'PASS' : 'WARN', `card=${card.json?.version} repo=${repoVersion}; skills=${(card.json?.skills || []).length}`);
   } catch (e) { row('discovery', 'GET /.well-known/agent.json', 'FAIL', e.message); }

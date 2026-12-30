@@ -15,6 +15,8 @@ MCP Supply Chain Check: https://factorium.network/mcp-check
 MCP Supply Chain Check JSON: https://factorium.network/mcp-check.json
 MCP Supply Chain Check package pages: https://factorium.network/mcp-check/npm
 MCP Supply Chain Check index JSON: https://factorium.network/mcp-check/index.json
+Platform Compatibility Receipts: https://factorium.network/platform-compat
+Platform Compatibility Receipts JSON: https://factorium.network/platform-compat.json
 
 ## Authentication
 
@@ -103,6 +105,7 @@ deepfake-detection | code-audit | fact-check | custom
   GET /mcp-check/npm/{slug}      per-package HTML page: facts, advisories, dependency-tree audit,
                                  provenance, install scripts, signed attestation + verify links
   GET /mcp-check/npm/{slug}.json per-package JSON: snapshot metadata + verifier + full package record
+                                 plus `platformCompat` receipts when available
                                  ({slug} is the lowercase slug; "@scope/name" -> "scope-name";
                                  the index JSON maps exact package names to slugs)
   GET /mcp-check/badge.svg       SVG badge; query ?package=<npm package name>
@@ -114,6 +117,27 @@ GET /attestations/{id}/verify; the raw result is GET /attestations/{id}.
 The check reports public registry facts for a snapshot date. It is not a
 security audit, certification, or endorsement. Corrections and maintainer
 claims/context are handled via GitHub issues linked from the page.
+
+## Platform Compatibility Receipts
+
+  GET /platform-compat         public HTML page: point-in-time observations of
+                               exact npm package versions on named OS images and
+                               Node versions (Windows/Linux x64, Node 22/24),
+                               with install/CLI/MCP check results and signed
+                               attestation links
+  GET /platform-compat.json    full snapshot JSON: methodology, scope, summary,
+                               and one receipt per package/platform/Node run
+
+Each receipt has a signed Factorium `custom` attestation (price 0) with subject
+`platform-compat:npm:{package}@{version}:{platform}:node{major}`. Receipts
+record clean `npm install` with lifecycle scripts disabled, CLI output when a
+CLI probe exists, and an MCP stdio initialize/notifications/initialized/tools/list
+handshake when the target has an MCP probe. They only cover the exact package
+version, runner image, and Node version shown. They are not a security audit,
+certification, endorsement, or guarantee of compatibility with any other
+platform, device, or runtime. Factorium operates the probe and publishes these
+as platform-published reference data, not an independent third-party audit.
+Matching `/mcp-check/npm/{slug}` package pages list these receipts when present.
 
 ## Economics
 
