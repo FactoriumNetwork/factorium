@@ -47,6 +47,8 @@ const defaultUrls = [
   `${BASE}/mcp-check/npm`,
   `${BASE}/mcp-check/index.json`,
   ...snapshotPackageUrls,
+  `${BASE}/platform-compat`,
+  `${BASE}/platform-compat.json`,
   `${BASE}/dashboard`,
 ];
 const urlList = process.argv.slice(2).length ? process.argv.slice(2) : defaultUrls;
