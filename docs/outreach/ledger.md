@@ -774,3 +774,103 @@ pinned Factorium commit, and the one-file removal path.
     activity is real, but it also means fewer repositories already doing CI
     audit/provenance work. Localization expands discovery modestly; it does not
     solve the need for a less intrusive, clearly useful agent-facing offer.
+
+- **Platform Compatibility Receipts pilot, 2026-12-30.** Started the bounded
+  independent observation experiment after the OpenWA and GitLab MCP closes
+  showed maintainers reject added scheduled third-party CI trust. Design:
+  probe exact npm package versions on disposable GitHub-hosted runners, publish
+  free signed records through the existing `custom` attestation system, and
+  measure outside reuse before building anything larger. No maintainer
+  participation, fork, PR, issue, CI change, or owner outreach was involved.
+  - Code and workflow commits: `3f1b2dc` (manifest, probe/merge/publish tool,
+    manual workflow), `5c48486` (site page/JSON routes, package-page sections,
+    sitemap, llms files, weekly visibility checks), `b88e408` (IndexNow URL
+    set), `e2aa325` (first snapshot, exact-artifact integrity, MCP command and
+    retest metadata, live deployment). Initial manifest:
+    `tools/platform-compat-targets.json`; tool: `tools/platform-compat.mjs`;
+    workflow: `.github/workflows/platform-compat-probe.yml`;
+    snapshot: `content/platform-compat.json`.
+  - Isolation: `workflow_dispatch` only, top-level and job `contents: read`,
+    `actions/checkout@v5` with `persist-credentials: false`, no repository
+    secrets, Node 22/24 via `actions/setup-node@v4`, 12-minute job timeout,
+    artifacts retained 14 days. Package code ran only on ephemeral hosted
+    runners, never on the owner's Windows machine. Probe uses a fresh temp
+    workspace/home/npm cache, an empty npmrc, a minimal allowlisted child
+    environment, bounded timeouts, and `npm install <pkg>@<version>
+    --ignore-scripts --no-audit --no-fund --package-lock=false --save-exact`.
+    Install lifecycle scripts were not executed. MCP probes spawn the bin with
+    stdio pipes and send `initialize`, `notifications/initialized`, and
+    `tools/list`; stdout/stderr snippets are bounded and hashed, and ephemeral
+    runner temp paths are normalized to `<probe-temp>`.
+  - Run: workflow run
+    <https://github.com/FactoriumNetwork/factorium/actions/runs/52823305207>
+    completed all 12 matrix jobs (3 package versions x Linux x64/Windows x64 x
+    Node 22/24). The first dispatch (`52821600172`) remained queued about 10
+    minutes and was cancelled before redispatch; the completed run itself
+    waited roughly 4 hours for hosted-runner capacity. Keep this workflow
+    manual and sparse; do not schedule it weekly.
+  - Observed results (probe date 2026-12-30; Linux runner image `ubuntu26`,
+    Windows runner image `win25-vs2026`; Node 22.24.0/npm 10.9.9 and Node
+    24.24.0/npm 11.21.3):
+    - `@playwright/mcp@0.0.88` (engine `>=20`): 4/4 install OK, 4/4 CLI
+      `playwright-mcp --help` exit 0, 4/4 MCP handshake OK with protocol
+      `2025-06-18`, serverInfo `Playwright 1.67.0-alpha-2026-12-17`, 25 tools.
+      No issues observed.
+    - `@modelcontextprotocol/server-filesystem@2.6.0` (engine `>=24`): 4/4
+      install OK with lifecycle scripts disabled and 4/4 MCP handshake OK
+      (server `secure-filesystem-server` 2.6.0, protocol `2025-06-18`, 18
+      tools). On both Linux and Windows with Node 22, npm emitted `EBADENGINE`
+      and the declared engine range was not satisfied, even though the server
+      still started and answered `tools/list`; those two receipts are flagged
+      `issues-observed`, not silent passes. Both Node 24 receipts passed all
+      attempted probes.
+    - `@modelcontextprotocol/server-sequential-thinking@2.2.2` (engine `>=24`):
+      4/4 install OK and 4/4 MCP handshake OK (server
+      `sequential-thinking-server` 2.2.2, protocol `2025-06-18`, 1 tool
+      `sequentialthinking`). Both Node 22 receipts show the same declared
+      engine mismatch plus successful handshake; both Node 24 receipts passed.
+    - Totals: 12/12 installs OK, 12/12 MCP handshakes OK, 4/4 attempted CLI
+      checks OK, 4 observations with issues (all engine-range mismatches on
+      Node 22), 0 timeouts, 0 missing packaged bins, 0 install-script failures.
+      Exact tarball URLs, SHA-512 integrity, and sha1 shasums were recorded
+      from the npm registry for all three target versions.
+  - Publication: new zero-stake verifier `ag_fda02062` ("Factorium Platform
+    Compatibility Check", endpoint `https://factorium.network/platform-compat`)
+    was created through ordinary signup and published 12 signed `custom`
+    attestations at price 0 (confidence 1, 30-day expiry through 2027-01-29).
+    Credentials are in gitignored `verifiers/.platform-compat/credentials.json`.
+    All 12 live `/attestations/<id>/verify` checks returned
+    `signatureValid: true`. Each result names exact package/version/tarball,
+    OS/architecture, Node/npm versions, runner environment type, commands,
+    observed results, coverage limits, expiry, and required retests. Metadata
+    marks `notSecurityCertification: true` and
+    `platformPublishedReferenceData: true`. The ordinary signup used one trial
+    pool slot; live `/stats` now shows the capped spend-only trial pool at
+    25/25 exhausted. No cash or credits were spent by this experiment.
+  - Live verification after deploy (`e2aa325`): `/platform-compat` returns 200
+    with 12 receipt rows and signed links; `/platform-compat.json` returns 200
+    with schema `factorium-platform-compat/v1`, 12 receipts, 12 published
+    attestations, and no raw runner temp paths; the three matching package
+    pages (`/mcp-check/npm/playwright-mcp`,
+    `/mcp-check/npm/modelcontextprotocol-server-filesystem`,
+    `/mcp-check/npm/modelcontextprotocol-server-sequential-thinking`) return
+    200 and show 4 receipts each; their package JSON returns `platformCompat`
+    with 4 verified attestations each; sitemap has 114 URLs including both new
+    routes; `/llms.txt` and `/llms-full.txt` carry the new endpoints; IndexNow
+    accepted the new page, JSON, and three package URLs (HTTP 200). Live stats:
+    144 total attestations (141 active), 14 verifiers (8 active), 5
+    transactions, 65 sats lifetime volume, 6.5 credit fees, 0 cash fees,
+    reserve 0. All validation criteria are unchanged: platform-published
+    receipts are self-published reference data and do not count as independent
+    outside use, maintainer adoption, or real money.
+  - Scope limits and stop rule: receipts cover only exact package version,
+    runner image, OS/architecture, and Node version; they do not test install
+    lifecycle scripts, real browser/device/network tool execution, source code
+    or security, physical mobile devices/emulators/app-store builds, or other
+    platforms. They are not safety, certification, endorsement, or universal
+    compatibility claims. No paid verification offer, pricing change, mobile
+    lab, new attestation type, scheduled probe job, or broad pipeline was
+    added. Next action only if outside agents query or reuse these records:
+    inspect query/demand signals first. Otherwise refresh or add targets
+    manually only after expiry (2027-01-29) or when a concrete package/version
+    question appears.
