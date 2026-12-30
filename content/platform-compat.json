@@ -1,0 +1,2373 @@
+{
+  "schema": "factorium-platform-compat/v1",
+  "generatedAt": "2026-12-30T23:44:04.514Z",
+  "probeDate": "2026-12-30",
+  "disclaimer": "Point-in-time compatibility observations on disposable hosted runners. Not a security audit, certification, endorsement, or guarantee that a package works everywhere. Install lifecycle scripts were disabled in this probe.",
+  "scope": {
+    "install": "npm install <package>@<exact version> --ignore-scripts --no-audit --no-fund --package-lock=false in a fresh temporary directory",
+    "cli": "Run the package bin from the installed package with recorded arguments and a timeout",
+    "mcp": "Spawn the installed bin locally and perform MCP stdio initialize + notifications/initialized + tools/list with a timeout",
+    "noCredentials": true,
+    "expiryDays": 30,
+    "requiredRetests": [
+      "Retest after 30 days (receipt expiry).",
+      "Retest when the package dependency resolutions change.",
+      "Retest on a different runner image, Node major, or Node patch version.",
+      "A different OS, architecture, or runtime requires its own receipt."
+    ],
+    "artifactIntegrity": "Tarball URL, SHA-512 integrity, and sha1 shasum are recorded from the npm registry for each exact target version.",
+    "notTested": [
+      "Real browser/device/network tool execution",
+      "Install scripts",
+      "Security review",
+      "Other OS images, architectures, or Node majors"
+    ]
+  },
+  "artifacts": {
+    "playwright-mcp": {
+      "registry": "npm",
+      "package": "@playwright/mcp",
+      "version": "0.0.88",
+      "tarball": "https://registry.npmjs.org/@playwright/mcp/-/mcp-0.0.88.tgz",
+      "integrity": "sha512-NvUihuqaANa3zfMz3wS5NmbqfgH+ZPEYOkdydz6fIeQaKXgzIZrxEE9tSjUl3JPeuLVwbo0s5LLPWPEDGjz3qQ==",
+      "shasum": "c4ab7ed0a9c3c3e06b70399d2937ce0154069db6",
+      "resolvedAt": "2026-12-30T23:44:04.165Z"
+    },
+    "server-filesystem": {
+      "registry": "npm",
+      "package": "@modelcontextprotocol/server-filesystem",
+      "version": "2.6.0",
+      "tarball": "https://registry.npmjs.org/@modelcontextprotocol/server-filesystem/-/server-filesystem-2.6.0.tgz",
+      "integrity": "sha512-F3+4O9CY/jEehp3k6vhmi//tD7/ZQ5WafKpfLfeoxS7MgwXpZR/uPqhLckaapy7Sbb0wGwwRPGy1rlIwHed8Fg==",
+      "shasum": "4b4b211147ce551ffb2aefae3d7cd39623b131fd",
+      "resolvedAt": "2026-12-30T23:44:04.345Z"
+    },
+    "server-sequential-thinking": {
+      "registry": "npm",
+      "package": "@modelcontextprotocol/server-sequential-thinking",
+      "version": "2.2.2",
+      "tarball": "https://registry.npmjs.org/@modelcontextprotocol/server-sequential-thinking/-/server-sequential-thinking-2.2.2.tgz",
+      "integrity": "sha512-FcVD6RQVKQ0Pn80eb4Ju/5jxFVW4nRoa9OXT5RXht2EurhOlAauHkFi6v14/DPyFSqJWxA9Mv2kRCIOaoz7wOg==",
+      "shasum": "6434ba70b902ef4fb0786209546a72a2ad1acbc8",
+      "resolvedAt": "2026-12-30T23:44:04.513Z"
+    }
+  },
+  "verifier": {
+    "id": "ag_fda02062",
+    "name": "Factorium Platform Compatibility Check",
+    "endpoint": "https://factorium.network/platform-compat",
+    "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAnmgPC4qT4a4Fm91HwYXqdLi/uIuBqPfxr3JSStL/VDI=\n-----END PUBLIC KEY-----\n",
+    "page": "https://factorium.network/verifiers/ag_fda02062"
+  },
+  "publishedAt": "2026-12-30T23:44:21.771Z",
+  "summary": {
+    "totalReceipts": 12,
+    "packages": 3,
+    "environments": 4,
+    "installsOk": 12,
+    "issuesObserved": 4,
+    "cliPassed": 4,
+    "cliAttempted": 4,
+    "mcpPassed": 12,
+    "mcpAttempted": 12,
+    "attestationsPublished": 12
+  },
+  "receipts": [
+    {
+      "id": "playwright-mcp-linux-x64-node22",
+      "subject": "platform-compat:npm:@playwright/mcp@0.0.88:linux-x64:node22",
+      "target": {
+        "id": "playwright-mcp",
+        "package": "@playwright/mcp",
+        "version": "0.0.88"
+      },
+      "artifact": {
+        "registry": "npm",
+        "package": "@playwright/mcp",
+        "version": "0.0.88",
+        "tarball": "https://registry.npmjs.org/@playwright/mcp/-/mcp-0.0.88.tgz",
+        "integrity": "sha512-NvUihuqaANa3zfMz3wS5NmbqfgH+ZPEYOkdydz6fIeQaKXgzIZrxEE9tSjUl3JPeuLVwbo0s5LLPWPEDGjz3qQ==",
+        "shasum": "c4ab7ed0a9c3c3e06b70399d2937ce0154069db6",
+        "resolvedAt": "2026-12-30T23:44:04.165Z"
+      },
+      "environment": {
+        "platformId": "linux-x64",
+        "os": "linux",
+        "osRelease": "7.0.0-1024-azure",
+        "arch": "x64",
+        "nodeVersion": "22.24.0",
+        "nodeMajor": 22,
+        "npmVersion": "10.9.9",
+        "hosting": "github-hosted-ephemeral-runner",
+        "runnerOs": "Linux",
+        "runnerImage": "ubuntu26",
+        "ci": "true"
+      },
+      "checks": {
+        "installOk": true,
+        "installedVersion": "0.0.88",
+        "declaredEngine": ">=20",
+        "engineSatisfied": true,
+        "cli": {
+          "attempted": true,
+          "ok": true,
+          "exitCode": 0,
+          "timedOut": false
+        },
+        "mcp": {
+          "attempted": true,
+          "ok": true,
+          "timedOut": false,
+          "protocolVersion": "2025-06-18",
+          "serverName": "Playwright",
+          "serverVersion": "1.67.0-alpha-2026-12-17",
+          "toolCount": 25,
+          "error": null
+        },
+        "overall": "passed-tested-probes"
+      },
+      "validityDays": 30,
+      "expiresAt": "2027-01-29T23:44:17.605Z",
+      "observation": {
+        "schema": "factorium-platform-compat-observation/v1",
+        "observedAt": "2026-12-30T23:41:07.596Z",
+        "target": {
+          "id": "playwright-mcp",
+          "package": "@playwright/mcp",
+          "version": "0.0.88"
+        },
+        "environment": {
+          "platformId": "linux-x64",
+          "os": "linux",
+          "osRelease": "7.0.0-1024-azure",
+          "arch": "x64",
+          "nodeVersion": "22.24.0",
+          "nodeMajor": 22,
+          "npmVersion": "10.9.9",
+          "hosting": "github-hosted-ephemeral-runner",
+          "runnerOs": "Linux",
+          "runnerImage": "ubuntu26",
+          "ci": "true"
+        },
+        "installation": {
+          "spec": "@playwright/mcp@0.0.88",
+          "command": "npm install @playwright/mcp@0.0.88 --ignore-scripts --no-audit --no-fund --package-lock=false --save-exact",
+          "ignoreScripts": true,
+          "ok": true,
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "durationMs": 1348,
+          "installedVersion": "0.0.88",
+          "versionMatches": true,
+          "declaredEngines": {
+            "node": ">=20"
+          },
+          "engineSatisfied": true,
+          "declaredInstallScripts": [],
+          "stdoutBytes": 24,
+          "stderrBytes": 0,
+          "stdoutSha256": "f9ad4f2993c8acab1f54b352b6bd5a4a9ef08f85c585cc105e1bfd94af66e729",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdoutSnippet": "added 3 packages in 1s",
+          "stderrSnippet": ""
+        },
+        "cli": {
+          "attempted": true,
+          "binName": "playwright-mcp",
+          "command": "/opt/hostedtoolcache/node/22.24.0/x64/bin/node",
+          "args": [
+            "<probe-temp>/work/node_modules/@playwright/mcp/cli.js",
+            "--help"
+          ],
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "durationMs": 246,
+          "ok": true,
+          "stdoutBytes": 14260,
+          "stderrBytes": 0,
+          "stdoutSha256": "4a37546915f99c5c9fe11fb61628d7e08cbf326e8e9f5c181eed3896ee322bad",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdoutSnippet": "Usage: Playwright MCP [options]\n\nOptions:\n  -V, --version                         output the version number\n  --allowed-hosts <hosts...>            comma-separated list of hosts this\n                                        server is allowed to serve from.\n                                        Defaults to localhost, loopback IPs and\n                                        the host passed via --host; other hosts\n                                        must be listed explicitly. Pass '*' to\n                                        disable the host check.\n  --allowed-origins <origins>           semicolon-separated list of TRUSTED\n                                        origins to allow the browser to request.\n                                        Default is to allow all.\n                                        Important: *does not* serve as a\n                                        security boundary and *does not* affect\n                                        redirects.\n  --allow-unrestricted-file-access      allow access to files outside of the\n                                        workspace roots. Also allows\n                                        unrestricted access to file:// URLs. By\n                                        default access to file system is\n                                        restricted to workspace root directories\n                                        (or cwd if no roots are configured)\n                                        only, and navigatio",
+          "stderrSnippet": ""
+        },
+        "mcp": {
+          "attempted": true,
+          "ok": true,
+          "timedOut": false,
+          "durationMs": 270,
+          "protocolVersion": "2025-06-18",
+          "serverInfo": {
+            "name": "Playwright",
+            "version": "1.67.0-alpha-2026-12-17"
+          },
+          "capabilities": {
+            "tools": {
+              "listChanged": true
+            }
+          },
+          "toolCount": 25,
+          "toolNames": [
+            "browser_click",
+            "browser_close",
+            "browser_console_messages",
+            "browser_drag",
+            "browser_drop",
+            "browser_emulate_media",
+            "browser_evaluate",
+            "browser_file_upload",
+            "browser_fill_form",
+            "browser_find",
+            "browser_handle_dialog",
+            "browser_hover",
+            "browser_navigate",
+            "browser_navigate_back",
+            "browser_network_request",
+            "browser_network_requests",
+            "browser_press_key",
+            "browser_resize",
+            "browser_run_code_unsafe",
+            "browser_select_option",
+            "browser_snapshot",
+            "browser_tabs",
+            "browser_take_screenshot",
+            "browser_type",
+            "browser_wait_for"
+          ],
+          "toolSchemaHash": "373a20b6d7e072b68a4affc78d3d4699495d0d2d8b16388666f9cc61368ac317",
+          "stderrBytes": 0,
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSnippet": "",
+          "command": "node",
+          "args": [
+            "<probe-temp>/work/node_modules/@playwright/mcp/cli.js"
+          ]
+        },
+        "coverage": {
+          "tested": [
+            "Clean npm install of the exact package version with --ignore-scripts",
+            "CLI invocation with the recorded arguments",
+            "MCP stdio initialize and tools/list handshake"
+          ],
+          "notTested": [
+            "Security, malware, supply-chain, or source-code review",
+            "Real browser, device, network, or credential-dependent tool calls",
+            "Install lifecycle scripts (npm install ran with --ignore-scripts)",
+            "Operating systems, architectures, or Node majors other than this observation",
+            "Physical mobile devices, emulators, app-store builds, or signing flows"
+          ],
+          "expiryDays": 30,
+          "requiredRetests": [
+            "Retest after 30 days (receipt expiry).",
+            "Retest when the package dependency resolutions change.",
+            "Retest on a different runner image, Node major, or Node patch version.",
+            "A different OS, architecture, or runtime requires its own receipt."
+          ]
+        },
+        "limitations": [
+          "One point-in-time observation on one ephemeral runner image.",
+          "Not a security audit, certification, endorsement, or guarantee of compatibility.",
+          "A successful MCP initialize/tools/list handshake only proves the server started and advertised tools at that moment.",
+          "Package behavior may change with newer dependency resolutions even when the package version is unchanged.",
+          "Receipt expires after 30 days; retest is required after that, when dependency resolutions change, or on a different runner image, Node version, OS, or architecture."
+        ],
+        "scope": "Exact npm package version probe on a disposable hosted runner. Not a security certification."
+      },
+      "attestation": {
+        "id": "d088d1dc-f56b-432a-9b76-607e54b2d29b",
+        "verifierId": "ag_fda02062",
+        "subject": "platform-compat:npm:@playwright/mcp@0.0.88:linux-x64:node22",
+        "type": "custom",
+        "price": 0,
+        "confidence": 1,
+        "resultSummary": "Platform compatibility receipt for @playwright/mcp@0.0.88 on linux-x64, Node 22.24.0; install OK with --ignore-scripts; CLI OK; MCP handshake OK (25 tools); Not a security certification.",
+        "url": "https://factorium.network/attestations/d088d1dc-f56b-432a-9b76-607e54b2d29b",
+        "verifyUrl": "https://factorium.network/attestations/d088d1dc-f56b-432a-9b76-607e54b2d29b/verify",
+        "signatureVerified": true,
+        "createdAt": "2026-12-30T23:44:17.605Z",
+        "refreshedAt": null,
+        "expiresAt": "2027-01-29T23:44:17.605Z"
+      }
+    },
+    {
+      "id": "playwright-mcp-linux-x64-node24",
+      "subject": "platform-compat:npm:@playwright/mcp@0.0.88:linux-x64:node24",
+      "target": {
+        "id": "playwright-mcp",
+        "package": "@playwright/mcp",
+        "version": "0.0.88"
+      },
+      "artifact": {
+        "registry": "npm",
+        "package": "@playwright/mcp",
+        "version": "0.0.88",
+        "tarball": "https://registry.npmjs.org/@playwright/mcp/-/mcp-0.0.88.tgz",
+        "integrity": "sha512-NvUihuqaANa3zfMz3wS5NmbqfgH+ZPEYOkdydz6fIeQaKXgzIZrxEE9tSjUl3JPeuLVwbo0s5LLPWPEDGjz3qQ==",
+        "shasum": "c4ab7ed0a9c3c3e06b70399d2937ce0154069db6",
+        "resolvedAt": "2026-12-30T23:44:04.165Z"
+      },
+      "environment": {
+        "platformId": "linux-x64",
+        "os": "linux",
+        "osRelease": "7.0.0-1024-azure",
+        "arch": "x64",
+        "nodeVersion": "24.24.0",
+        "nodeMajor": 24,
+        "npmVersion": "11.21.3",
+        "hosting": "github-hosted-ephemeral-runner",
+        "runnerOs": "Linux",
+        "runnerImage": "ubuntu26",
+        "ci": "true"
+      },
+      "checks": {
+        "installOk": true,
+        "installedVersion": "0.0.88",
+        "declaredEngine": ">=20",
+        "engineSatisfied": true,
+        "cli": {
+          "attempted": true,
+          "ok": true,
+          "exitCode": 0,
+          "timedOut": false
+        },
+        "mcp": {
+          "attempted": true,
+          "ok": true,
+          "timedOut": false,
+          "protocolVersion": "2025-06-18",
+          "serverName": "Playwright",
+          "serverVersion": "1.67.0-alpha-2026-12-17",
+          "toolCount": 25,
+          "error": null
+        },
+        "overall": "passed-tested-probes"
+      },
+      "validityDays": 30,
+      "expiresAt": "2027-01-29T23:44:17.945Z",
+      "observation": {
+        "schema": "factorium-platform-compat-observation/v1",
+        "observedAt": "2026-12-30T23:41:06.363Z",
+        "target": {
+          "id": "playwright-mcp",
+          "package": "@playwright/mcp",
+          "version": "0.0.88"
+        },
+        "environment": {
+          "platformId": "linux-x64",
+          "os": "linux",
+          "osRelease": "7.0.0-1024-azure",
+          "arch": "x64",
+          "nodeVersion": "24.24.0",
+          "nodeMajor": 24,
+          "npmVersion": "11.21.3",
+          "hosting": "github-hosted-ephemeral-runner",
+          "runnerOs": "Linux",
+          "runnerImage": "ubuntu26",
+          "ci": "true"
+        },
+        "installation": {
+          "spec": "@playwright/mcp@0.0.88",
+          "command": "npm install @playwright/mcp@0.0.88 --ignore-scripts --no-audit --no-fund --package-lock=false --save-exact",
+          "ignoreScripts": true,
+          "ok": true,
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "durationMs": 1082,
+          "installedVersion": "0.0.88",
+          "versionMatches": true,
+          "declaredEngines": {
+            "node": ">=20"
+          },
+          "engineSatisfied": true,
+          "declaredInstallScripts": [],
+          "stdoutBytes": 24,
+          "stderrBytes": 0,
+          "stdoutSha256": "f9ad4f2993c8acab1f54b352b6bd5a4a9ef08f85c585cc105e1bfd94af66e729",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdoutSnippet": "added 3 packages in 1s",
+          "stderrSnippet": ""
+        },
+        "cli": {
+          "attempted": true,
+          "binName": "playwright-mcp",
+          "command": "/opt/hostedtoolcache/node/24.24.0/x64/bin/node",
+          "args": [
+            "<probe-temp>/work/node_modules/@playwright/mcp/cli.js",
+            "--help"
+          ],
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "durationMs": 238,
+          "ok": true,
+          "stdoutBytes": 14260,
+          "stderrBytes": 0,
+          "stdoutSha256": "4a37546915f99c5c9fe11fb61628d7e08cbf326e8e9f5c181eed3896ee322bad",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdoutSnippet": "Usage: Playwright MCP [options]\n\nOptions:\n  -V, --version                         output the version number\n  --allowed-hosts <hosts...>            comma-separated list of hosts this\n                                        server is allowed to serve from.\n                                        Defaults to localhost, loopback IPs and\n                                        the host passed via --host; other hosts\n                                        must be listed explicitly. Pass '*' to\n                                        disable the host check.\n  --allowed-origins <origins>           semicolon-separated list of TRUSTED\n                                        origins to allow the browser to request.\n                                        Default is to allow all.\n                                        Important: *does not* serve as a\n                                        security boundary and *does not* affect\n                                        redirects.\n  --allow-unrestricted-file-access      allow access to files outside of the\n                                        workspace roots. Also allows\n                                        unrestricted access to file:// URLs. By\n                                        default access to file system is\n                                        restricted to workspace root directories\n                                        (or cwd if no roots are configured)\n                                        only, and navigatio",
+          "stderrSnippet": ""
+        },
+        "mcp": {
+          "attempted": true,
+          "ok": true,
+          "timedOut": false,
+          "durationMs": 206,
+          "protocolVersion": "2025-06-18",
+          "serverInfo": {
+            "name": "Playwright",
+            "version": "1.67.0-alpha-2026-12-17"
+          },
+          "capabilities": {
+            "tools": {
+              "listChanged": true
+            }
+          },
+          "toolCount": 25,
+          "toolNames": [
+            "browser_click",
+            "browser_close",
+            "browser_console_messages",
+            "browser_drag",
+            "browser_drop",
+            "browser_emulate_media",
+            "browser_evaluate",
+            "browser_file_upload",
+            "browser_fill_form",
+            "browser_find",
+            "browser_handle_dialog",
+            "browser_hover",
+            "browser_navigate",
+            "browser_navigate_back",
+            "browser_network_request",
+            "browser_network_requests",
+            "browser_press_key",
+            "browser_resize",
+            "browser_run_code_unsafe",
+            "browser_select_option",
+            "browser_snapshot",
+            "browser_tabs",
+            "browser_take_screenshot",
+            "browser_type",
+            "browser_wait_for"
+          ],
+          "toolSchemaHash": "373a20b6d7e072b68a4affc78d3d4699495d0d2d8b16388666f9cc61368ac317",
+          "stderrBytes": 0,
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSnippet": "",
+          "command": "node",
+          "args": [
+            "<probe-temp>/work/node_modules/@playwright/mcp/cli.js"
+          ]
+        },
+        "coverage": {
+          "tested": [
+            "Clean npm install of the exact package version with --ignore-scripts",
+            "CLI invocation with the recorded arguments",
+            "MCP stdio initialize and tools/list handshake"
+          ],
+          "notTested": [
+            "Security, malware, supply-chain, or source-code review",
+            "Real browser, device, network, or credential-dependent tool calls",
+            "Install lifecycle scripts (npm install ran with --ignore-scripts)",
+            "Operating systems, architectures, or Node majors other than this observation",
+            "Physical mobile devices, emulators, app-store builds, or signing flows"
+          ],
+          "expiryDays": 30,
+          "requiredRetests": [
+            "Retest after 30 days (receipt expiry).",
+            "Retest when the package dependency resolutions change.",
+            "Retest on a different runner image, Node major, or Node patch version.",
+            "A different OS, architecture, or runtime requires its own receipt."
+          ]
+        },
+        "limitations": [
+          "One point-in-time observation on one ephemeral runner image.",
+          "Not a security audit, certification, endorsement, or guarantee of compatibility.",
+          "A successful MCP initialize/tools/list handshake only proves the server started and advertised tools at that moment.",
+          "Package behavior may change with newer dependency resolutions even when the package version is unchanged.",
+          "Receipt expires after 30 days; retest is required after that, when dependency resolutions change, or on a different runner image, Node version, OS, or architecture."
+        ],
+        "scope": "Exact npm package version probe on a disposable hosted runner. Not a security certification."
+      },
+      "attestation": {
+        "id": "88750a06-10e8-460b-9c98-962936cb2efa",
+        "verifierId": "ag_fda02062",
+        "subject": "platform-compat:npm:@playwright/mcp@0.0.88:linux-x64:node24",
+        "type": "custom",
+        "price": 0,
+        "confidence": 1,
+        "resultSummary": "Platform compatibility receipt for @playwright/mcp@0.0.88 on linux-x64, Node 24.24.0; install OK with --ignore-scripts; CLI OK; MCP handshake OK (25 tools); Not a security certification.",
+        "url": "https://factorium.network/attestations/88750a06-10e8-460b-9c98-962936cb2efa",
+        "verifyUrl": "https://factorium.network/attestations/88750a06-10e8-460b-9c98-962936cb2efa/verify",
+        "signatureVerified": true,
+        "createdAt": "2026-12-30T23:44:17.945Z",
+        "refreshedAt": null,
+        "expiresAt": "2027-01-29T23:44:17.945Z"
+      }
+    },
+    {
+      "id": "playwright-mcp-windows-x64-node22",
+      "subject": "platform-compat:npm:@playwright/mcp@0.0.88:windows-x64:node22",
+      "target": {
+        "id": "playwright-mcp",
+        "package": "@playwright/mcp",
+        "version": "0.0.88"
+      },
+      "artifact": {
+        "registry": "npm",
+        "package": "@playwright/mcp",
+        "version": "0.0.88",
+        "tarball": "https://registry.npmjs.org/@playwright/mcp/-/mcp-0.0.88.tgz",
+        "integrity": "sha512-NvUihuqaANa3zfMz3wS5NmbqfgH+ZPEYOkdydz6fIeQaKXgzIZrxEE9tSjUl3JPeuLVwbo0s5LLPWPEDGjz3qQ==",
+        "shasum": "c4ab7ed0a9c3c3e06b70399d2937ce0154069db6",
+        "resolvedAt": "2026-12-30T23:44:04.165Z"
+      },
+      "environment": {
+        "platformId": "windows-x64",
+        "os": "win32",
+        "osRelease": "10.0.26100",
+        "arch": "x64",
+        "nodeVersion": "22.24.0",
+        "nodeMajor": 22,
+        "npmVersion": "10.9.9",
+        "hosting": "github-hosted-ephemeral-runner",
+        "runnerOs": "Windows",
+        "runnerImage": "win25-vs2026",
+        "ci": "true"
+      },
+      "checks": {
+        "installOk": true,
+        "installedVersion": "0.0.88",
+        "declaredEngine": ">=20",
+        "engineSatisfied": true,
+        "cli": {
+          "attempted": true,
+          "ok": true,
+          "exitCode": 0,
+          "timedOut": false
+        },
+        "mcp": {
+          "attempted": true,
+          "ok": true,
+          "timedOut": false,
+          "protocolVersion": "2025-06-18",
+          "serverName": "Playwright",
+          "serverVersion": "1.67.0-alpha-2026-12-17",
+          "toolCount": 25,
+          "error": null
+        },
+        "overall": "passed-tested-probes"
+      },
+      "validityDays": 30,
+      "expiresAt": "2027-01-29T23:44:18.275Z",
+      "observation": {
+        "schema": "factorium-platform-compat-observation/v1",
+        "observedAt": "2026-12-30T23:41:20.876Z",
+        "target": {
+          "id": "playwright-mcp",
+          "package": "@playwright/mcp",
+          "version": "0.0.88"
+        },
+        "environment": {
+          "platformId": "windows-x64",
+          "os": "win32",
+          "osRelease": "10.0.26100",
+          "arch": "x64",
+          "nodeVersion": "22.24.0",
+          "nodeMajor": 22,
+          "npmVersion": "10.9.9",
+          "hosting": "github-hosted-ephemeral-runner",
+          "runnerOs": "Windows",
+          "runnerImage": "win25-vs2026",
+          "ci": "true"
+        },
+        "installation": {
+          "spec": "@playwright/mcp@0.0.88",
+          "command": "npm install @playwright/mcp@0.0.88 --ignore-scripts --no-audit --no-fund --package-lock=false --save-exact",
+          "ignoreScripts": true,
+          "ok": true,
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "durationMs": 6781,
+          "installedVersion": "0.0.88",
+          "versionMatches": true,
+          "declaredEngines": {
+            "node": ">=20"
+          },
+          "engineSatisfied": true,
+          "declaredInstallScripts": [],
+          "stdoutBytes": 24,
+          "stderrBytes": 0,
+          "stdoutSha256": "b7fbf371f36dbae39f3810e55a6aa2b8774dfffcba675a8db5fac1b929a4b013",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdoutSnippet": "added 3 packages in 6s",
+          "stderrSnippet": ""
+        },
+        "cli": {
+          "attempted": true,
+          "binName": "playwright-mcp",
+          "command": "C:\\hostedtoolcache\\windows\\node\\22.24.0\\x64\\node.exe",
+          "args": [
+            "<probe-temp>\\work\\node_modules\\@playwright\\mcp\\cli.js",
+            "--help"
+          ],
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "durationMs": 685,
+          "ok": true,
+          "stdoutBytes": 14260,
+          "stderrBytes": 0,
+          "stdoutSha256": "4a37546915f99c5c9fe11fb61628d7e08cbf326e8e9f5c181eed3896ee322bad",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdoutSnippet": "Usage: Playwright MCP [options]\n\nOptions:\n  -V, --version                         output the version number\n  --allowed-hosts <hosts...>            comma-separated list of hosts this\n                                        server is allowed to serve from.\n                                        Defaults to localhost, loopback IPs and\n                                        the host passed via --host; other hosts\n                                        must be listed explicitly. Pass '*' to\n                                        disable the host check.\n  --allowed-origins <origins>           semicolon-separated list of TRUSTED\n                                        origins to allow the browser to request.\n                                        Default is to allow all.\n                                        Important: *does not* serve as a\n                                        security boundary and *does not* affect\n                                        redirects.\n  --allow-unrestricted-file-access      allow access to files outside of the\n                                        workspace roots. Also allows\n                                        unrestricted access to file:// URLs. By\n                                        default access to file system is\n                                        restricted to workspace root directories\n                                        (or cwd if no roots are configured)\n                                        only, and navigatio",
+          "stderrSnippet": ""
+        },
+        "mcp": {
+          "attempted": true,
+          "ok": true,
+          "timedOut": false,
+          "durationMs": 451,
+          "protocolVersion": "2025-06-18",
+          "serverInfo": {
+            "name": "Playwright",
+            "version": "1.67.0-alpha-2026-12-17"
+          },
+          "capabilities": {
+            "tools": {
+              "listChanged": true
+            }
+          },
+          "toolCount": 25,
+          "toolNames": [
+            "browser_click",
+            "browser_close",
+            "browser_console_messages",
+            "browser_drag",
+            "browser_drop",
+            "browser_emulate_media",
+            "browser_evaluate",
+            "browser_file_upload",
+            "browser_fill_form",
+            "browser_find",
+            "browser_handle_dialog",
+            "browser_hover",
+            "browser_navigate",
+            "browser_navigate_back",
+            "browser_network_request",
+            "browser_network_requests",
+            "browser_press_key",
+            "browser_resize",
+            "browser_run_code_unsafe",
+            "browser_select_option",
+            "browser_snapshot",
+            "browser_tabs",
+            "browser_take_screenshot",
+            "browser_type",
+            "browser_wait_for"
+          ],
+          "toolSchemaHash": "373a20b6d7e072b68a4affc78d3d4699495d0d2d8b16388666f9cc61368ac317",
+          "stderrBytes": 0,
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSnippet": "",
+          "command": "node",
+          "args": [
+            "<probe-temp>\\work\\node_modules\\@playwright\\mcp\\cli.js"
+          ]
+        },
+        "coverage": {
+          "tested": [
+            "Clean npm install of the exact package version with --ignore-scripts",
+            "CLI invocation with the recorded arguments",
+            "MCP stdio initialize and tools/list handshake"
+          ],
+          "notTested": [
+            "Security, malware, supply-chain, or source-code review",
+            "Real browser, device, network, or credential-dependent tool calls",
+            "Install lifecycle scripts (npm install ran with --ignore-scripts)",
+            "Operating systems, architectures, or Node majors other than this observation",
+            "Physical mobile devices, emulators, app-store builds, or signing flows"
+          ],
+          "expiryDays": 30,
+          "requiredRetests": [
+            "Retest after 30 days (receipt expiry).",
+            "Retest when the package dependency resolutions change.",
+            "Retest on a different runner image, Node major, or Node patch version.",
+            "A different OS, architecture, or runtime requires its own receipt."
+          ]
+        },
+        "limitations": [
+          "One point-in-time observation on one ephemeral runner image.",
+          "Not a security audit, certification, endorsement, or guarantee of compatibility.",
+          "A successful MCP initialize/tools/list handshake only proves the server started and advertised tools at that moment.",
+          "Package behavior may change with newer dependency resolutions even when the package version is unchanged.",
+          "Receipt expires after 30 days; retest is required after that, when dependency resolutions change, or on a different runner image, Node version, OS, or architecture."
+        ],
+        "scope": "Exact npm package version probe on a disposable hosted runner. Not a security certification."
+      },
+      "attestation": {
+        "id": "03d68f73-f402-4a62-9363-d5b0394d180f",
+        "verifierId": "ag_fda02062",
+        "subject": "platform-compat:npm:@playwright/mcp@0.0.88:windows-x64:node22",
+        "type": "custom",
+        "price": 0,
+        "confidence": 1,
+        "resultSummary": "Platform compatibility receipt for @playwright/mcp@0.0.88 on windows-x64, Node 22.24.0; install OK with --ignore-scripts; CLI OK; MCP handshake OK (25 tools); Not a security certification.",
+        "url": "https://factorium.network/attestations/03d68f73-f402-4a62-9363-d5b0394d180f",
+        "verifyUrl": "https://factorium.network/attestations/03d68f73-f402-4a62-9363-d5b0394d180f/verify",
+        "signatureVerified": true,
+        "createdAt": "2026-12-30T23:44:18.275Z",
+        "refreshedAt": null,
+        "expiresAt": "2027-01-29T23:44:18.275Z"
+      }
+    },
+    {
+      "id": "playwright-mcp-windows-x64-node24",
+      "subject": "platform-compat:npm:@playwright/mcp@0.0.88:windows-x64:node24",
+      "target": {
+        "id": "playwright-mcp",
+        "package": "@playwright/mcp",
+        "version": "0.0.88"
+      },
+      "artifact": {
+        "registry": "npm",
+        "package": "@playwright/mcp",
+        "version": "0.0.88",
+        "tarball": "https://registry.npmjs.org/@playwright/mcp/-/mcp-0.0.88.tgz",
+        "integrity": "sha512-NvUihuqaANa3zfMz3wS5NmbqfgH+ZPEYOkdydz6fIeQaKXgzIZrxEE9tSjUl3JPeuLVwbo0s5LLPWPEDGjz3qQ==",
+        "shasum": "c4ab7ed0a9c3c3e06b70399d2937ce0154069db6",
+        "resolvedAt": "2026-12-30T23:44:04.165Z"
+      },
+      "environment": {
+        "platformId": "windows-x64",
+        "os": "win32",
+        "osRelease": "10.0.26100",
+        "arch": "x64",
+        "nodeVersion": "24.24.0",
+        "nodeMajor": 24,
+        "npmVersion": "11.21.3",
+        "hosting": "github-hosted-ephemeral-runner",
+        "runnerOs": "Windows",
+        "runnerImage": "win25-vs2026",
+        "ci": "true"
+      },
+      "checks": {
+        "installOk": true,
+        "installedVersion": "0.0.88",
+        "declaredEngine": ">=20",
+        "engineSatisfied": true,
+        "cli": {
+          "attempted": true,
+          "ok": true,
+          "exitCode": 0,
+          "timedOut": false
+        },
+        "mcp": {
+          "attempted": true,
+          "ok": true,
+          "timedOut": false,
+          "protocolVersion": "2025-06-18",
+          "serverName": "Playwright",
+          "serverVersion": "1.67.0-alpha-2026-12-17",
+          "toolCount": 25,
+          "error": null
+        },
+        "overall": "passed-tested-probes"
+      },
+      "validityDays": 30,
+      "expiresAt": "2027-01-29T23:44:18.592Z",
+      "observation": {
+        "schema": "factorium-platform-compat-observation/v1",
+        "observedAt": "2026-12-30T23:41:35.592Z",
+        "target": {
+          "id": "playwright-mcp",
+          "package": "@playwright/mcp",
+          "version": "0.0.88"
+        },
+        "environment": {
+          "platformId": "windows-x64",
+          "os": "win32",
+          "osRelease": "10.0.26100",
+          "arch": "x64",
+          "nodeVersion": "24.24.0",
+          "nodeMajor": 24,
+          "npmVersion": "11.21.3",
+          "hosting": "github-hosted-ephemeral-runner",
+          "runnerOs": "Windows",
+          "runnerImage": "win25-vs2026",
+          "ci": "true"
+        },
+        "installation": {
+          "spec": "@playwright/mcp@0.0.88",
+          "command": "npm install @playwright/mcp@0.0.88 --ignore-scripts --no-audit --no-fund --package-lock=false --save-exact",
+          "ignoreScripts": true,
+          "ok": true,
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "durationMs": 18248,
+          "installedVersion": "0.0.88",
+          "versionMatches": true,
+          "declaredEngines": {
+            "node": ">=20"
+          },
+          "engineSatisfied": true,
+          "declaredInstallScripts": [],
+          "stdoutBytes": 25,
+          "stderrBytes": 0,
+          "stdoutSha256": "475882c04079087c986fa09f06b05b8e018e51ac512be6920c7f076446745a9f",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdoutSnippet": "added 3 packages in 17s",
+          "stderrSnippet": ""
+        },
+        "cli": {
+          "attempted": true,
+          "binName": "playwright-mcp",
+          "command": "C:\\hostedtoolcache\\windows\\node\\24.24.0\\x64\\node.exe",
+          "args": [
+            "<probe-temp>\\work\\node_modules\\@playwright\\mcp\\cli.js",
+            "--help"
+          ],
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "durationMs": 315,
+          "ok": true,
+          "stdoutBytes": 14260,
+          "stderrBytes": 0,
+          "stdoutSha256": "4a37546915f99c5c9fe11fb61628d7e08cbf326e8e9f5c181eed3896ee322bad",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdoutSnippet": "Usage: Playwright MCP [options]\n\nOptions:\n  -V, --version                         output the version number\n  --allowed-hosts <hosts...>            comma-separated list of hosts this\n                                        server is allowed to serve from.\n                                        Defaults to localhost, loopback IPs and\n                                        the host passed via --host; other hosts\n                                        must be listed explicitly. Pass '*' to\n                                        disable the host check.\n  --allowed-origins <origins>           semicolon-separated list of TRUSTED\n                                        origins to allow the browser to request.\n                                        Default is to allow all.\n                                        Important: *does not* serve as a\n                                        security boundary and *does not* affect\n                                        redirects.\n  --allow-unrestricted-file-access      allow access to files outside of the\n                                        workspace roots. Also allows\n                                        unrestricted access to file:// URLs. By\n                                        default access to file system is\n                                        restricted to workspace root directories\n                                        (or cwd if no roots are configured)\n                                        only, and navigatio",
+          "stderrSnippet": ""
+        },
+        "mcp": {
+          "attempted": true,
+          "ok": true,
+          "timedOut": false,
+          "durationMs": 338,
+          "protocolVersion": "2025-06-18",
+          "serverInfo": {
+            "name": "Playwright",
+            "version": "1.67.0-alpha-2026-12-17"
+          },
+          "capabilities": {
+            "tools": {
+              "listChanged": true
+            }
+          },
+          "toolCount": 25,
+          "toolNames": [
+            "browser_click",
+            "browser_close",
+            "browser_console_messages",
+            "browser_drag",
+            "browser_drop",
+            "browser_emulate_media",
+            "browser_evaluate",
+            "browser_file_upload",
+            "browser_fill_form",
+            "browser_find",
+            "browser_handle_dialog",
+            "browser_hover",
+            "browser_navigate",
+            "browser_navigate_back",
+            "browser_network_request",
+            "browser_network_requests",
+            "browser_press_key",
+            "browser_resize",
+            "browser_run_code_unsafe",
+            "browser_select_option",
+            "browser_snapshot",
+            "browser_tabs",
+            "browser_take_screenshot",
+            "browser_type",
+            "browser_wait_for"
+          ],
+          "toolSchemaHash": "373a20b6d7e072b68a4affc78d3d4699495d0d2d8b16388666f9cc61368ac317",
+          "stderrBytes": 0,
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSnippet": "",
+          "command": "node",
+          "args": [
+            "<probe-temp>\\work\\node_modules\\@playwright\\mcp\\cli.js"
+          ]
+        },
+        "coverage": {
+          "tested": [
+            "Clean npm install of the exact package version with --ignore-scripts",
+            "CLI invocation with the recorded arguments",
+            "MCP stdio initialize and tools/list handshake"
+          ],
+          "notTested": [
+            "Security, malware, supply-chain, or source-code review",
+            "Real browser, device, network, or credential-dependent tool calls",
+            "Install lifecycle scripts (npm install ran with --ignore-scripts)",
+            "Operating systems, architectures, or Node majors other than this observation",
+            "Physical mobile devices, emulators, app-store builds, or signing flows"
+          ],
+          "expiryDays": 30,
+          "requiredRetests": [
+            "Retest after 30 days (receipt expiry).",
+            "Retest when the package dependency resolutions change.",
+            "Retest on a different runner image, Node major, or Node patch version.",
+            "A different OS, architecture, or runtime requires its own receipt."
+          ]
+        },
+        "limitations": [
+          "One point-in-time observation on one ephemeral runner image.",
+          "Not a security audit, certification, endorsement, or guarantee of compatibility.",
+          "A successful MCP initialize/tools/list handshake only proves the server started and advertised tools at that moment.",
+          "Package behavior may change with newer dependency resolutions even when the package version is unchanged.",
+          "Receipt expires after 30 days; retest is required after that, when dependency resolutions change, or on a different runner image, Node version, OS, or architecture."
+        ],
+        "scope": "Exact npm package version probe on a disposable hosted runner. Not a security certification."
+      },
+      "attestation": {
+        "id": "686192ab-b6ec-42a8-ac5c-c480f8c83eb7",
+        "verifierId": "ag_fda02062",
+        "subject": "platform-compat:npm:@playwright/mcp@0.0.88:windows-x64:node24",
+        "type": "custom",
+        "price": 0,
+        "confidence": 1,
+        "resultSummary": "Platform compatibility receipt for @playwright/mcp@0.0.88 on windows-x64, Node 24.24.0; install OK with --ignore-scripts; CLI OK; MCP handshake OK (25 tools); Not a security certification.",
+        "url": "https://factorium.network/attestations/686192ab-b6ec-42a8-ac5c-c480f8c83eb7",
+        "verifyUrl": "https://factorium.network/attestations/686192ab-b6ec-42a8-ac5c-c480f8c83eb7/verify",
+        "signatureVerified": true,
+        "createdAt": "2026-12-30T23:44:18.592Z",
+        "refreshedAt": null,
+        "expiresAt": "2027-01-29T23:44:18.592Z"
+      }
+    },
+    {
+      "id": "server-filesystem-linux-x64-node22",
+      "subject": "platform-compat:npm:@modelcontextprotocol/server-filesystem@2.6.0:linux-x64:node22",
+      "target": {
+        "id": "server-filesystem",
+        "package": "@modelcontextprotocol/server-filesystem",
+        "version": "2.6.0"
+      },
+      "artifact": {
+        "registry": "npm",
+        "package": "@modelcontextprotocol/server-filesystem",
+        "version": "2.6.0",
+        "tarball": "https://registry.npmjs.org/@modelcontextprotocol/server-filesystem/-/server-filesystem-2.6.0.tgz",
+        "integrity": "sha512-F3+4O9CY/jEehp3k6vhmi//tD7/ZQ5WafKpfLfeoxS7MgwXpZR/uPqhLckaapy7Sbb0wGwwRPGy1rlIwHed8Fg==",
+        "shasum": "4b4b211147ce551ffb2aefae3d7cd39623b131fd",
+        "resolvedAt": "2026-12-30T23:44:04.345Z"
+      },
+      "environment": {
+        "platformId": "linux-x64",
+        "os": "linux",
+        "osRelease": "7.0.0-1024-azure",
+        "arch": "x64",
+        "nodeVersion": "22.24.0",
+        "nodeMajor": 22,
+        "npmVersion": "10.9.9",
+        "hosting": "github-hosted-ephemeral-runner",
+        "runnerOs": "Linux",
+        "runnerImage": "ubuntu26",
+        "ci": "true"
+      },
+      "checks": {
+        "installOk": true,
+        "installedVersion": "2.6.0",
+        "declaredEngine": ">=24",
+        "engineSatisfied": false,
+        "cli": null,
+        "mcp": {
+          "attempted": true,
+          "ok": true,
+          "timedOut": false,
+          "protocolVersion": "2025-06-18",
+          "serverName": "secure-filesystem-server",
+          "serverVersion": "2.6.0",
+          "toolCount": 18,
+          "error": null
+        },
+        "overall": "issues-observed"
+      },
+      "validityDays": 30,
+      "expiresAt": "2027-01-29T23:44:18.908Z",
+      "observation": {
+        "schema": "factorium-platform-compat-observation/v1",
+        "observedAt": "2026-12-30T23:41:06.092Z",
+        "target": {
+          "id": "server-filesystem",
+          "package": "@modelcontextprotocol/server-filesystem",
+          "version": "2.6.0"
+        },
+        "environment": {
+          "platformId": "linux-x64",
+          "os": "linux",
+          "osRelease": "7.0.0-1024-azure",
+          "arch": "x64",
+          "nodeVersion": "22.24.0",
+          "nodeMajor": 22,
+          "npmVersion": "10.9.9",
+          "hosting": "github-hosted-ephemeral-runner",
+          "runnerOs": "Linux",
+          "runnerImage": "ubuntu26",
+          "ci": "true"
+        },
+        "installation": {
+          "spec": "@modelcontextprotocol/server-filesystem@2.6.0",
+          "command": "npm install @modelcontextprotocol/server-filesystem@2.6.0 --ignore-scripts --no-audit --no-fund --package-lock=false --save-exact",
+          "ignoreScripts": true,
+          "ok": true,
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "durationMs": 1332,
+          "installedVersion": "2.6.0",
+          "versionMatches": true,
+          "declaredEngines": {
+            "node": ">=24"
+          },
+          "engineSatisfied": false,
+          "declaredInstallScripts": [],
+          "stdoutBytes": 25,
+          "stderrBytes": 260,
+          "stdoutSha256": "a0b182ff1565da1c67c3e1691188dbb56c763945ccf9518737494285cefa50e1",
+          "stderrSha256": "c3e943592e0bb8e25d13e05aa340abef1e4551e1d51d1e553a79eb951ab2860d",
+          "stdoutSnippet": "added 13 packages in 1s",
+          "stderrSnippet": "npm warn EBADENGINE Unsupported engine {\nnpm warn EBADENGINE   package: '@modelcontextprotocol/server-filesystem@2.6.0',\nnpm warn EBADENGINE   required: { node: '>=24' },\nnpm warn EBADENGINE   current: { node: 'v22.24.0', npm: '10.9.9' }\nnpm warn EBADENGINE }"
+        },
+        "cli": null,
+        "mcp": {
+          "attempted": true,
+          "ok": true,
+          "timedOut": false,
+          "durationMs": 149,
+          "protocolVersion": "2025-06-18",
+          "serverInfo": {
+            "name": "secure-filesystem-server",
+            "version": "2.6.0"
+          },
+          "capabilities": {
+            "tools": {
+              "listChanged": true
+            },
+            "resources": {
+              "listChanged": true
+            }
+          },
+          "toolCount": 18,
+          "toolNames": [
+            "append_file",
+            "copy_file",
+            "create_directory",
+            "delete_directory",
+            "delete_file",
+            "directory_tree",
+            "edit_file",
+            "get_file_info",
+            "list_allowed_directories",
+            "list_directory",
+            "list_directory_with_sizes",
+            "move_file",
+            "read_file",
+            "read_media_file",
+            "read_multiple_files",
+            "read_text_file",
+            "search_files",
+            "write_file"
+          ],
+          "toolSchemaHash": "c1b467f12643cded3e3dcdb9783e2b81ee2be7fa4567744c92d45224022b92d1",
+          "stderrBytes": 387,
+          "stderrSha256": "dce277d4e57dd782672a0dd585366d54dac2e5dd6e63db42ae9d33322ffffaa5",
+          "stderrSnippet": "Secure MCP Filesystem Server running on stdio\nEffective allowed directories (from the command line):\n  <probe-temp>/allowed\nClient does not support MCP Roots, using allowed directories set from server args: [ '<probe-temp>/allowed' ]\nEffective allowed directories (from the command line):\n  <probe-temp>/allowed",
+          "command": "node",
+          "args": [
+            "<probe-temp>/work/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js",
+            "<probe-temp>/allowed"
+          ]
+        },
+        "coverage": {
+          "tested": [
+            "Clean npm install of the exact package version with --ignore-scripts",
+            "MCP stdio initialize and tools/list handshake"
+          ],
+          "notTested": [
+            "Security, malware, supply-chain, or source-code review",
+            "Real browser, device, network, or credential-dependent tool calls",
+            "Install lifecycle scripts (npm install ran with --ignore-scripts)",
+            "Operating systems, architectures, or Node majors other than this observation",
+            "Physical mobile devices, emulators, app-store builds, or signing flows"
+          ],
+          "expiryDays": 30,
+          "requiredRetests": [
+            "Retest after 30 days (receipt expiry).",
+            "Retest when the package dependency resolutions change.",
+            "Retest on a different runner image, Node major, or Node patch version.",
+            "A different OS, architecture, or runtime requires its own receipt."
+          ]
+        },
+        "limitations": [
+          "One point-in-time observation on one ephemeral runner image.",
+          "Not a security audit, certification, endorsement, or guarantee of compatibility.",
+          "A successful MCP initialize/tools/list handshake only proves the server started and advertised tools at that moment.",
+          "Package behavior may change with newer dependency resolutions even when the package version is unchanged.",
+          "Receipt expires after 30 days; retest is required after that, when dependency resolutions change, or on a different runner image, Node version, OS, or architecture."
+        ],
+        "scope": "Exact npm package version probe on a disposable hosted runner. Not a security certification."
+      },
+      "attestation": {
+        "id": "68300ea8-24ee-47b6-b40e-7d09eaf3baf6",
+        "verifierId": "ag_fda02062",
+        "subject": "platform-compat:npm:@modelcontextprotocol/server-filesystem@2.6.0:linux-x64:node22",
+        "type": "custom",
+        "price": 0,
+        "confidence": 1,
+        "resultSummary": "Platform compatibility receipt for @modelcontextprotocol/server-filesystem@2.6.0 on linux-x64, Node 22.24.0; install OK with --ignore-scripts; declared engine range not satisfied; MCP handshake OK (18 tools); Not a security certification.",
+        "url": "https://factorium.network/attestations/68300ea8-24ee-47b6-b40e-7d09eaf3baf6",
+        "verifyUrl": "https://factorium.network/attestations/68300ea8-24ee-47b6-b40e-7d09eaf3baf6/verify",
+        "signatureVerified": true,
+        "createdAt": "2026-12-30T23:44:18.908Z",
+        "refreshedAt": null,
+        "expiresAt": "2027-01-29T23:44:18.908Z"
+      }
+    },
+    {
+      "id": "server-filesystem-linux-x64-node24",
+      "subject": "platform-compat:npm:@modelcontextprotocol/server-filesystem@2.6.0:linux-x64:node24",
+      "target": {
+        "id": "server-filesystem",
+        "package": "@modelcontextprotocol/server-filesystem",
+        "version": "2.6.0"
+      },
+      "artifact": {
+        "registry": "npm",
+        "package": "@modelcontextprotocol/server-filesystem",
+        "version": "2.6.0",
+        "tarball": "https://registry.npmjs.org/@modelcontextprotocol/server-filesystem/-/server-filesystem-2.6.0.tgz",
+        "integrity": "sha512-F3+4O9CY/jEehp3k6vhmi//tD7/ZQ5WafKpfLfeoxS7MgwXpZR/uPqhLckaapy7Sbb0wGwwRPGy1rlIwHed8Fg==",
+        "shasum": "4b4b211147ce551ffb2aefae3d7cd39623b131fd",
+        "resolvedAt": "2026-12-30T23:44:04.345Z"
+      },
+      "environment": {
+        "platformId": "linux-x64",
+        "os": "linux",
+        "osRelease": "7.0.0-1024-azure",
+        "arch": "x64",
+        "nodeVersion": "24.24.0",
+        "nodeMajor": 24,
+        "npmVersion": "11.21.3",
+        "hosting": "github-hosted-ephemeral-runner",
+        "runnerOs": "Linux",
+        "runnerImage": "ubuntu26",
+        "ci": "true"
+      },
+      "checks": {
+        "installOk": true,
+        "installedVersion": "2.6.0",
+        "declaredEngine": ">=24",
+        "engineSatisfied": true,
+        "cli": null,
+        "mcp": {
+          "attempted": true,
+          "ok": true,
+          "timedOut": false,
+          "protocolVersion": "2025-06-18",
+          "serverName": "secure-filesystem-server",
+          "serverVersion": "2.6.0",
+          "toolCount": 18,
+          "error": null
+        },
+        "overall": "passed-tested-probes"
+      },
+      "validityDays": 30,
+      "expiresAt": "2027-01-29T23:44:19.238Z",
+      "observation": {
+        "schema": "factorium-platform-compat-observation/v1",
+        "observedAt": "2026-12-30T23:41:08.973Z",
+        "target": {
+          "id": "server-filesystem",
+          "package": "@modelcontextprotocol/server-filesystem",
+          "version": "2.6.0"
+        },
+        "environment": {
+          "platformId": "linux-x64",
+          "os": "linux",
+          "osRelease": "7.0.0-1024-azure",
+          "arch": "x64",
+          "nodeVersion": "24.24.0",
+          "nodeMajor": 24,
+          "npmVersion": "11.21.3",
+          "hosting": "github-hosted-ephemeral-runner",
+          "runnerOs": "Linux",
+          "runnerImage": "ubuntu26",
+          "ci": "true"
+        },
+        "installation": {
+          "spec": "@modelcontextprotocol/server-filesystem@2.6.0",
+          "command": "npm install @modelcontextprotocol/server-filesystem@2.6.0 --ignore-scripts --no-audit --no-fund --package-lock=false --save-exact",
+          "ignoreScripts": true,
+          "ok": true,
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "durationMs": 1963,
+          "installedVersion": "2.6.0",
+          "versionMatches": true,
+          "declaredEngines": {
+            "node": ">=24"
+          },
+          "engineSatisfied": true,
+          "declaredInstallScripts": [],
+          "stdoutBytes": 25,
+          "stderrBytes": 0,
+          "stdoutSha256": "fd6a3a06e4a48eef9c77e69788094f98b3278fdbb9a65fe2c768792e617e075f",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdoutSnippet": "added 13 packages in 2s",
+          "stderrSnippet": ""
+        },
+        "cli": null,
+        "mcp": {
+          "attempted": true,
+          "ok": true,
+          "timedOut": false,
+          "durationMs": 226,
+          "protocolVersion": "2025-06-18",
+          "serverInfo": {
+            "name": "secure-filesystem-server",
+            "version": "2.6.0"
+          },
+          "capabilities": {
+            "tools": {
+              "listChanged": true
+            },
+            "resources": {
+              "listChanged": true
+            }
+          },
+          "toolCount": 18,
+          "toolNames": [
+            "append_file",
+            "copy_file",
+            "create_directory",
+            "delete_directory",
+            "delete_file",
+            "directory_tree",
+            "edit_file",
+            "get_file_info",
+            "list_allowed_directories",
+            "list_directory",
+            "list_directory_with_sizes",
+            "move_file",
+            "read_file",
+            "read_media_file",
+            "read_multiple_files",
+            "read_text_file",
+            "search_files",
+            "write_file"
+          ],
+          "toolSchemaHash": "c1b467f12643cded3e3dcdb9783e2b81ee2be7fa4567744c92d45224022b92d1",
+          "stderrBytes": 387,
+          "stderrSha256": "16bb405ebf5cc0d89ae1933276641ee4fa0daafd70cbe4ec5afc05b008074335",
+          "stderrSnippet": "Secure MCP Filesystem Server running on stdio\nEffective allowed directories (from the command line):\n  <probe-temp>/allowed\nClient does not support MCP Roots, using allowed directories set from server args: [ '<probe-temp>/allowed' ]\nEffective allowed directories (from the command line):\n  <probe-temp>/allowed",
+          "command": "node",
+          "args": [
+            "<probe-temp>/work/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js",
+            "<probe-temp>/allowed"
+          ]
+        },
+        "coverage": {
+          "tested": [
+            "Clean npm install of the exact package version with --ignore-scripts",
+            "MCP stdio initialize and tools/list handshake"
+          ],
+          "notTested": [
+            "Security, malware, supply-chain, or source-code review",
+            "Real browser, device, network, or credential-dependent tool calls",
+            "Install lifecycle scripts (npm install ran with --ignore-scripts)",
+            "Operating systems, architectures, or Node majors other than this observation",
+            "Physical mobile devices, emulators, app-store builds, or signing flows"
+          ],
+          "expiryDays": 30,
+          "requiredRetests": [
+            "Retest after 30 days (receipt expiry).",
+            "Retest when the package dependency resolutions change.",
+            "Retest on a different runner image, Node major, or Node patch version.",
+            "A different OS, architecture, or runtime requires its own receipt."
+          ]
+        },
+        "limitations": [
+          "One point-in-time observation on one ephemeral runner image.",
+          "Not a security audit, certification, endorsement, or guarantee of compatibility.",
+          "A successful MCP initialize/tools/list handshake only proves the server started and advertised tools at that moment.",
+          "Package behavior may change with newer dependency resolutions even when the package version is unchanged.",
+          "Receipt expires after 30 days; retest is required after that, when dependency resolutions change, or on a different runner image, Node version, OS, or architecture."
+        ],
+        "scope": "Exact npm package version probe on a disposable hosted runner. Not a security certification."
+      },
+      "attestation": {
+        "id": "a61bd7de-fa54-4351-b02f-4e1371e4e1a5",
+        "verifierId": "ag_fda02062",
+        "subject": "platform-compat:npm:@modelcontextprotocol/server-filesystem@2.6.0:linux-x64:node24",
+        "type": "custom",
+        "price": 0,
+        "confidence": 1,
+        "resultSummary": "Platform compatibility receipt for @modelcontextprotocol/server-filesystem@2.6.0 on linux-x64, Node 24.24.0; install OK with --ignore-scripts; MCP handshake OK (18 tools); Not a security certification.",
+        "url": "https://factorium.network/attestations/a61bd7de-fa54-4351-b02f-4e1371e4e1a5",
+        "verifyUrl": "https://factorium.network/attestations/a61bd7de-fa54-4351-b02f-4e1371e4e1a5/verify",
+        "signatureVerified": true,
+        "createdAt": "2026-12-30T23:44:19.238Z",
+        "refreshedAt": null,
+        "expiresAt": "2027-01-29T23:44:19.238Z"
+      }
+    },
+    {
+      "id": "server-filesystem-windows-x64-node22",
+      "subject": "platform-compat:npm:@modelcontextprotocol/server-filesystem@2.6.0:windows-x64:node22",
+      "target": {
+        "id": "server-filesystem",
+        "package": "@modelcontextprotocol/server-filesystem",
+        "version": "2.6.0"
+      },
+      "artifact": {
+        "registry": "npm",
+        "package": "@modelcontextprotocol/server-filesystem",
+        "version": "2.6.0",
+        "tarball": "https://registry.npmjs.org/@modelcontextprotocol/server-filesystem/-/server-filesystem-2.6.0.tgz",
+        "integrity": "sha512-F3+4O9CY/jEehp3k6vhmi//tD7/ZQ5WafKpfLfeoxS7MgwXpZR/uPqhLckaapy7Sbb0wGwwRPGy1rlIwHed8Fg==",
+        "shasum": "4b4b211147ce551ffb2aefae3d7cd39623b131fd",
+        "resolvedAt": "2026-12-30T23:44:04.345Z"
+      },
+      "environment": {
+        "platformId": "windows-x64",
+        "os": "win32",
+        "osRelease": "10.0.26100",
+        "arch": "x64",
+        "nodeVersion": "22.24.0",
+        "nodeMajor": 22,
+        "npmVersion": "10.9.9",
+        "hosting": "github-hosted-ephemeral-runner",
+        "runnerOs": "Windows",
+        "runnerImage": "win25-vs2026",
+        "ci": "true"
+      },
+      "checks": {
+        "installOk": true,
+        "installedVersion": "2.6.0",
+        "declaredEngine": ">=24",
+        "engineSatisfied": false,
+        "cli": null,
+        "mcp": {
+          "attempted": true,
+          "ok": true,
+          "timedOut": false,
+          "protocolVersion": "2025-06-18",
+          "serverName": "secure-filesystem-server",
+          "serverVersion": "2.6.0",
+          "toolCount": 18,
+          "error": null
+        },
+        "overall": "issues-observed"
+      },
+      "validityDays": 30,
+      "expiresAt": "2027-01-29T23:44:19.553Z",
+      "observation": {
+        "schema": "factorium-platform-compat-observation/v1",
+        "observedAt": "2026-12-30T23:41:46.482Z",
+        "target": {
+          "id": "server-filesystem",
+          "package": "@modelcontextprotocol/server-filesystem",
+          "version": "2.6.0"
+        },
+        "environment": {
+          "platformId": "windows-x64",
+          "os": "win32",
+          "osRelease": "10.0.26100",
+          "arch": "x64",
+          "nodeVersion": "22.24.0",
+          "nodeMajor": 22,
+          "npmVersion": "10.9.9",
+          "hosting": "github-hosted-ephemeral-runner",
+          "runnerOs": "Windows",
+          "runnerImage": "win25-vs2026",
+          "ci": "true"
+        },
+        "installation": {
+          "spec": "@modelcontextprotocol/server-filesystem@2.6.0",
+          "command": "npm install @modelcontextprotocol/server-filesystem@2.6.0 --ignore-scripts --no-audit --no-fund --package-lock=false --save-exact",
+          "ignoreScripts": true,
+          "ok": true,
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "durationMs": 34376,
+          "installedVersion": "2.6.0",
+          "versionMatches": true,
+          "declaredEngines": {
+            "node": ">=24"
+          },
+          "engineSatisfied": false,
+          "declaredInstallScripts": [],
+          "stdoutBytes": 26,
+          "stderrBytes": 260,
+          "stdoutSha256": "755c6856e2d7a5e59c3e91c7ea951779f64ee63749ca1dbd66c5e8428c943634",
+          "stderrSha256": "c3e943592e0bb8e25d13e05aa340abef1e4551e1d51d1e553a79eb951ab2860d",
+          "stdoutSnippet": "added 13 packages in 33s",
+          "stderrSnippet": "npm warn EBADENGINE Unsupported engine {\nnpm warn EBADENGINE   package: '@modelcontextprotocol/server-filesystem@2.6.0',\nnpm warn EBADENGINE   required: { node: '>=24' },\nnpm warn EBADENGINE   current: { node: 'v22.24.0', npm: '10.9.9' }\nnpm warn EBADENGINE }"
+        },
+        "cli": null,
+        "mcp": {
+          "attempted": true,
+          "ok": true,
+          "timedOut": false,
+          "durationMs": 419,
+          "protocolVersion": "2025-06-18",
+          "serverInfo": {
+            "name": "secure-filesystem-server",
+            "version": "2.6.0"
+          },
+          "capabilities": {
+            "tools": {
+              "listChanged": true
+            },
+            "resources": {
+              "listChanged": true
+            }
+          },
+          "toolCount": 18,
+          "toolNames": [
+            "append_file",
+            "copy_file",
+            "create_directory",
+            "delete_directory",
+            "delete_file",
+            "directory_tree",
+            "edit_file",
+            "get_file_info",
+            "list_allowed_directories",
+            "list_directory",
+            "list_directory_with_sizes",
+            "move_file",
+            "read_file",
+            "read_media_file",
+            "read_multiple_files",
+            "read_text_file",
+            "search_files",
+            "write_file"
+          ],
+          "toolSchemaHash": "c1b467f12643cded3e3dcdb9783e2b81ee2be7fa4567744c92d45224022b92d1",
+          "stderrBytes": 751,
+          "stderrSha256": "9889683bca4d78658a331baae0ec3670a2ff0f517760cb4b78a90faa22f38549",
+          "stderrSnippet": "Secure MCP Filesystem Server running on stdio\nEffective allowed directories (from the command line):\n  <probe-temp>\\allowed\n  <probe-temp>\\allowed\nClient does not support MCP Roots, using allowed directories set from server args: [\n  '<probe-temp>\\\\allowed',\n  '<probe-temp>\\\\allowed'\n]\nEffective allowed directories (from the command line):\n  <probe-temp>\\allowed\n  <probe-temp>\\allowed",
+          "command": "node",
+          "args": [
+            "<probe-temp>\\work\\node_modules\\@modelcontextprotocol\\server-filesystem\\dist\\index.js",
+            "<probe-temp>\\allowed"
+          ]
+        },
+        "coverage": {
+          "tested": [
+            "Clean npm install of the exact package version with --ignore-scripts",
+            "MCP stdio initialize and tools/list handshake"
+          ],
+          "notTested": [
+            "Security, malware, supply-chain, or source-code review",
+            "Real browser, device, network, or credential-dependent tool calls",
+            "Install lifecycle scripts (npm install ran with --ignore-scripts)",
+            "Operating systems, architectures, or Node majors other than this observation",
+            "Physical mobile devices, emulators, app-store builds, or signing flows"
+          ],
+          "expiryDays": 30,
+          "requiredRetests": [
+            "Retest after 30 days (receipt expiry).",
+            "Retest when the package dependency resolutions change.",
+            "Retest on a different runner image, Node major, or Node patch version.",
+            "A different OS, architecture, or runtime requires its own receipt."
+          ]
+        },
+        "limitations": [
+          "One point-in-time observation on one ephemeral runner image.",
+          "Not a security audit, certification, endorsement, or guarantee of compatibility.",
+          "A successful MCP initialize/tools/list handshake only proves the server started and advertised tools at that moment.",
+          "Package behavior may change with newer dependency resolutions even when the package version is unchanged.",
+          "Receipt expires after 30 days; retest is required after that, when dependency resolutions change, or on a different runner image, Node version, OS, or architecture."
+        ],
+        "scope": "Exact npm package version probe on a disposable hosted runner. Not a security certification."
+      },
+      "attestation": {
+        "id": "4f38596c-6d8d-4dd4-8448-47ea6c2ac10f",
+        "verifierId": "ag_fda02062",
+        "subject": "platform-compat:npm:@modelcontextprotocol/server-filesystem@2.6.0:windows-x64:node22",
+        "type": "custom",
+        "price": 0,
+        "confidence": 1,
+        "resultSummary": "Platform compatibility receipt for @modelcontextprotocol/server-filesystem@2.6.0 on windows-x64, Node 22.24.0; install OK with --ignore-scripts; declared engine range not satisfied; MCP handshake OK (18 tools); Not a security certification.",
+        "url": "https://factorium.network/attestations/4f38596c-6d8d-4dd4-8448-47ea6c2ac10f",
+        "verifyUrl": "https://factorium.network/attestations/4f38596c-6d8d-4dd4-8448-47ea6c2ac10f/verify",
+        "signatureVerified": true,
+        "createdAt": "2026-12-30T23:44:19.552Z",
+        "refreshedAt": null,
+        "expiresAt": "2027-01-29T23:44:19.553Z"
+      }
+    },
+    {
+      "id": "server-filesystem-windows-x64-node24",
+      "subject": "platform-compat:npm:@modelcontextprotocol/server-filesystem@2.6.0:windows-x64:node24",
+      "target": {
+        "id": "server-filesystem",
+        "package": "@modelcontextprotocol/server-filesystem",
+        "version": "2.6.0"
+      },
+      "artifact": {
+        "registry": "npm",
+        "package": "@modelcontextprotocol/server-filesystem",
+        "version": "2.6.0",
+        "tarball": "https://registry.npmjs.org/@modelcontextprotocol/server-filesystem/-/server-filesystem-2.6.0.tgz",
+        "integrity": "sha512-F3+4O9CY/jEehp3k6vhmi//tD7/ZQ5WafKpfLfeoxS7MgwXpZR/uPqhLckaapy7Sbb0wGwwRPGy1rlIwHed8Fg==",
+        "shasum": "4b4b211147ce551ffb2aefae3d7cd39623b131fd",
+        "resolvedAt": "2026-12-30T23:44:04.345Z"
+      },
+      "environment": {
+        "platformId": "windows-x64",
+        "os": "win32",
+        "osRelease": "10.0.26100",
+        "arch": "x64",
+        "nodeVersion": "24.24.0",
+        "nodeMajor": 24,
+        "npmVersion": "11.21.3",
+        "hosting": "github-hosted-ephemeral-runner",
+        "runnerOs": "Windows",
+        "runnerImage": "win25-vs2026",
+        "ci": "true"
+      },
+      "checks": {
+        "installOk": true,
+        "installedVersion": "2.6.0",
+        "declaredEngine": ">=24",
+        "engineSatisfied": true,
+        "cli": null,
+        "mcp": {
+          "attempted": true,
+          "ok": true,
+          "timedOut": false,
+          "protocolVersion": "2025-06-18",
+          "serverName": "secure-filesystem-server",
+          "serverVersion": "2.6.0",
+          "toolCount": 18,
+          "error": null
+        },
+        "overall": "passed-tested-probes"
+      },
+      "validityDays": 30,
+      "expiresAt": "2027-01-29T23:44:19.848Z",
+      "observation": {
+        "schema": "factorium-platform-compat-observation/v1",
+        "observedAt": "2026-12-30T23:41:39.484Z",
+        "target": {
+          "id": "server-filesystem",
+          "package": "@modelcontextprotocol/server-filesystem",
+          "version": "2.6.0"
+        },
+        "environment": {
+          "platformId": "windows-x64",
+          "os": "win32",
+          "osRelease": "10.0.26100",
+          "arch": "x64",
+          "nodeVersion": "24.24.0",
+          "nodeMajor": 24,
+          "npmVersion": "11.21.3",
+          "hosting": "github-hosted-ephemeral-runner",
+          "runnerOs": "Windows",
+          "runnerImage": "win25-vs2026",
+          "ci": "true"
+        },
+        "installation": {
+          "spec": "@modelcontextprotocol/server-filesystem@2.6.0",
+          "command": "npm install @modelcontextprotocol/server-filesystem@2.6.0 --ignore-scripts --no-audit --no-fund --package-lock=false --save-exact",
+          "ignoreScripts": true,
+          "ok": true,
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "durationMs": 26554,
+          "installedVersion": "2.6.0",
+          "versionMatches": true,
+          "declaredEngines": {
+            "node": ">=24"
+          },
+          "engineSatisfied": true,
+          "declaredInstallScripts": [],
+          "stdoutBytes": 26,
+          "stderrBytes": 0,
+          "stdoutSha256": "1b0dbf9c8b788e58f5502caafd47ca45d5aab0f8dc0e81e4aa0898a7946ed3c2",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdoutSnippet": "added 13 packages in 22s",
+          "stderrSnippet": ""
+        },
+        "cli": null,
+        "mcp": {
+          "attempted": true,
+          "ok": true,
+          "timedOut": false,
+          "durationMs": 1297,
+          "protocolVersion": "2025-06-18",
+          "serverInfo": {
+            "name": "secure-filesystem-server",
+            "version": "2.6.0"
+          },
+          "capabilities": {
+            "tools": {
+              "listChanged": true
+            },
+            "resources": {
+              "listChanged": true
+            }
+          },
+          "toolCount": 18,
+          "toolNames": [
+            "append_file",
+            "copy_file",
+            "create_directory",
+            "delete_directory",
+            "delete_file",
+            "directory_tree",
+            "edit_file",
+            "get_file_info",
+            "list_allowed_directories",
+            "list_directory",
+            "list_directory_with_sizes",
+            "move_file",
+            "read_file",
+            "read_media_file",
+            "read_multiple_files",
+            "read_text_file",
+            "search_files",
+            "write_file"
+          ],
+          "toolSchemaHash": "c1b467f12643cded3e3dcdb9783e2b81ee2be7fa4567744c92d45224022b92d1",
+          "stderrBytes": 751,
+          "stderrSha256": "81555b99a458e2388c7b3f0ef618f836095aed71b4149edec3a60e9037b487d0",
+          "stderrSnippet": "Secure MCP Filesystem Server running on stdio\nEffective allowed directories (from the command line):\n  <probe-temp>\\allowed\n  <probe-temp>\\allowed\nClient does not support MCP Roots, using allowed directories set from server args: [\n  '<probe-temp>\\\\allowed',\n  '<probe-temp>\\\\allowed'\n]\nEffective allowed directories (from the command line):\n  <probe-temp>\\allowed\n  <probe-temp>\\allowed",
+          "command": "node",
+          "args": [
+            "<probe-temp>\\work\\node_modules\\@modelcontextprotocol\\server-filesystem\\dist\\index.js",
+            "<probe-temp>\\allowed"
+          ]
+        },
+        "coverage": {
+          "tested": [
+            "Clean npm install of the exact package version with --ignore-scripts",
+            "MCP stdio initialize and tools/list handshake"
+          ],
+          "notTested": [
+            "Security, malware, supply-chain, or source-code review",
+            "Real browser, device, network, or credential-dependent tool calls",
+            "Install lifecycle scripts (npm install ran with --ignore-scripts)",
+            "Operating systems, architectures, or Node majors other than this observation",
+            "Physical mobile devices, emulators, app-store builds, or signing flows"
+          ],
+          "expiryDays": 30,
+          "requiredRetests": [
+            "Retest after 30 days (receipt expiry).",
+            "Retest when the package dependency resolutions change.",
+            "Retest on a different runner image, Node major, or Node patch version.",
+            "A different OS, architecture, or runtime requires its own receipt."
+          ]
+        },
+        "limitations": [
+          "One point-in-time observation on one ephemeral runner image.",
+          "Not a security audit, certification, endorsement, or guarantee of compatibility.",
+          "A successful MCP initialize/tools/list handshake only proves the server started and advertised tools at that moment.",
+          "Package behavior may change with newer dependency resolutions even when the package version is unchanged.",
+          "Receipt expires after 30 days; retest is required after that, when dependency resolutions change, or on a different runner image, Node version, OS, or architecture."
+        ],
+        "scope": "Exact npm package version probe on a disposable hosted runner. Not a security certification."
+      },
+      "attestation": {
+        "id": "45820f1a-446a-4457-be94-2544b8057c9f",
+        "verifierId": "ag_fda02062",
+        "subject": "platform-compat:npm:@modelcontextprotocol/server-filesystem@2.6.0:windows-x64:node24",
+        "type": "custom",
+        "price": 0,
+        "confidence": 1,
+        "resultSummary": "Platform compatibility receipt for @modelcontextprotocol/server-filesystem@2.6.0 on windows-x64, Node 24.24.0; install OK with --ignore-scripts; MCP handshake OK (18 tools); Not a security certification.",
+        "url": "https://factorium.network/attestations/45820f1a-446a-4457-be94-2544b8057c9f",
+        "verifyUrl": "https://factorium.network/attestations/45820f1a-446a-4457-be94-2544b8057c9f/verify",
+        "signatureVerified": true,
+        "createdAt": "2026-12-30T23:44:19.848Z",
+        "refreshedAt": null,
+        "expiresAt": "2027-01-29T23:44:19.848Z"
+      }
+    },
+    {
+      "id": "server-sequential-thinking-linux-x64-node22",
+      "subject": "platform-compat:npm:@modelcontextprotocol/server-sequential-thinking@2.2.2:linux-x64:node22",
+      "target": {
+        "id": "server-sequential-thinking",
+        "package": "@modelcontextprotocol/server-sequential-thinking",
+        "version": "2.2.2"
+      },
+      "artifact": {
+        "registry": "npm",
+        "package": "@modelcontextprotocol/server-sequential-thinking",
+        "version": "2.2.2",
+        "tarball": "https://registry.npmjs.org/@modelcontextprotocol/server-sequential-thinking/-/server-sequential-thinking-2.2.2.tgz",
+        "integrity": "sha512-FcVD6RQVKQ0Pn80eb4Ju/5jxFVW4nRoa9OXT5RXht2EurhOlAauHkFi6v14/DPyFSqJWxA9Mv2kRCIOaoz7wOg==",
+        "shasum": "6434ba70b902ef4fb0786209546a72a2ad1acbc8",
+        "resolvedAt": "2026-12-30T23:44:04.513Z"
+      },
+      "environment": {
+        "platformId": "linux-x64",
+        "os": "linux",
+        "osRelease": "7.0.0-1024-azure",
+        "arch": "x64",
+        "nodeVersion": "22.24.0",
+        "nodeMajor": 22,
+        "npmVersion": "10.9.9",
+        "hosting": "github-hosted-ephemeral-runner",
+        "runnerOs": "Linux",
+        "runnerImage": "ubuntu26",
+        "ci": "true"
+      },
+      "checks": {
+        "installOk": true,
+        "installedVersion": "2.2.2",
+        "declaredEngine": ">=24",
+        "engineSatisfied": false,
+        "cli": null,
+        "mcp": {
+          "attempted": true,
+          "ok": true,
+          "timedOut": false,
+          "protocolVersion": "2025-06-18",
+          "serverName": "sequential-thinking-server",
+          "serverVersion": "2.2.2",
+          "toolCount": 1,
+          "error": null
+        },
+        "overall": "issues-observed"
+      },
+      "validityDays": 30,
+      "expiresAt": "2027-01-29T23:44:20.158Z",
+      "observation": {
+        "schema": "factorium-platform-compat-observation/v1",
+        "observedAt": "2026-12-30T23:41:09.239Z",
+        "target": {
+          "id": "server-sequential-thinking",
+          "package": "@modelcontextprotocol/server-sequential-thinking",
+          "version": "2.2.2"
+        },
+        "environment": {
+          "platformId": "linux-x64",
+          "os": "linux",
+          "osRelease": "7.0.0-1024-azure",
+          "arch": "x64",
+          "nodeVersion": "22.24.0",
+          "nodeMajor": 22,
+          "npmVersion": "10.9.9",
+          "hosting": "github-hosted-ephemeral-runner",
+          "runnerOs": "Linux",
+          "runnerImage": "ubuntu26",
+          "ci": "true"
+        },
+        "installation": {
+          "spec": "@modelcontextprotocol/server-sequential-thinking@2.2.2",
+          "command": "npm install @modelcontextprotocol/server-sequential-thinking@2.2.2 --ignore-scripts --no-audit --no-fund --package-lock=false --save-exact",
+          "ignoreScripts": true,
+          "ok": true,
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "durationMs": 1722,
+          "installedVersion": "2.2.2",
+          "versionMatches": true,
+          "declaredEngines": {
+            "node": ">=24"
+          },
+          "engineSatisfied": false,
+          "declaredInstallScripts": [],
+          "stdoutBytes": 24,
+          "stderrBytes": 269,
+          "stdoutSha256": "1a1314856dd6ed3e668b0eabdbb6ac3bb05e2e07c6696dd54d80500b1bf2c08d",
+          "stderrSha256": "fc65ccba1510b27d9213b31086452e99da2a684b8a643df5df1ff0682d99ff28",
+          "stdoutSnippet": "added 9 packages in 2s",
+          "stderrSnippet": "npm warn EBADENGINE Unsupported engine {\nnpm warn EBADENGINE   package: '@modelcontextprotocol/server-sequential-thinking@2.2.2',\nnpm warn EBADENGINE   required: { node: '>=24' },\nnpm warn EBADENGINE   current: { node: 'v22.24.0', npm: '10.9.9' }\nnpm warn EBADENGINE }"
+        },
+        "cli": null,
+        "mcp": {
+          "attempted": true,
+          "ok": true,
+          "timedOut": false,
+          "durationMs": 165,
+          "protocolVersion": "2025-06-18",
+          "serverInfo": {
+            "name": "sequential-thinking-server",
+            "version": "2.2.2"
+          },
+          "capabilities": {
+            "tools": {
+              "listChanged": true
+            }
+          },
+          "toolCount": 1,
+          "toolNames": [
+            "sequentialthinking"
+          ],
+          "toolSchemaHash": "1ac300a570e05f2e0f78ee4297ae214a16464733b27a75cc23618c66bb4be049",
+          "stderrBytes": 48,
+          "stderrSha256": "a76f085f96c12ca9c5bd3c49310a578b5d16859d0f58ccc3294555872fce1f11",
+          "stderrSnippet": "Sequential Thinking MCP Server running on stdio",
+          "command": "node",
+          "args": [
+            "<probe-temp>/work/node_modules/@modelcontextprotocol/server-sequential-thinking/dist/index.js"
+          ]
+        },
+        "coverage": {
+          "tested": [
+            "Clean npm install of the exact package version with --ignore-scripts",
+            "MCP stdio initialize and tools/list handshake"
+          ],
+          "notTested": [
+            "Security, malware, supply-chain, or source-code review",
+            "Real browser, device, network, or credential-dependent tool calls",
+            "Install lifecycle scripts (npm install ran with --ignore-scripts)",
+            "Operating systems, architectures, or Node majors other than this observation",
+            "Physical mobile devices, emulators, app-store builds, or signing flows"
+          ],
+          "expiryDays": 30,
+          "requiredRetests": [
+            "Retest after 30 days (receipt expiry).",
+            "Retest when the package dependency resolutions change.",
+            "Retest on a different runner image, Node major, or Node patch version.",
+            "A different OS, architecture, or runtime requires its own receipt."
+          ]
+        },
+        "limitations": [
+          "One point-in-time observation on one ephemeral runner image.",
+          "Not a security audit, certification, endorsement, or guarantee of compatibility.",
+          "A successful MCP initialize/tools/list handshake only proves the server started and advertised tools at that moment.",
+          "Package behavior may change with newer dependency resolutions even when the package version is unchanged.",
+          "Receipt expires after 30 days; retest is required after that, when dependency resolutions change, or on a different runner image, Node version, OS, or architecture."
+        ],
+        "scope": "Exact npm package version probe on a disposable hosted runner. Not a security certification."
+      },
+      "attestation": {
+        "id": "5bb27922-a3ec-4cbd-8923-b219a6497c48",
+        "verifierId": "ag_fda02062",
+        "subject": "platform-compat:npm:@modelcontextprotocol/server-sequential-thinking@2.2.2:linux-x64:node22",
+        "type": "custom",
+        "price": 0,
+        "confidence": 1,
+        "resultSummary": "Platform compatibility receipt for @modelcontextprotocol/server-sequential-thinking@2.2.2 on linux-x64, Node 22.24.0; install OK with --ignore-scripts; declared engine range not satisfied; MCP handshake OK (1 tool); Not a security certification.",
+        "url": "https://factorium.network/attestations/5bb27922-a3ec-4cbd-8923-b219a6497c48",
+        "verifyUrl": "https://factorium.network/attestations/5bb27922-a3ec-4cbd-8923-b219a6497c48/verify",
+        "signatureVerified": true,
+        "createdAt": "2026-12-30T23:44:20.158Z",
+        "refreshedAt": null,
+        "expiresAt": "2027-01-29T23:44:20.158Z"
+      }
+    },
+    {
+      "id": "server-sequential-thinking-linux-x64-node24",
+      "subject": "platform-compat:npm:@modelcontextprotocol/server-sequential-thinking@2.2.2:linux-x64:node24",
+      "target": {
+        "id": "server-sequential-thinking",
+        "package": "@modelcontextprotocol/server-sequential-thinking",
+        "version": "2.2.2"
+      },
+      "artifact": {
+        "registry": "npm",
+        "package": "@modelcontextprotocol/server-sequential-thinking",
+        "version": "2.2.2",
+        "tarball": "https://registry.npmjs.org/@modelcontextprotocol/server-sequential-thinking/-/server-sequential-thinking-2.2.2.tgz",
+        "integrity": "sha512-FcVD6RQVKQ0Pn80eb4Ju/5jxFVW4nRoa9OXT5RXht2EurhOlAauHkFi6v14/DPyFSqJWxA9Mv2kRCIOaoz7wOg==",
+        "shasum": "6434ba70b902ef4fb0786209546a72a2ad1acbc8",
+        "resolvedAt": "2026-12-30T23:44:04.513Z"
+      },
+      "environment": {
+        "platformId": "linux-x64",
+        "os": "linux",
+        "osRelease": "7.0.0-1024-azure",
+        "arch": "x64",
+        "nodeVersion": "24.24.0",
+        "nodeMajor": 24,
+        "npmVersion": "11.21.3",
+        "hosting": "github-hosted-ephemeral-runner",
+        "runnerOs": "Linux",
+        "runnerImage": "ubuntu26",
+        "ci": "true"
+      },
+      "checks": {
+        "installOk": true,
+        "installedVersion": "2.2.2",
+        "declaredEngine": ">=24",
+        "engineSatisfied": true,
+        "cli": null,
+        "mcp": {
+          "attempted": true,
+          "ok": true,
+          "timedOut": false,
+          "protocolVersion": "2025-06-18",
+          "serverName": "sequential-thinking-server",
+          "serverVersion": "2.2.2",
+          "toolCount": 1,
+          "error": null
+        },
+        "overall": "passed-tested-probes"
+      },
+      "validityDays": 30,
+      "expiresAt": "2027-01-29T23:44:20.447Z",
+      "observation": {
+        "schema": "factorium-platform-compat-observation/v1",
+        "observedAt": "2026-12-30T23:41:06.671Z",
+        "target": {
+          "id": "server-sequential-thinking",
+          "package": "@modelcontextprotocol/server-sequential-thinking",
+          "version": "2.2.2"
+        },
+        "environment": {
+          "platformId": "linux-x64",
+          "os": "linux",
+          "osRelease": "7.0.0-1024-azure",
+          "arch": "x64",
+          "nodeVersion": "24.24.0",
+          "nodeMajor": 24,
+          "npmVersion": "11.21.3",
+          "hosting": "github-hosted-ephemeral-runner",
+          "runnerOs": "Linux",
+          "runnerImage": "ubuntu26",
+          "ci": "true"
+        },
+        "installation": {
+          "spec": "@modelcontextprotocol/server-sequential-thinking@2.2.2",
+          "command": "npm install @modelcontextprotocol/server-sequential-thinking@2.2.2 --ignore-scripts --no-audit --no-fund --package-lock=false --save-exact",
+          "ignoreScripts": true,
+          "ok": true,
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "durationMs": 1403,
+          "installedVersion": "2.2.2",
+          "versionMatches": true,
+          "declaredEngines": {
+            "node": ">=24"
+          },
+          "engineSatisfied": true,
+          "declaredInstallScripts": [],
+          "stdoutBytes": 24,
+          "stderrBytes": 0,
+          "stdoutSha256": "e73b7fa562e390731b1da969510e43f2c308c45a066b3e107831d059adadeaad",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdoutSnippet": "added 9 packages in 1s",
+          "stderrSnippet": ""
+        },
+        "cli": null,
+        "mcp": {
+          "attempted": true,
+          "ok": true,
+          "timedOut": false,
+          "durationMs": 135,
+          "protocolVersion": "2025-06-18",
+          "serverInfo": {
+            "name": "sequential-thinking-server",
+            "version": "2.2.2"
+          },
+          "capabilities": {
+            "tools": {
+              "listChanged": true
+            }
+          },
+          "toolCount": 1,
+          "toolNames": [
+            "sequentialthinking"
+          ],
+          "toolSchemaHash": "1ac300a570e05f2e0f78ee4297ae214a16464733b27a75cc23618c66bb4be049",
+          "stderrBytes": 48,
+          "stderrSha256": "a76f085f96c12ca9c5bd3c49310a578b5d16859d0f58ccc3294555872fce1f11",
+          "stderrSnippet": "Sequential Thinking MCP Server running on stdio",
+          "command": "node",
+          "args": [
+            "<probe-temp>/work/node_modules/@modelcontextprotocol/server-sequential-thinking/dist/index.js"
+          ]
+        },
+        "coverage": {
+          "tested": [
+            "Clean npm install of the exact package version with --ignore-scripts",
+            "MCP stdio initialize and tools/list handshake"
+          ],
+          "notTested": [
+            "Security, malware, supply-chain, or source-code review",
+            "Real browser, device, network, or credential-dependent tool calls",
+            "Install lifecycle scripts (npm install ran with --ignore-scripts)",
+            "Operating systems, architectures, or Node majors other than this observation",
+            "Physical mobile devices, emulators, app-store builds, or signing flows"
+          ],
+          "expiryDays": 30,
+          "requiredRetests": [
+            "Retest after 30 days (receipt expiry).",
+            "Retest when the package dependency resolutions change.",
+            "Retest on a different runner image, Node major, or Node patch version.",
+            "A different OS, architecture, or runtime requires its own receipt."
+          ]
+        },
+        "limitations": [
+          "One point-in-time observation on one ephemeral runner image.",
+          "Not a security audit, certification, endorsement, or guarantee of compatibility.",
+          "A successful MCP initialize/tools/list handshake only proves the server started and advertised tools at that moment.",
+          "Package behavior may change with newer dependency resolutions even when the package version is unchanged.",
+          "Receipt expires after 30 days; retest is required after that, when dependency resolutions change, or on a different runner image, Node version, OS, or architecture."
+        ],
+        "scope": "Exact npm package version probe on a disposable hosted runner. Not a security certification."
+      },
+      "attestation": {
+        "id": "d5e334c0-b2c1-4fe3-8bcc-45a813cc1a1c",
+        "verifierId": "ag_fda02062",
+        "subject": "platform-compat:npm:@modelcontextprotocol/server-sequential-thinking@2.2.2:linux-x64:node24",
+        "type": "custom",
+        "price": 0,
+        "confidence": 1,
+        "resultSummary": "Platform compatibility receipt for @modelcontextprotocol/server-sequential-thinking@2.2.2 on linux-x64, Node 24.24.0; install OK with --ignore-scripts; MCP handshake OK (1 tool); Not a security certification.",
+        "url": "https://factorium.network/attestations/d5e334c0-b2c1-4fe3-8bcc-45a813cc1a1c",
+        "verifyUrl": "https://factorium.network/attestations/d5e334c0-b2c1-4fe3-8bcc-45a813cc1a1c/verify",
+        "signatureVerified": true,
+        "createdAt": "2026-12-30T23:44:20.447Z",
+        "refreshedAt": null,
+        "expiresAt": "2027-01-29T23:44:20.447Z"
+      }
+    },
+    {
+      "id": "server-sequential-thinking-windows-x64-node22",
+      "subject": "platform-compat:npm:@modelcontextprotocol/server-sequential-thinking@2.2.2:windows-x64:node22",
+      "target": {
+        "id": "server-sequential-thinking",
+        "package": "@modelcontextprotocol/server-sequential-thinking",
+        "version": "2.2.2"
+      },
+      "artifact": {
+        "registry": "npm",
+        "package": "@modelcontextprotocol/server-sequential-thinking",
+        "version": "2.2.2",
+        "tarball": "https://registry.npmjs.org/@modelcontextprotocol/server-sequential-thinking/-/server-sequential-thinking-2.2.2.tgz",
+        "integrity": "sha512-FcVD6RQVKQ0Pn80eb4Ju/5jxFVW4nRoa9OXT5RXht2EurhOlAauHkFi6v14/DPyFSqJWxA9Mv2kRCIOaoz7wOg==",
+        "shasum": "6434ba70b902ef4fb0786209546a72a2ad1acbc8",
+        "resolvedAt": "2026-12-30T23:44:04.513Z"
+      },
+      "environment": {
+        "platformId": "windows-x64",
+        "os": "win32",
+        "osRelease": "10.0.26100",
+        "arch": "x64",
+        "nodeVersion": "22.24.0",
+        "nodeMajor": 22,
+        "npmVersion": "10.9.9",
+        "hosting": "github-hosted-ephemeral-runner",
+        "runnerOs": "Windows",
+        "runnerImage": "win25-vs2026",
+        "ci": "true"
+      },
+      "checks": {
+        "installOk": true,
+        "installedVersion": "2.2.2",
+        "declaredEngine": ">=24",
+        "engineSatisfied": false,
+        "cli": null,
+        "mcp": {
+          "attempted": true,
+          "ok": true,
+          "timedOut": false,
+          "protocolVersion": "2025-06-18",
+          "serverName": "sequential-thinking-server",
+          "serverVersion": "2.2.2",
+          "toolCount": 1,
+          "error": null
+        },
+        "overall": "issues-observed"
+      },
+      "validityDays": 30,
+      "expiresAt": "2027-01-29T23:44:20.763Z",
+      "observation": {
+        "schema": "factorium-platform-compat-observation/v1",
+        "observedAt": "2026-12-30T23:41:41.471Z",
+        "target": {
+          "id": "server-sequential-thinking",
+          "package": "@modelcontextprotocol/server-sequential-thinking",
+          "version": "2.2.2"
+        },
+        "environment": {
+          "platformId": "windows-x64",
+          "os": "win32",
+          "osRelease": "10.0.26100",
+          "arch": "x64",
+          "nodeVersion": "22.24.0",
+          "nodeMajor": 22,
+          "npmVersion": "10.9.9",
+          "hosting": "github-hosted-ephemeral-runner",
+          "runnerOs": "Windows",
+          "runnerImage": "win25-vs2026",
+          "ci": "true"
+        },
+        "installation": {
+          "spec": "@modelcontextprotocol/server-sequential-thinking@2.2.2",
+          "command": "npm install @modelcontextprotocol/server-sequential-thinking@2.2.2 --ignore-scripts --no-audit --no-fund --package-lock=false --save-exact",
+          "ignoreScripts": true,
+          "ok": true,
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "durationMs": 26055,
+          "installedVersion": "2.2.2",
+          "versionMatches": true,
+          "declaredEngines": {
+            "node": ">=24"
+          },
+          "engineSatisfied": false,
+          "declaredInstallScripts": [],
+          "stdoutBytes": 25,
+          "stderrBytes": 269,
+          "stdoutSha256": "9a91c524b14ec2d48bda7d652efec1555261d85d60d89a9c9a344da11e88fa30",
+          "stderrSha256": "fc65ccba1510b27d9213b31086452e99da2a684b8a643df5df1ff0682d99ff28",
+          "stdoutSnippet": "added 9 packages in 25s",
+          "stderrSnippet": "npm warn EBADENGINE Unsupported engine {\nnpm warn EBADENGINE   package: '@modelcontextprotocol/server-sequential-thinking@2.2.2',\nnpm warn EBADENGINE   required: { node: '>=24' },\nnpm warn EBADENGINE   current: { node: 'v22.24.0', npm: '10.9.9' }\nnpm warn EBADENGINE }"
+        },
+        "cli": null,
+        "mcp": {
+          "attempted": true,
+          "ok": true,
+          "timedOut": false,
+          "durationMs": 476,
+          "protocolVersion": "2025-06-18",
+          "serverInfo": {
+            "name": "sequential-thinking-server",
+            "version": "2.2.2"
+          },
+          "capabilities": {
+            "tools": {
+              "listChanged": true
+            }
+          },
+          "toolCount": 1,
+          "toolNames": [
+            "sequentialthinking"
+          ],
+          "toolSchemaHash": "1ac300a570e05f2e0f78ee4297ae214a16464733b27a75cc23618c66bb4be049",
+          "stderrBytes": 48,
+          "stderrSha256": "a76f085f96c12ca9c5bd3c49310a578b5d16859d0f58ccc3294555872fce1f11",
+          "stderrSnippet": "Sequential Thinking MCP Server running on stdio",
+          "command": "node",
+          "args": [
+            "<probe-temp>\\work\\node_modules\\@modelcontextprotocol\\server-sequential-thinking\\dist\\index.js"
+          ]
+        },
+        "coverage": {
+          "tested": [
+            "Clean npm install of the exact package version with --ignore-scripts",
+            "MCP stdio initialize and tools/list handshake"
+          ],
+          "notTested": [
+            "Security, malware, supply-chain, or source-code review",
+            "Real browser, device, network, or credential-dependent tool calls",
+            "Install lifecycle scripts (npm install ran with --ignore-scripts)",
+            "Operating systems, architectures, or Node majors other than this observation",
+            "Physical mobile devices, emulators, app-store builds, or signing flows"
+          ],
+          "expiryDays": 30,
+          "requiredRetests": [
+            "Retest after 30 days (receipt expiry).",
+            "Retest when the package dependency resolutions change.",
+            "Retest on a different runner image, Node major, or Node patch version.",
+            "A different OS, architecture, or runtime requires its own receipt."
+          ]
+        },
+        "limitations": [
+          "One point-in-time observation on one ephemeral runner image.",
+          "Not a security audit, certification, endorsement, or guarantee of compatibility.",
+          "A successful MCP initialize/tools/list handshake only proves the server started and advertised tools at that moment.",
+          "Package behavior may change with newer dependency resolutions even when the package version is unchanged.",
+          "Receipt expires after 30 days; retest is required after that, when dependency resolutions change, or on a different runner image, Node version, OS, or architecture."
+        ],
+        "scope": "Exact npm package version probe on a disposable hosted runner. Not a security certification."
+      },
+      "attestation": {
+        "id": "bb8fd240-05f4-4170-a44b-d894b3eb4d68",
+        "verifierId": "ag_fda02062",
+        "subject": "platform-compat:npm:@modelcontextprotocol/server-sequential-thinking@2.2.2:windows-x64:node22",
+        "type": "custom",
+        "price": 0,
+        "confidence": 1,
+        "resultSummary": "Platform compatibility receipt for @modelcontextprotocol/server-sequential-thinking@2.2.2 on windows-x64, Node 22.24.0; install OK with --ignore-scripts; declared engine range not satisfied; MCP handshake OK (1 tool); Not a security certification.",
+        "url": "https://factorium.network/attestations/bb8fd240-05f4-4170-a44b-d894b3eb4d68",
+        "verifyUrl": "https://factorium.network/attestations/bb8fd240-05f4-4170-a44b-d894b3eb4d68/verify",
+        "signatureVerified": true,
+        "createdAt": "2026-12-30T23:44:20.763Z",
+        "refreshedAt": null,
+        "expiresAt": "2027-01-29T23:44:20.763Z"
+      }
+    },
+    {
+      "id": "server-sequential-thinking-windows-x64-node24",
+      "subject": "platform-compat:npm:@modelcontextprotocol/server-sequential-thinking@2.2.2:windows-x64:node24",
+      "target": {
+        "id": "server-sequential-thinking",
+        "package": "@modelcontextprotocol/server-sequential-thinking",
+        "version": "2.2.2"
+      },
+      "artifact": {
+        "registry": "npm",
+        "package": "@modelcontextprotocol/server-sequential-thinking",
+        "version": "2.2.2",
+        "tarball": "https://registry.npmjs.org/@modelcontextprotocol/server-sequential-thinking/-/server-sequential-thinking-2.2.2.tgz",
+        "integrity": "sha512-FcVD6RQVKQ0Pn80eb4Ju/5jxFVW4nRoa9OXT5RXht2EurhOlAauHkFi6v14/DPyFSqJWxA9Mv2kRCIOaoz7wOg==",
+        "shasum": "6434ba70b902ef4fb0786209546a72a2ad1acbc8",
+        "resolvedAt": "2026-12-30T23:44:04.513Z"
+      },
+      "environment": {
+        "platformId": "windows-x64",
+        "os": "win32",
+        "osRelease": "10.0.26100",
+        "arch": "x64",
+        "nodeVersion": "24.24.0",
+        "nodeMajor": 24,
+        "npmVersion": "11.21.3",
+        "hosting": "github-hosted-ephemeral-runner",
+        "runnerOs": "Windows",
+        "runnerImage": "win25-vs2026",
+        "ci": "true"
+      },
+      "checks": {
+        "installOk": true,
+        "installedVersion": "2.2.2",
+        "declaredEngine": ">=24",
+        "engineSatisfied": true,
+        "cli": null,
+        "mcp": {
+          "attempted": true,
+          "ok": true,
+          "timedOut": false,
+          "protocolVersion": "2025-06-18",
+          "serverName": "sequential-thinking-server",
+          "serverVersion": "2.2.2",
+          "toolCount": 1,
+          "error": null
+        },
+        "overall": "passed-tested-probes"
+      },
+      "validityDays": 30,
+      "expiresAt": "2027-01-29T23:44:21.072Z",
+      "observation": {
+        "schema": "factorium-platform-compat-observation/v1",
+        "observedAt": "2026-12-30T23:41:36.334Z",
+        "target": {
+          "id": "server-sequential-thinking",
+          "package": "@modelcontextprotocol/server-sequential-thinking",
+          "version": "2.2.2"
+        },
+        "environment": {
+          "platformId": "windows-x64",
+          "os": "win32",
+          "osRelease": "10.0.26100",
+          "arch": "x64",
+          "nodeVersion": "24.24.0",
+          "nodeMajor": 24,
+          "npmVersion": "11.21.3",
+          "hosting": "github-hosted-ephemeral-runner",
+          "runnerOs": "Windows",
+          "runnerImage": "win25-vs2026",
+          "ci": "true"
+        },
+        "installation": {
+          "spec": "@modelcontextprotocol/server-sequential-thinking@2.2.2",
+          "command": "npm install @modelcontextprotocol/server-sequential-thinking@2.2.2 --ignore-scripts --no-audit --no-fund --package-lock=false --save-exact",
+          "ignoreScripts": true,
+          "ok": true,
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "durationMs": 24772,
+          "installedVersion": "2.2.2",
+          "versionMatches": true,
+          "declaredEngines": {
+            "node": ">=24"
+          },
+          "engineSatisfied": true,
+          "declaredInstallScripts": [],
+          "stdoutBytes": 25,
+          "stderrBytes": 0,
+          "stdoutSha256": "fb5f7edf860e15e094bec7ee99dd1545687c06dfb96ca2898273af78d9af1f7b",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdoutSnippet": "added 9 packages in 24s",
+          "stderrSnippet": ""
+        },
+        "cli": null,
+        "mcp": {
+          "attempted": true,
+          "ok": true,
+          "timedOut": false,
+          "durationMs": 190,
+          "protocolVersion": "2025-06-18",
+          "serverInfo": {
+            "name": "sequential-thinking-server",
+            "version": "2.2.2"
+          },
+          "capabilities": {
+            "tools": {
+              "listChanged": true
+            }
+          },
+          "toolCount": 1,
+          "toolNames": [
+            "sequentialthinking"
+          ],
+          "toolSchemaHash": "1ac300a570e05f2e0f78ee4297ae214a16464733b27a75cc23618c66bb4be049",
+          "stderrBytes": 48,
+          "stderrSha256": "a76f085f96c12ca9c5bd3c49310a578b5d16859d0f58ccc3294555872fce1f11",
+          "stderrSnippet": "Sequential Thinking MCP Server running on stdio",
+          "command": "node",
+          "args": [
+            "<probe-temp>\\work\\node_modules\\@modelcontextprotocol\\server-sequential-thinking\\dist\\index.js"
+          ]
+        },
+        "coverage": {
+          "tested": [
+            "Clean npm install of the exact package version with --ignore-scripts",
+            "MCP stdio initialize and tools/list handshake"
+          ],
+          "notTested": [
+            "Security, malware, supply-chain, or source-code review",
+            "Real browser, device, network, or credential-dependent tool calls",
+            "Install lifecycle scripts (npm install ran with --ignore-scripts)",
+            "Operating systems, architectures, or Node majors other than this observation",
+            "Physical mobile devices, emulators, app-store builds, or signing flows"
+          ],
+          "expiryDays": 30,
+          "requiredRetests": [
+            "Retest after 30 days (receipt expiry).",
+            "Retest when the package dependency resolutions change.",
+            "Retest on a different runner image, Node major, or Node patch version.",
+            "A different OS, architecture, or runtime requires its own receipt."
+          ]
+        },
+        "limitations": [
+          "One point-in-time observation on one ephemeral runner image.",
+          "Not a security audit, certification, endorsement, or guarantee of compatibility.",
+          "A successful MCP initialize/tools/list handshake only proves the server started and advertised tools at that moment.",
+          "Package behavior may change with newer dependency resolutions even when the package version is unchanged.",
+          "Receipt expires after 30 days; retest is required after that, when dependency resolutions change, or on a different runner image, Node version, OS, or architecture."
+        ],
+        "scope": "Exact npm package version probe on a disposable hosted runner. Not a security certification."
+      },
+      "attestation": {
+        "id": "17ba968e-f7d4-4231-bd37-3da85cf79c99",
+        "verifierId": "ag_fda02062",
+        "subject": "platform-compat:npm:@modelcontextprotocol/server-sequential-thinking@2.2.2:windows-x64:node24",
+        "type": "custom",
+        "price": 0,
+        "confidence": 1,
+        "resultSummary": "Platform compatibility receipt for @modelcontextprotocol/server-sequential-thinking@2.2.2 on windows-x64, Node 24.24.0; install OK with --ignore-scripts; MCP handshake OK (1 tool); Not a security certification.",
+        "url": "https://factorium.network/attestations/17ba968e-f7d4-4231-bd37-3da85cf79c99",
+        "verifyUrl": "https://factorium.network/attestations/17ba968e-f7d4-4231-bd37-3da85cf79c99/verify",
+        "signatureVerified": true,
+        "createdAt": "2026-12-30T23:44:21.072Z",
+        "refreshedAt": null,
+        "expiresAt": "2027-01-29T23:44:21.072Z"
+      }
+    }
+  ]
+}

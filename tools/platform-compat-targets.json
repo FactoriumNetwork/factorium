@@ -12,6 +12,7 @@
       "package": "@playwright/mcp",
       "version": "0.0.88",
       "binName": "playwright-mcp",
+      "binRel": "cli.js",
       "cli": { "args": ["--help"], "timeoutMs": 20000 },
       "mcp": { "args": [], "timeoutMs": 30000 }
     },
@@ -20,6 +21,7 @@
       "package": "@modelcontextprotocol/server-filesystem",
       "version": "2.6.0",
       "binName": "mcp-server-filesystem",
+      "binRel": "dist/index.js",
       "mcp": { "args": ["{ALLOWED_DIR}"], "timeoutMs": 30000 }
     },
     {
@@ -27,6 +29,7 @@
       "package": "@modelcontextprotocol/server-sequential-thinking",
       "version": "2.2.2",
       "binName": "mcp-server-sequential-thinking",
+      "binRel": "dist/index.js",
       "mcp": { "args": [], "timeoutMs": 30000 }
     }
   ]

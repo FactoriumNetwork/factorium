@@ -49,6 +49,8 @@ export interface PlatformCompatMcpCheck {
   ok?: boolean | null;
   timedOut?: boolean;
   durationMs?: number;
+  command?: string;
+  args?: string[];
   protocolVersion?: string | null;
   serverInfo?: { name?: string; version?: string } | null;
   capabilities?: Record<string, unknown> | null;
@@ -123,17 +125,35 @@ export interface PlatformCompatObservation {
   };
   cli: PlatformCompatCliCheck | null;
   mcp: PlatformCompatMcpCheck | null;
-  coverage?: { tested?: string[]; notTested?: string[] };
+  coverage?: {
+    tested?: string[];
+    notTested?: string[];
+    expiryDays?: number;
+    requiredRetests?: string[];
+  };
   limitations?: string[];
   scope?: string;
+}
+
+export interface PlatformCompatArtifact {
+  registry: string;
+  package: string;
+  version: string;
+  tarball: string;
+  integrity: string | null;
+  shasum: string | null;
+  resolvedAt: string;
 }
 
 export interface PlatformCompatReceipt {
   id: string;
   subject: string;
   target: PlatformCompatTarget;
+  artifact?: PlatformCompatArtifact | null;
   environment: PlatformCompatEnvironment;
   checks: PlatformCompatChecks;
+  validityDays?: number;
+  expiresAt?: string | null;
   observation: PlatformCompatObservation;
   attestation: PlatformCompatAttestation | null;
 }
@@ -148,8 +168,12 @@ export interface PlatformCompatSnapshot {
     cli?: string;
     mcp?: string;
     noCredentials?: boolean;
+    expiryDays?: number;
+    requiredRetests?: string[];
+    artifactIntegrity?: string;
     notTested?: string[];
   };
+  artifacts?: Record<string, PlatformCompatArtifact>;
   verifier: {
     id: string;
     name: string;
@@ -435,6 +459,8 @@ ${rows || '<tr><td colspan="4" class="muted">No receipts recorded yet.</td></tr>
       <li><strong>CLI:</strong> ${esc(snapshot.scope?.cli || 'Run the installed package binary with recorded arguments and a timeout.')}</li>
       <li><strong>MCP:</strong> ${esc(snapshot.scope?.mcp || 'Spawn the installed binary with a minimal environment and perform initialize, notifications/initialized, and tools/list over stdio with a timeout.')}</li>
       <li><strong>Isolation:</strong> probes run on ephemeral hosted runners with a read-only repository token, minimal environment, no secrets, and a per-job timeout.</li>
+      <li><strong>Exact artifact:</strong> ${esc(snapshot.scope?.artifactIntegrity || 'Tarball URL, integrity, and shasum are recorded from the npm registry for each exact target version.')}</li>
+      <li><strong>Expiry and retests:</strong> receipts expire ${esc(String(snapshot.scope?.expiryDays || 30))} days after publication. Retest after that, when the package dependency resolutions change, or on a different runner image, Node version, OS, or architecture.${Array.isArray(snapshot.scope?.requiredRetests) && snapshot.scope.requiredRetests.length ? ` ${esc(snapshot.scope.requiredRetests.join(' '))}` : ''}</li>
     </ul>
     <h3>What these receipts do not establish</h3>
     <ul>

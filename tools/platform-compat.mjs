@@ -45,6 +45,13 @@ const VERIFIER_NAME = 'Factorium Platform Compatibility Check';
 const VERIFIER_ENDPOINT = `${BASE_URL}/platform-compat`;
 const UA = 'Factorium-Platform-Compat/1.0 (+https://factorium.network/platform-compat)';
 const RECEIPT_TTL_SECONDS = 30 * 86400;
+const EXPIRY_DAYS = RECEIPT_TTL_SECONDS / 86400;
+const REQUIRED_RETESTS = [
+  `Retest after ${EXPIRY_DAYS} days (receipt expiry).`,
+  'Retest when the package dependency resolutions change.',
+  'Retest on a different runner image, Node major, or Node patch version.',
+  'A different OS, architecture, or runtime requires its own receipt.',
+];
 const SNIPPET_CHARS = 1500;
 const MAX_CAPTURE_CHARS = 8000;
 
@@ -83,6 +90,21 @@ function sanitizeText(s) {
 
 function snippet(raw) {
   return sanitizeText(raw).slice(0, SNIPPET_CHARS);
+}
+
+function normalizeTempPaths(value) {
+  if (typeof value === 'string') {
+    return value
+      .replace(/\/tmp\/+factorium-platform-compat-[A-Za-z0-9_-]+/g, '<probe-temp>')
+      .replace(/[A-Za-z]:\\+Users\\+[^\\\s'"]+\\+AppData\\+Local\\+Temp\\+factorium-platform-compat-[A-Za-z0-9_-]+/g, '<probe-temp>');
+  }
+  if (Array.isArray(value)) return value.map(normalizeTempPaths);
+  if (value && typeof value === 'object') {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) out[k] = normalizeTempPaths(v);
+    return out;
+  }
+  return value;
 }
 
 function sha256(value) {
@@ -296,6 +318,7 @@ function probeMcp(binPath, args, allowedDir, cwd, env, timeoutMs) {
     } catch (err) {
       resolveResult({
         attempted: true, ok: false, timedOut: false, durationMs: Date.now() - started,
+        command: 'node', args: [binPath, ...finalArgs],
         error: `spawn failed: ${err.message || err}`, protocolVersion: null,
         serverInfo: null, capabilities: null, toolCount: null, toolNames: [],
         toolSchemaHash: null, stderrSnippet: '', stderrSha256: null,
@@ -319,6 +342,8 @@ function probeMcp(binPath, args, allowedDir, cwd, env, timeoutMs) {
       killChildTree(child);
       const base = {
         attempted: true,
+        command: 'node',
+        args: [binPath, ...finalArgs],
         ok: Boolean(initResponse && !initResponse.error && !initResponse.result?.error
           && toolsResponse && !toolsResponse.error && Array.isArray(toolsResponse.result?.tools)),
         timedOut,
@@ -547,7 +572,7 @@ async function runProbe(target) {
       ci: process.env.CI || null,
     };
 
-    return {
+    return normalizeTempPaths({
       schema: 'factorium-platform-compat-observation/v1',
       observedAt: new Date().toISOString(),
       target: { id: target.id, package: target.package, version: target.version },
@@ -557,6 +582,8 @@ async function runProbe(target) {
       mcp,
       coverage: {
         tested,
+        expiryDays: EXPIRY_DAYS,
+        requiredRetests: REQUIRED_RETESTS,
         notTested: [
           'Security, malware, supply-chain, or source-code review',
           'Real browser, device, network, or credential-dependent tool calls',
@@ -570,9 +597,10 @@ async function runProbe(target) {
         'Not a security audit, certification, endorsement, or guarantee of compatibility.',
         'A successful MCP initialize/tools/list handshake only proves the server started and advertised tools at that moment.',
         'Package behavior may change with newer dependency resolutions even when the package version is unchanged.',
+        `Receipt expires after ${EXPIRY_DAYS} days; retest is required after that, when dependency resolutions change, or on a different runner image, Node version, OS, or architecture.`,
       ],
-      scope: 'Exact npm package version probe on a disposable hosted runner. Not a security certification.',
-    };
+      scope: 'Exact npm package version probe on a disposable hosted runner. Not a security certification. Ephemeral runner temp paths are normalized to <probe-temp>.',
+    });
   } finally {
     try { rmSync(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch { /* runner is ephemeral */ }
   }
@@ -608,18 +636,67 @@ function summarizeChecks(obs) {
   };
 }
 
-function makeReceipt(obs, existingAttestation = null) {
+function makeReceipt(obs, existingAttestation = null, artifact = null) {
   const platform = obs.environment.platformId;
   const major = obs.environment.nodeMajor;
   return {
     id: `${obs.target.id}-${platform}-node${major}`,
     subject: `platform-compat:npm:${obs.target.package}@${obs.target.version}:${platform}:node${major}`,
     target: obs.target,
+    artifact,
     environment: obs.environment,
     checks: summarizeChecks(obs),
+    validityDays: EXPIRY_DAYS,
+    expiresAt: existingAttestation?.expiresAt || null,
     observation: obs,
     attestation: existingAttestation,
   };
+}
+
+function ensureObservationDetails(obs, target) {
+  if (obs.mcp?.attempted) {
+    if (!obs.mcp.command) obs.mcp.command = 'node';
+    if (!Array.isArray(obs.mcp.args)) {
+      const sep = obs.environment.os === 'win32' ? '\\' : '/';
+      const pkgPath = target.package.split('/').join(sep);
+      const binRel = String(target.binRel || '').split('/').join(sep);
+      const binPath = (Array.isArray(obs.cli?.args) && obs.cli.args[0])
+        || `<probe-temp>${sep}work${sep}node_modules${sep}${pkgPath}${sep}${binRel}`;
+      const argList = (target.mcp?.args || []).map((a) => String(a).replaceAll('{ALLOWED_DIR}', `<probe-temp>${sep}allowed`));
+      obs.mcp.args = [binPath, ...argList];
+    }
+  }
+  obs.coverage = obs.coverage || {};
+  if (obs.coverage.expiryDays === undefined) obs.coverage.expiryDays = EXPIRY_DAYS;
+  if (!Array.isArray(obs.coverage.requiredRetests)) obs.coverage.requiredRetests = REQUIRED_RETESTS;
+  obs.limitations = Array.isArray(obs.limitations) ? obs.limitations : [];
+  const retestNote = `Receipt expires after ${EXPIRY_DAYS} days; retest is required after that, when dependency resolutions change, or on a different runner image, Node version, OS, or architecture.`;
+  if (!obs.limitations.includes(retestNote)) obs.limitations.push(retestNote);
+  return obs;
+}
+
+async function resolveArtifacts(manifest, existing) {
+  const map = {};
+  for (const target of manifest.targets) {
+    let meta = existing?.artifacts?.[target.id] || null;
+    try {
+      const url = `https://registry.npmjs.org/${target.package.replace('/', '%2F')}/${target.version}`;
+      const res = await fetchJson(url, { headers: { 'user-agent': UA } });
+      if (res.ok && res.json?.dist?.tarball) {
+        meta = {
+          registry: 'npm',
+          package: target.package,
+          version: target.version,
+          tarball: res.json.dist.tarball,
+          integrity: res.json.dist.integrity || null,
+          shasum: res.json.dist.shasum || null,
+          resolvedAt: new Date().toISOString(),
+        };
+      }
+    } catch { /* keep prior metadata if registry lookup is unavailable */ }
+    if (meta) map[target.id] = meta;
+  }
+  return map;
 }
 
 function walkJsonFiles(dir) {
@@ -649,11 +726,12 @@ function summaryFromReceipts(receipts) {
   return s;
 }
 
-function runMerge(dir) {
+async function runMerge(dir) {
   if (!dir) throw new Error('merge requires --dir <artifact-directory>');
   const resolved = resolve(dir);
   if (!existsSync(resolved)) throw new Error(`Artifact directory not found: ${resolved}`);
   const manifest = readManifest();
+  const targetById = new Map(manifest.targets.map((t) => [t.id, t]));
   const targetOrder = new Map(manifest.targets.map((t, i) => [t.id, i]));
   const platformOrder = new Map(manifest.platforms.map((p, i) => [p.id, i]));
   const existing = existsSync(snapshotPath) ? JSON.parse(readFileSync(snapshotPath, 'utf8')) : null;
@@ -670,15 +748,22 @@ function runMerge(dir) {
     if (!targetOrder.has(obj.target.id)) continue;
     if (!obj.environment?.platformId || !Number.isFinite(obj.environment.nodeMajor)) continue;
     valid++;
+    obj = normalizeTempPaths(obj);
     const key = `${obj.target.id}|${obj.environment.platformId}|node${obj.environment.nodeMajor}`;
     const prev = byKey.get(key);
     if (!prev || String(obj.observedAt) > String(prev.observedAt)) byKey.set(key, obj);
   }
   if (!byKey.size) throw new Error(`No valid platform-compat observation files found under ${resolved}`);
 
+  for (const [key, obs] of byKey) {
+    byKey.set(key, ensureObservationDetails(obs, targetById.get(obs.target.id)));
+  }
+  const artifacts = await resolveArtifacts(manifest, existing);
+
   const receipts = [...byKey.values()].map((obs) => {
-    const base = makeReceipt(obs, null);
-    return makeReceipt(obs, existingBySubject.get(base.subject) || null);
+    const artifact = artifacts[obs.target.id] || null;
+    const base = makeReceipt(obs, null, artifact);
+    return makeReceipt(obs, existingBySubject.get(base.subject) || null, artifact);
   }).sort((a, b) => {
     const ta = targetOrder.get(a.target.id) ?? 999;
     const tb = targetOrder.get(b.target.id) ?? 999;
@@ -700,6 +785,9 @@ function runMerge(dir) {
       cli: 'Run the package bin from the installed package with recorded arguments and a timeout',
       mcp: 'Spawn the installed bin locally and perform MCP stdio initialize + notifications/initialized + tools/list with a timeout',
       noCredentials: true,
+      expiryDays: EXPIRY_DAYS,
+      requiredRetests: REQUIRED_RETESTS,
+      artifactIntegrity: 'Tarball URL, SHA-512 integrity, and sha1 shasum are recorded from the npm registry for each exact target version.',
       notTested: [
         'Real browser/device/network tool execution',
         'Install scripts',
@@ -707,6 +795,7 @@ function runMerge(dir) {
         'Other OS images, architectures, or Node majors',
       ],
     },
+    artifacts,
     verifier: existing?.verifier || null,
     publishedAt: existing?.publishedAt || null,
     summary: summaryFromReceipts(receipts),
@@ -790,6 +879,8 @@ function buildReceiptResult(receipt) {
     schema: 'factorium-platform-compat-result/v1',
     checkedAt: obs.observedAt,
     target: obs.target,
+    artifact: receipt.artifact,
+    validityDays: receipt.validityDays,
     environment: obs.environment,
     checks: receipt.checks,
     installation: obs.installation,
@@ -810,7 +901,7 @@ function buildReceiptSummary(receipt) {
     c.engineSatisfied === false ? 'declared engine range not satisfied' : null,
     c.cli?.attempted ? `CLI ${c.cli.ok ? 'OK' : c.cli.timedOut ? 'timed out' : `failed (exit ${c.cli.exitCode})`}` : null,
     c.mcp?.attempted
-      ? `MCP handshake ${c.mcp.ok ? `OK (${c.mcp.toolCount} tools)` : c.mcp.timedOut ? 'timed out' : 'failed'}`
+      ? `MCP handshake ${c.mcp.ok ? `OK (${c.mcp.toolCount} tool${c.mcp.toolCount === 1 ? '' : 's'})` : c.mcp.timedOut ? 'timed out' : 'failed'}`
       : null,
     'Not a security certification.',
   ].filter(Boolean);
@@ -873,6 +964,9 @@ async function runPublish({ dryRun, limit }) {
       targetId: receipt.target.id,
       package: receipt.target.package,
       version: receipt.target.version,
+      artifactTarball: receipt.artifact?.tarball || null,
+      artifactIntegrity: receipt.artifact?.integrity || null,
+      artifactShasum: receipt.artifact?.shasum || null,
       platformId: receipt.environment.platformId,
       nodeMajor: receipt.environment.nodeMajor,
       nodeVersion: receipt.environment.nodeVersion,
@@ -910,6 +1004,7 @@ async function runPublish({ dryRun, limit }) {
         refreshedAt: att.refreshedAt || null,
         expiresAt: att.expiresAt || null,
       };
+      receipt.expiresAt = att.expiresAt || null;
       if (refreshedNow) refreshed++; else published++;
       log(`[publish] ${refreshedNow ? 'refreshed' : 'published'} ${subject} -> ${att.id} verify=${remoteValid}`);
       snapshot.summary = summaryFromReceipts(snapshot.receipts);
@@ -993,7 +1088,7 @@ async function main() {
     log(`[probe] ${target.id} ${observation.environment.platformId} node${observation.environment.nodeMajor} -> ${outPath}`);
     log(`[probe] summary: install=${observation.installation.ok} engineSatisfied=${observation.installation.engineSatisfied} cli=${observation.cli?.ok ?? 'n/a'} mcp=${observation.mcp?.ok ?? 'n/a'}`);
   } else if (opts.command === 'merge') {
-    runMerge(opts.dir);
+    await runMerge(opts.dir);
   } else if (opts.command === 'publish') {
     await runPublish({ dryRun: opts.dryRun, limit: opts.limit });
   } else if (opts.command === 'summary') {
