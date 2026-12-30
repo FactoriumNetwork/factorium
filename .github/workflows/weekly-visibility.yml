@@ -57,7 +57,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPORT_FILE: report.md
           CANDIDATES_FILE: candidates.json
-        run: node tools/github-scout.mjs --limit=10
+        run: node tools/github-scout.mjs --limit=10 --locales=pt-BR
 
       - name: Lead validation gate — inspect top candidates, SUPPORT/HOLD/REJECT
         env:

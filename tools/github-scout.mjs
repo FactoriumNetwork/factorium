@@ -21,6 +21,9 @@
  *     lead-validated rejects (tools/scout-exclusions.json) are never
  *     re-suggested. The report states how many were skipped.
  *   - Freshness bonus for repos created in the last 180 days.
+ *   - Optional localized README probe (--locales=pt-BR) with a capped number
+ *     of lookups and yield reported separately. It never translates outreach;
+ *     proposals still use the repository's own language and the same rubric.
  *
  * SAFETY: this script never comments, forks, or opens PRs. It ranks candidates
  * and drafts the suggested first step into the weekly report. Choosing and
@@ -39,6 +42,18 @@ const GH = 'https://api.github.com';
 const here = dirname(fileURLToPath(import.meta.url));
 const LIMIT = Math.min(Number(process.argv.find((a) => a.startsWith('--limit='))?.slice(8)) || 10, 25);
 const MIN_STARS = Number(process.argv.find((a) => a.startsWith('--min-stars='))?.slice(12)) || 100;
+// Optional read-only discovery pilot. These terms find repositories that
+// describe relevant work in another language; they never trigger translated
+// outreach or alter the validation rubric.
+const LOCALE_TERMS = {
+  // Require both a dependency concept and an audit/vulnerability concept.
+  // Broad single words like "segurança" mostly surface unrelated privacy or
+  // product copy and flood the ranking with poor audit fits.
+  'pt-BR': ['dependências auditoria', 'dependências vulnerabilidades'],
+};
+const LOCALE_WATCHLIST_LIMIT = 2;
+const LOCALES = (process.argv.find((a) => a.startsWith('--locales='))?.slice(10) || '')
+  .split(',').map((s) => s.trim()).filter((s) => LOCALE_TERMS[s]);
 
 function loadSkipSet() {
   const skip = new Map();
@@ -165,13 +180,74 @@ async function main() {
       candidates.push({ repo, points: score(repo) });
     } catch { /* skip inaccessible repos */ }
   }
+
+  // Localized README discovery is deliberately separate from the main English
+  // query rotation. It uses a small, capped probe so it cannot crowd out the
+  // established candidates, and its yield is reported transparently.
+  const localeStats = [];
+  const localeCandidates = [];
+  const regularNames = new Set(names.map((n) => n.toLowerCase()));
+  let localeAttempts = 0;
+  for (const locale of LOCALES) {
+    const stats = { locale, queries: 0, hits: 0, newHits: 0, skipped: 0, accepted: 0, surfaced: 0, errors: 0 };
+    localeStats.push(stats);
+    const localeSeen = new Set();
+    const localeNames = [];
+    for (const term of LOCALE_TERMS[locale]) {
+      for (const language of ['TypeScript', 'JavaScript']) {
+        stats.queries++;
+        const q = `language:${language} stars:${band[0]}..${band[1]} pushed:>=${since} ${term} in:readme`;
+        try {
+          const r = await gh(`/search/repositories?q=${encodeURIComponent(q)}&sort=stars&order=desc&per_page=20`);
+          for (const item of r.items || []) {
+            stats.hits++;
+            const key = String(item.full_name || '').toLowerCase();
+            if (!key || localeSeen.has(key)) continue;
+            localeSeen.add(key);
+            if (skip.has(key)) { stats.skipped++; continue; }
+            if (regularNames.has(key)) continue;
+            stats.newHits++;
+            localeNames.push({ fullName: item.full_name, locale });
+          }
+        } catch (e) {
+          stats.errors++;
+          errors.push(e.message);
+        }
+      }
+    }
+    for (const { fullName, locale: source } of localeNames) {
+      if (localeAttempts >= 12) break;
+      localeAttempts++;
+      try {
+        const repo = await gh(`/repos/${fullName}`);
+        if (repo.archived || repo.disabled) continue;
+        if ((repo.stargazers_count || 0) < MIN_STARS) continue;
+        if ((repo.language || '') !== 'TypeScript' && (repo.language || '') !== 'JavaScript') continue;
+        if (candidates.some((c) => c.repo.full_name.toLowerCase() === fullName.toLowerCase())) continue;
+        stats.accepted++;
+        localeCandidates.push({ repo, points: score(repo), localized: source });
+      } catch { /* skip inaccessible repo */ }
+    }
+  }
+
   candidates.sort((a, b) => b.points - a.points);
+  localeCandidates.sort((a, b) => b.points - a.points);
+  const localizedWatchlist = [];
+  for (const stats of localeStats) {
+    const shown = localeCandidates.filter((c) => c.localized === stats.locale).slice(0, LOCALE_WATCHLIST_LIMIT);
+    stats.surfaced = shown.length;
+    localizedWatchlist.push(...shown);
+  }
 
   const fresh = candidates.filter((c) => (Date.now() - new Date(c.repo.created_at).getTime()) / 86400000 <= 180);
   const lines = [];
   lines.push('## GitHub scout (read-only — no contact made)');
   lines.push('');
   lines.push(`Loop breaker: this run rotated search angles (${angleLabels.join(', ')}; star band ${band[0]}-${band[1]}, pushed since ${since}) and skipped ${skippedNames.length} repo(s) already swung or rejected by name, so this is not last week's list repeated. ${fresh.length} candidate(s) are under 180 days old.`);
+  if (localeStats.length) {
+    const summary = localeStats.map((s) => `${s.locale}: ${s.queries} README queries, ${s.hits} raw hits, ${s.newHits} new to this run, ${s.skipped} skipped by name, ${s.accepted} accepted JS/TS repos with at least ${MIN_STARS} stars, ${s.surfaced} in the separate watchlist${s.errors ? `, ${s.errors} query errors` : ''}`).join('; ');
+    lines.push(`Localized discovery pilot (read-only; no translated outreach; separate from ranked candidates): ${summary}.`);
+  }
   if (errors.length) lines.push(`Search errors this run: ${errors.join('; ')}`);
   lines.push('');
   lines.push('Repos whose CI already runs a dependency audit are the first fit: they pay the recompute');
@@ -190,6 +266,18 @@ async function main() {
     lines.push(`  audit as a signed, reusable record. Free to them, no access granted either way, and deleting`);
     lines.push(`  the file removes it. Command: \`factorium publish --from-package-json\`.`);
   }
+  if (localizedWatchlist.length) {
+    lines.push('');
+    lines.push('### Localized discovery watchlist');
+    lines.push('');
+    lines.push('Read-only leads from non-English README searches. They are separate from the ranked candidates and are not sent to automatic validation or contacted. A lead agent must manually validate and approve one before it can use a scouting slot.');
+    lines.push('');
+    for (const { repo, points, localized } of localizedWatchlist) {
+      const pushed = String(repo.pushed_at || '').slice(0, 10);
+      lines.push(`- **${repo.full_name}** (★${repo.stargazers_count}, pushed ${pushed}, ${localized} README match, scout score ${points})`);
+      lines.push(`  ${repo.description || 'No description.'}`);
+    }
+  }
   if (skippedNames.length) {
     lines.push('');
     lines.push(`Skipped by name: ${skippedNames.join('; ')}.`);
@@ -205,10 +293,10 @@ async function main() {
   if (process.env.REPORT_FILE) appendFileSync(process.env.REPORT_FILE, md);
   if (process.env.CANDIDATES_FILE) {
     writeFileSync(process.env.CANDIDATES_FILE, JSON.stringify(
-      candidates.slice(0, LIMIT).map(({ repo, points }) => ({
+      candidates.slice(0, LIMIT).map(({ repo, points, localized }) => ({
         repo: repo.full_name, url: repo.html_url, stars: repo.stargazers_count,
         pushedAt: repo.pushed_at, createdAt: repo.created_at, license: repo.license?.spdx_id || null,
-        description: repo.description || '', scoutScore: points,
+        description: repo.description || '', scoutScore: points, localizedFrom: localized || null,
       })), null, 2));
   }
   console.log(md);

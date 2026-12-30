@@ -744,3 +744,33 @@ pinned Factorium commit, and the one-file removal path.
     technical matches independently rejected the scheduled third-party CI trust
     and maintenance cost. Future proposals must address that cost directly and
     avoid claiming maintainer value where their existing gate is broader.
+
+- **Localized discovery pilot, 2026-12-30.** After an unsolicited Brazil sales
+  pitch (not answered or treated as demand), Colby raised the strategic question
+  of less-saturated non-English markets. Read-only GitHub search experiments
+  found: exact Portuguese phrases such as "auditoria de dependências" returned
+  zero; broad "segurança" / "dependências" README terms returned 13 / 7 active
+  TypeScript projects but mostly unrelated privacy, CRM, tax, or utility repos;
+  Hindi security/dependency searches returned zero, and major Indian open-source
+  projects overwhelmingly document CI in English. The weekly scout now accepts
+  `--locales=pt-BR` (enabled in the weekly workflow) and requires combined
+  Portuguese dependency+audit or dependency+vulnerability README terms. It
+  reports query/hit/accepted counts and surfaces at most two localized leads in
+  a separate read-only watchlist, not in ranked candidates, automatic validation,
+  or outreach. A lead must manually validate and approve a localized lead before
+  it consumes a swing. No translated pitch, machine-written issue, site
+  translation, payment, or contact was added.
+  - Live test: 4 queries (2 terms x TS/JS), 14 raw hits, 10 new, all 10 met
+    script language/star filters, 2 watchlist entries. Broad-term test earlier
+    returned 61 raw/50 new/12 accepted and crowded 9 of 10 ranking slots, which
+    is why localization was isolated behind a cap instead of added to global
+    ranking. Hindi stays out until it demonstrates nonzero qualified yield.
+  - Manual validation of top localized leads: `corvo-nfse` REJECT (no lockfile,
+    zero root production deps, no CI audit, AGPL); `zapflow` HOLD (lockfile and
+    13 deps but no CI audit/SBOM/review); `lgpd-skills` HOLD (zero root
+    production deps and no CI audit). All three added to scout exclusions; none
+    filed or contacted.
+  - Strategic finding aligned with maintainer feedback: less foreign-language
+    activity is real, but it also means fewer repositories already doing CI
+    audit/provenance work. Localization expands discovery modestly; it does not
+    solve the need for a less intrusive, clearly useful agent-facing offer.

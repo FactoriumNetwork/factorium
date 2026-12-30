@@ -17,6 +17,9 @@
     { "repo": "imaimai17468/digital-agency-icons", "reason": "HOLD 2026-12-28: root direct production deps 0; no meaningful root audit" },
     { "repo": "JFroson0610/openclaw-easy-deploy", "reason": "HOLD 2026-12-28: root direct production deps 0; no meaningful root audit" },
     { "repo": "Priyanshu-1622/skiff", "reason": "HOLD 2026-12-28: root direct production deps 0, AGPL-3.0, stale 61d" },
-    { "repo": "sveltejs/svelte-hmr", "reason": "REJECT 2026-12-28: stale 228d and root direct production deps 0" }
+    { "repo": "sveltejs/svelte-hmr", "reason": "REJECT 2026-12-28: stale 228d and root direct production deps 0" },
+    { "repo": "corvo-technology/corvo-nfse", "reason": "REJECT 2026-12-29 pt-BR pilot: no lockfile, zero root production deps, no CI audit, AGPL-3.0" },
+    { "repo": "matheusmongarde/zapflow", "reason": "HOLD 2026-12-29 pt-BR pilot: lockfile and 13 direct deps, but no CI audit/SBOM/dependency review step" },
+    { "repo": "goul4rt/lgpd-skills", "reason": "HOLD 2026-12-29 pt-BR pilot: zero root direct production deps and no CI audit/SBOM/dependency review step" }
   ]
 }
