@@ -1,0 +1,65 @@
+name: Platform compatibility probe
+
+# Manual, bounded experiment. Probes a few exact npm packages on disposable
+# GitHub-hosted Linux and Windows runners. Package code runs only here, with
+# no repository secrets, a read-only token, a minimal environment, and a
+# timeout. Artifacts are collected locally for review before anything is
+# signed or published to Factorium.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - id: plan
+        name: Build probe matrix from manifest
+        run: |
+          set -euo pipefail
+          MATRIX="$(node tools/platform-compat.mjs matrix)"
+          echo "matrix=${MATRIX}" >> "$GITHUB_OUTPUT"
+          echo "${MATRIX}"
+
+  probe:
+    needs: plan
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Probe exact package version
+        env:
+          # Standard runner metadata only; no secrets or repository tokens.
+          CI: "true"
+        run: |
+          node tools/platform-compat.mjs probe --target "${{ matrix.target }}" --out platform-compat-result.json
+      - name: Upload observation JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: pc-${{ matrix.target }}-${{ matrix.platform }}-node${{ matrix.node }}
+          path: platform-compat-result.json
+          if-no-files-found: error
+          retention-days: 14

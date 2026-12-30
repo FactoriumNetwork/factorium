@@ -6,4 +6,5 @@ data/
 .firecrawl/
 verifiers/.npm-audit/
 verifiers/.mcp-check/
+verifiers/.platform-compat/
 verifiers/.seed-signals/

@@ -1,0 +1,33 @@
+{
+  "schema": "factorium-platform-compat-targets/v1",
+  "updatedAt": "2026-12-30",
+  "platforms": [
+    { "id": "linux-x64", "runner": "ubuntu-latest" },
+    { "id": "windows-x64", "runner": "windows-latest" }
+  ],
+  "nodeVersions": ["22", "24"],
+  "targets": [
+    {
+      "id": "playwright-mcp",
+      "package": "@playwright/mcp",
+      "version": "0.0.88",
+      "binName": "playwright-mcp",
+      "cli": { "args": ["--help"], "timeoutMs": 20000 },
+      "mcp": { "args": [], "timeoutMs": 30000 }
+    },
+    {
+      "id": "server-filesystem",
+      "package": "@modelcontextprotocol/server-filesystem",
+      "version": "2.6.0",
+      "binName": "mcp-server-filesystem",
+      "mcp": { "args": ["{ALLOWED_DIR}"], "timeoutMs": 30000 }
+    },
+    {
+      "id": "server-sequential-thinking",
+      "package": "@modelcontextprotocol/server-sequential-thinking",
+      "version": "2.2.2",
+      "binName": "mcp-server-sequential-thinking",
+      "mcp": { "args": [], "timeoutMs": 30000 }
+    }
+  ]
+}
