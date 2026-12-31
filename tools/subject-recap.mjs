@@ -134,7 +134,10 @@ async function main() {
   }
   expiringSoon.sort((a, b) => a.expiresAt.localeCompare(b.expiresAt));
 
-  const gaps = (catalog.taxonomy || []).filter((c) => c.subjectCount === 0).map((c) => `${c.code} ${c.name}`);
+  const parentCodes = new Set((catalog.taxonomy || []).map((c) => c.parent).filter(Boolean));
+  const gaps = (catalog.taxonomy || [])
+    .filter((c) => !parentCodes.has(c.code) && c.subjectCount === 0)
+    .map((c) => `${c.code} ${c.name}`);
   const unclassified = subjects.filter((s) => s.classCode === '900');
 
   // Live spot checks for the first catalog subject.
@@ -243,7 +246,7 @@ async function main() {
   lines.push('|---|---|---:|---:|---:|---:|');
   lines.push(...classRows);
   lines.push('');
-  lines.push(`Classes with zero non-demo subjects: ${gaps.length ? gaps.join(', ') : 'none'}. 020 Demonstration records includes the only fact-check and deepfake-detection examples currently published.`);
+  lines.push(`Leaf classes with zero active subjects: ${gaps.length ? gaps.join(', ') : 'none'}. 020 Demonstration records includes the only fact-check and deepfake-detection examples currently published.`);
   lines.push('');
   lines.push(`### New subjects in the last ${LOOKBACK_DAYS} days`);
   lines.push('');

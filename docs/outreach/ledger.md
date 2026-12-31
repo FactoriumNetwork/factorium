@@ -874,3 +874,62 @@ pinned Factorium commit, and the one-file removal path.
     inspect query/demand signals first. Otherwise refresh or add targets
     manually only after expiry (2027-01-29) or when a concrete package/version
     question appears.
+
+- **Validation Subject Catalog and subject subagent, 2026-12-30 to 2026-12-31.**
+  Added the public address-book layer on top of the existing signed
+  attestation system. No new attestation type, no new verifier, no spending,
+  no owner outreach, and no repository contact were involved.
+  - Implementation commit `b8dfbb8` pushed to `main` and deployed to
+    `https://factorium.network`. Added `src/dashboard/subject-catalog.ts`
+    (live catalog builder, taxonomy, index page, per-subject page, JSON
+    helpers), routes `/subjects`, `/subjects.json`, `/subjects/index.json`,
+    `/subjects/:slug`, `/subjects/:slug.json` in `src/api/rest.ts`, matching
+    subject links on `/mcp-check/npm/<slug>` pages, homepage/footer links,
+    sitemap entries, subject URLs in `tools/indexnow.mjs`, updates to
+    `public/llms.txt` and `public/llms-full.txt`, `README.md`,
+    `docs/outreach/subject-catalog.md`, the subagent definition
+    `.opencode/agents/subject-catalog.md`, and the Monday recap section
+    `tools/subject-recap.mjs` invoked from
+    `.github/workflows/weekly-visibility.yml`.
+  - Scope: active public attestations only (active verifiers, undisputed,
+    unexpired), one active record per verifier and subject, point-in-time
+    records and null-expiry caveats stated on the pages. The catalog includes
+    Factorium-published and reference verifier records, including free
+    zero-stake price-0 records; presence is stated as not an endorsement,
+    certification, safety claim, independent validation, or guarantee of
+    currency. Validation criteria are unchanged.
+  - Subagent review (read-only, `subject-catalog` subagent) confirmed the
+    live evidence base at design time: 141 active attestations, 134 unique
+    subjects, 8 active verifiers, 0 unmet-demand entries. Its fixes were
+    applied before commit: demo detection moved first in classification;
+    class 140 Remote MCP endpoint readiness added for future endpoint-only
+    subjects; class 111 label narrowed and mixed records shown together;
+    scope/disclaimer wording clarified for null expiry, per-verifier
+    replacement, and platform/reference verifiers; Monday recap focused on
+    new subjects, new/refreshed records, leaf-class gaps, expiry warnings,
+    and verifier spread. Platform compatibility subjects remain separate
+    canonical pages and cross-link with their package subjects.
+  - Live verification after deploy: `/subjects` and `/subjects.json` return
+    200; catalog summary reports 134 active subjects, 141 active attestations,
+    8 active verifiers, 19 taxonomy classes, 6 populated classes, 0
+    unclassified. Class totals: 111 MCP package subjects 100 subjects / 107
+    records, 112 general npm packages 13 / 13, 120 package platform
+    compatibility 12 / 12, 010 visibility snapshots 4 / 4, 130 source
+    repositories 2 / 2, 020 demonstration records 3 / 3. `/subjects/index.json`
+    returns 134 entries with unique slugs. First subject page, JSON, and
+    attestation signature spot checks pass (`signatureValid: true`).
+    `/subjects/npm-firecrawl-mcp-3-47-0` shows 2 active records (code-audit
+    and custom). Platform compatibility subject pages link to and from their
+    package subjects. `/mcp-check/npm/firecrawl-mcp` links to its subject page.
+    Homepage, `llms.txt`, and `llms-full.txt` link to the catalog. Sitemap has
+    251 URLs including 134 subject pages. Unknown subject HTML and JSON return
+    404. `tools/subject-recap.mjs` ran against live data and all catalog
+    health checks passed. Live `/stats` remains 144 total attestations (141
+    active), 14 verifiers (8 active), 5 transactions, 65 sats lifetime volume,
+    trial pool 25/25 exhausted, reserve 0. No outside validation, maintainer
+    adoption, or real money resulted from this platform-published catalog.
+  - Discovery submission: `node tools/indexnow.mjs` submitted the standard set
+    including `/subjects`, `/subjects.json`, `/subjects/index.json`, and all 134
+    subject pages (HTTP 200 OK). The Monday recap gap line was corrected to list
+    only leaf classes with zero active subjects, so parent classes do not appear
+    as coverage gaps.
