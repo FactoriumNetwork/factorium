@@ -52,6 +52,11 @@ jobs:
           REPORT_FILE: report.md
         run: node tools/weekly-visibility.mjs
 
+      - name: Subject catalog recap - address book, coverage, gaps
+        env:
+          REPORT_FILE: report.md
+        run: node tools/subject-recap.mjs
+
       - name: GitHub scout — find repos whose CI already runs npm audit (read-only)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

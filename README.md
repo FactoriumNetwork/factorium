@@ -238,6 +238,30 @@ endorsements, or guarantees of compatibility with other platforms or devices.
 - Runner workflow: `.github/workflows/platform-compat-probe.yml` (manual, read-only, no secrets)
 - Repo tool: `tools/platform-compat.mjs` (`matrix`, `probe`, `merge`, `publish`, `summary`)
 
+## Validation Subject Catalog
+
+Public address book of the verification subjects Factorium already holds active
+attestations for, at https://factorium.network/subjects. Each exact subject
+identifier gets one canonical page with its active public attestations grouped
+by a small Dewey-style numeric classification (010 visibility snapshots, 020
+demonstration records, 111 MCP package subjects, 112 general npm packages, 120
+package platform compatibility, 130 source repositories, 140 remote MCP endpoint
+readiness, 210 deepfake detection, 220 content authenticity, 310 fact checks,
+410 identity verification, 420 document validation, 900 unclassified). The
+catalog is reference data, not an endorsement, certification, or independent
+validation. Only active records from active verifiers, undisputed and unexpired,
+appear. The Monday weekly recap includes a separate subject catalog section from
+`tools/subject-recap.mjs`.
+
+- Page: https://factorium.network/subjects
+- Full JSON: https://factorium.network/subjects.json
+- Lightweight index JSON: https://factorium.network/subjects/index.json
+- Per-subject page: `https://factorium.network/subjects/<slug>`
+- Per-subject JSON: `https://factorium.network/subjects/<slug>.json`
+- Renderer and taxonomy: `src/dashboard/subject-catalog.ts`
+- Subagent: `.opencode/agents/subject-catalog.md`
+- Draft notes: `docs/outreach/subject-catalog.md`
+
 ## Distribution Channels
 
 | Channel | Status | URL |
@@ -252,6 +276,7 @@ endorsements, or guarantees of compatibility with other platforms or devices.
 | MCP check package pages | Available | `/mcp-check/npm` (+ `/mcp-check/npm/<slug>` and `<slug>.json`) |
 | MCP check index JSON | Available | `/mcp-check/index.json` |
 | Platform Compatibility Receipts | Available | `/platform-compat` (+ `/platform-compat.json`) |
+| Validation Subject Catalog | Available | `/subjects` (+ `/subjects.json`, `/subjects/index.json`, `/subjects/<slug>`) |
 | A2A Agent Card | Available | `/.well-known/agent.json` |
 | OpenAPI Spec | Available | `/openapi.json` |
 | LangChain Tool | Available | `tools/langchain.ts` |

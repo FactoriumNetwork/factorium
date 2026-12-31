@@ -19,6 +19,9 @@ MCP Supply Chain Check package pages: https://factorium.network/mcp-check/npm
 MCP Supply Chain Check index JSON: https://factorium.network/mcp-check/index.json
 Platform Compatibility Receipts: https://factorium.network/platform-compat
 Platform Compatibility Receipts JSON: https://factorium.network/platform-compat.json
+Validation Subject Catalog: https://factorium.network/subjects
+Validation Subject Catalog JSON: https://factorium.network/subjects.json
+Validation Subject Catalog index JSON: https://factorium.network/subjects/index.json
 Source: https://github.com/FactoriumNetwork/factorium
 Install (TypeScript client): npm install github:FactoriumNetwork/factorium (npm registry copy factorium-protocol is stale at 1.0.7)
 MCP Registry: io.github.FactoriumNetwork/factorium
@@ -101,6 +104,27 @@ MCP package pages at /mcp-check/npm/<slug> also list these receipts when they
 exist. Receipts are factual observations, not security audits, certifications,
 endorsements, or guarantees of universal compatibility; do not infer safety or
 untested-platform support from them.
+
+## Validation Subject Catalog (public reference data)
+
+One canonical page per exact verification subject identifier, with the active
+public signed attestations for that subject grouped into a small Dewey-style
+numeric classification. Use it as the address book for what Factorium already
+has and what is missing before running or posting new verification.
+Page: https://factorium.network/subjects
+Full JSON: https://factorium.network/subjects.json
+Index JSON (all subjects, classes, page/JSON URLs): https://factorium.network/subjects/index.json
+Per-subject page: https://factorium.network/subjects/<slug> (for example https://factorium.network/subjects/npm-firecrawl-mcp-3-47-0)
+Per-subject JSON: https://factorium.network/subjects/<slug>.json
+The index JSON maps exact subject strings to slugs. Platform compatibility
+subjects use platform-compat-<receipt-id> slugs.
+The catalog includes only active public records: active verifiers, undisputed
+attestations, and unexpired records. There is at most one active record per
+verifier and subject. A null expiry means the publisher set no expiry, not that
+the result is current. The catalog includes Factorium-published and reference
+verifier records (including free zero-stake price-0 records); presence is not an
+endorsement, certification, safety claim, independent validation, or guarantee
+that a result is current.
 
 ## Economics & trust
 

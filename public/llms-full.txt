@@ -17,6 +17,9 @@ MCP Supply Chain Check package pages: https://factorium.network/mcp-check/npm
 MCP Supply Chain Check index JSON: https://factorium.network/mcp-check/index.json
 Platform Compatibility Receipts: https://factorium.network/platform-compat
 Platform Compatibility Receipts JSON: https://factorium.network/platform-compat.json
+Validation Subject Catalog: https://factorium.network/subjects
+Validation Subject Catalog JSON: https://factorium.network/subjects.json
+Validation Subject Catalog index JSON: https://factorium.network/subjects/index.json
 
 ## Authentication
 
@@ -138,6 +141,38 @@ certification, endorsement, or guarantee of compatibility with any other
 platform, device, or runtime. Factorium operates the probe and publishes these
 as platform-published reference data, not an independent third-party audit.
 Matching `/mcp-check/npm/{slug}` package pages list these receipts when present.
+
+## Validation Subject Catalog
+
+  GET /subjects                 public HTML address book: one canonical entry per
+                                exact verification subject, grouped by a small
+                                Dewey-style numeric classification
+  GET /subjects.json            full catalog JSON: taxonomy, scope, summary, and
+                                every subject with its active attestation records
+  GET /subjects/index.json      lightweight index: class counts and every subject
+                                with slug, page URL, JSON URL, counts, and links
+  GET /subjects/{slug}          per-subject HTML page with active records,
+                                verifier names, links to attestation JSON and
+                                signature verification, and related entries
+  GET /subjects/{slug}.json     per-subject JSON: class, subject metadata, and
+                                the active attestation list
+
+The catalog includes only active public records: active verifiers, undisputed
+attestations, and unexpired records. There is at most one active record per
+verifier and subject; republishing by the same verifier replaces that record in
+place. A null expiresAt means the publisher set no expiry, not that the result
+stays current; snapshot-dated records describe one point in time. Slugs are
+derived from the exact subject identifier, except platform compatibility
+subjects use `platform-compat-{receipt-id}`; use `/subjects/index.json` to map
+exact subject strings to slugs. Classes include 010 visibility snapshots, 020
+demonstration records, 111 MCP package subjects, 112 general npm packages, 120
+package platform compatibility, 130 source repositories, 140 remote MCP endpoint
+readiness, 210 deepfake detection, 220 content authenticity, 310 fact checks,
+410 identity verification, 420 document validation, and 900 unclassified.
+The catalog includes Factorium-published and reference verifier records,
+including free zero-stake price-0 records. Presence in the catalog is not an
+endorsement, certification, safety claim, independent validation, or guarantee
+that a result is current.
 
 ## Economics
 

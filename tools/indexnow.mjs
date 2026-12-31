@@ -36,6 +36,16 @@ try {
   console.error(`Could not load ${snapshotPath} to enumerate package check pages: ${err.message}`);
 }
 
+let subjectPageUrls = [];
+try {
+  const res = await fetch(`${BASE}/subjects/index.json`, { headers: { 'User-Agent': 'Factorium-IndexNow/1.0' } });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const index = await res.json();
+  subjectPageUrls = (index.subjects || []).map((s) => s.page).filter((u) => typeof u === 'string');
+} catch (err) {
+  console.error(`Could not load ${BASE}/subjects/index.json to enumerate subject pages: ${err.message}`);
+}
+
 const defaultUrls = [
   `${BASE}/`,
   `${BASE}/llms.txt`,
@@ -49,6 +59,10 @@ const defaultUrls = [
   ...snapshotPackageUrls,
   `${BASE}/platform-compat`,
   `${BASE}/platform-compat.json`,
+  `${BASE}/subjects`,
+  `${BASE}/subjects.json`,
+  `${BASE}/subjects/index.json`,
+  ...subjectPageUrls,
   `${BASE}/dashboard`,
 ];
 const urlList = process.argv.slice(2).length ? process.argv.slice(2) : defaultUrls;

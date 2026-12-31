@@ -4,6 +4,7 @@ import {
   renderPlatformCompatPackageSection,
   type PlatformCompatReceipt,
 } from './platform-compat.js';
+import { npmSubjectSlug, catalogSubjectPath } from './subject-catalog.js';
 
 /**
  * MCP Supply Chain Check: public page, JSON loader, and SVG badge.
@@ -790,6 +791,7 @@ export function renderMcpCheckPackagePage(
   const jsonPath = mcpCheckPackageJsonPath(pkg);
   const pageUrl = `https://factorium.network${pagePath}`;
   const jsonUrl = `https://factorium.network${jsonPath}`;
+  const catalogPath = catalogSubjectPath(npmSubjectSlug(pkg.name, pkg.version));
   const badgeUrl = `https://factorium.network${badgePath(pkg.name)}`;
   const published = pkg.publishedAt ? pkg.publishedAt.slice(0, 10) : 'n/a';
   const summarySentence = packageSummarySentence(pkg);
@@ -1019,6 +1021,7 @@ ${jsonLdScript(faqJsonLd)}
     <div class="actions">
       <a class="btn-secondary" href="${esc(correction)}" target="_blank" rel="noopener">Open a correction or claim issue</a>
       <a class="btn-secondary" href="${esc(jsonPath)}">Per-package JSON</a>
+      <a class="btn-secondary" href="${esc(catalogPath)}">Subject catalog record</a>
       <a class="btn-secondary" href="/mcp-check.json">Full snapshot JSON</a>
       <a class="btn-secondary" href="/mcp-check/npm">All package pages</a>
     </div>

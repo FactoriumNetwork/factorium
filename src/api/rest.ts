@@ -45,6 +45,11 @@ import {
 import {
   loadPlatformCompatSnapshot, renderPlatformCompatPage, findPlatformCompatReceipts,
 } from '../dashboard/platform-compat.js';
+import {
+  loadSubjectCatalog, findCatalogSubject, renderSubjectCatalogIndex,
+  renderSubjectCatalogSubject, renderSubjectCatalogNotFound,
+  buildSubjectCatalogEntryJson, buildSubjectCatalogIndexJson, catalogSubjectPath,
+} from '../dashboard/subject-catalog.js';
 import { getOrCreateMCPServer, createMCPHttpTransport, createAndConnectMCPTransport } from '../mcp/server.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
@@ -531,6 +536,80 @@ export function createAPI(): express.Express {
     res.json(snapshot);
   });
 
+  app.get('/subjects', async (_req, res) => {
+    try {
+      const catalog = await loadSubjectCatalog();
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=60');
+      res.send(renderSubjectCatalogIndex(catalog));
+    } catch (err) {
+      res.status(503).type('text/plain').send('Subject catalog is temporarily unavailable.');
+      console.error('[subjects] index failed:', err);
+    }
+  });
+
+  app.get('/subjects.json', async (_req, res) => {
+    try {
+      const catalog = await loadSubjectCatalog();
+      res.setHeader('Cache-Control', 'public, max-age=60');
+      res.json(catalog);
+    } catch (err) {
+      res.status(503).json({ error: 'Subject catalog is temporarily unavailable.' });
+      console.error('[subjects] full JSON failed:', err);
+    }
+  });
+
+  app.get('/subjects/index.json', async (_req, res) => {
+    try {
+      const catalog = await loadSubjectCatalog();
+      res.setHeader('Cache-Control', 'public, max-age=60');
+      res.json(buildSubjectCatalogIndexJson(catalog));
+    } catch (err) {
+      res.status(503).json({ error: 'Subject catalog is temporarily unavailable.' });
+      console.error('[subjects] index JSON failed:', err);
+    }
+  });
+
+  // Per-subject JSON must be registered before the HTML /:slug route.
+  app.get('/subjects/:slug.json', async (req, res) => {
+    try {
+      const catalog = await loadSubjectCatalog();
+      const slug = String(req.params.slug || '').toLowerCase();
+      const subject = findCatalogSubject(catalog, slug);
+      if (!subject) {
+        res.status(404).json({
+          error: 'Subject not found in the active catalog.',
+          slug,
+          index: 'https://factorium.network/subjects/index.json',
+        });
+        return;
+      }
+      res.setHeader('Cache-Control', 'public, max-age=60');
+      res.json(buildSubjectCatalogEntryJson(catalog, subject));
+    } catch (err) {
+      res.status(503).json({ error: 'Subject catalog is temporarily unavailable.' });
+      console.error('[subjects] entry JSON failed:', err);
+    }
+  });
+
+  app.get('/subjects/:slug', async (req, res) => {
+    try {
+      const catalog = await loadSubjectCatalog();
+      const slug = String(req.params.slug || '').toLowerCase();
+      const subject = findCatalogSubject(catalog, slug);
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=60');
+      if (!subject) {
+        res.status(404).send(renderSubjectCatalogNotFound(slug));
+        return;
+      }
+      res.send(renderSubjectCatalogSubject(catalog, subject));
+    } catch (err) {
+      res.status(503).type('text/plain').send('Subject catalog is temporarily unavailable.');
+      console.error('[subjects] subject page failed:', err);
+    }
+  });
+
   app.get('/mcp-check/badge.svg', (req, res) => {
     const snapshot = loadMcpCheckSnapshot();
     const pkg = typeof req.query.package === 'string' ? req.query.package : undefined;
@@ -638,7 +717,7 @@ export function createAPI(): express.Express {
     );
   });
 
-  app.get('/sitemap.xml', (_req, res) => {
+  app.get('/sitemap.xml', async (_req, res) => {
     const snapshot = loadMcpCheckSnapshot();
     const compat = loadPlatformCompatSnapshot();
     const snapshotPages = snapshot
@@ -648,6 +727,19 @@ export function createAPI(): express.Express {
         lastmod: snapshot.snapshotDate,
       }))
       : [];
+    let catalogPages: Array<{ loc: string; priority: string; lastmod?: string }> = [];
+    let catalogLastmod: string | undefined;
+    try {
+      const catalog = await loadSubjectCatalog();
+      catalogLastmod = catalog.generatedAt.slice(0, 10);
+      catalogPages = catalog.subjects.map((s) => ({
+        loc: `https://factorium.network${catalogSubjectPath(s.slug)}`,
+        priority: '0.6',
+        lastmod: s.latestAt.slice(0, 10),
+      }));
+    } catch (err) {
+      console.error('[sitemap] subject catalog unavailable:', err);
+    }
     const urls: Array<{ loc: string; priority: string; lastmod?: string }> = [
       { loc: 'https://factorium.network', priority: '1.0' },
       { loc: 'https://factorium.network/dashboard', priority: '0.8' },
@@ -659,6 +751,10 @@ export function createAPI(): express.Express {
       ...snapshotPages,
       { loc: 'https://factorium.network/platform-compat', priority: '0.9', lastmod: compat?.probeDate || undefined },
       { loc: 'https://factorium.network/platform-compat.json', priority: '0.7', lastmod: compat?.probeDate || undefined },
+      { loc: 'https://factorium.network/subjects', priority: '0.9', lastmod: catalogLastmod },
+      { loc: 'https://factorium.network/subjects.json', priority: '0.7', lastmod: catalogLastmod },
+      { loc: 'https://factorium.network/subjects/index.json', priority: '0.7', lastmod: catalogLastmod },
+      ...catalogPages,
       { loc: 'https://factorium.network/terms', priority: '0.3' },
       { loc: 'https://factorium.network/privacy', priority: '0.3' },
       { loc: 'https://factorium.network/llms.txt', priority: '0.9' },
