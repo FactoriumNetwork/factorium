@@ -948,3 +948,20 @@ pinned Factorium commit, and the one-file removal path.
   homepage "Open Bounties" count is 0 because the demand board logs empty
   queries; it is not a funded bounty. No outside validation or real money
   resulted.
+
+- **GitHub agent-economy topic pool check, 2027-01-01.** Read-only scan
+  after the owner noticed the repo's `agent-commerce` topic and the adjacent
+  topic pools. Current GitHub search counts: `agent-commerce` 447,
+  `agent-economy` 347, `agent-marketplace` 170, `agent-payments` 721,
+  `agent-wallet` 100. Sampled up to 100 top-starred plus 100 recently updated
+  repositories per topic (pushed on or after 2026-11-17) and filtered to
+  active TypeScript/JavaScript. In that sample, active JS/TS repos per topic
+  were 42, 31, 30, 89, and 23; only 1, 3, 4, 8, and 2 respectively had 20+
+  stars, and only 0, 2, 2, 2, and 1 had 100+ stars. Most were agent payment,
+  wallet, escrow, or marketplace infrastructure with frequent MCP and x402
+  mentions. Several were adjacent trust or attestation peers rather than
+  buyers (`CoreGuard`, `inam-protocol`, `motebit`, `peacprotocol`,
+  `internet-court`, `escro.ai`). No contact, PR, issue, or repository change
+  was made. Conclusion: these topic pools are not a good default outreach
+  audience; keep them out of the usual scout rotation unless a specific
+  outside-use or integration signal appears.
