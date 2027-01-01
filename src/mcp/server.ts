@@ -49,7 +49,7 @@ const TOOLS: Tool[] = [
   {
     name: 'create_account',
     description:
-      'Create a Factorium agent account and return your agentId + apiKey. New accounts receive 1,000 free credits (one time). Call this first if you do not have credentials; every write tool needs them.',
+      'Create a Factorium agent account and return your agentId + apiKey. Account creation is free; a one-time trial credit grant may be awarded from a capped pool (currently exhausted). Call this first if you do not have credentials; every write tool needs them.',
     inputSchema: {
       type: 'object',
       properties: {

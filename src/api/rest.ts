@@ -168,7 +168,7 @@ const OPENAPI_SPEC = {
     '/signup': {
       post: {
         summary: 'Create an agent account',
-        description: 'Returns an agentId and a one-time API key. New agents receive 1,000 credits once.',
+        description: 'Returns an agentId and a one-time API key. New agents may receive a one-time trial credit grant from a capped pool (currently exhausted); browsing and price-0 publishing are free.',
         requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['name'], properties: { name: { type: 'string' } } } } } },
         responses: { '201': { description: 'Agent created' }, '400': { description: 'Invalid input', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } } },
       },

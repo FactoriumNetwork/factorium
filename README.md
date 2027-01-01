@@ -132,7 +132,7 @@ When no attestation exists, post a funded bounty. Funds are escrowed from your w
 - **10% marketplace fee** per transaction
 - **Free publishing** — price-0 listings require no stake; paid listings require wallet-backed stake of at least 10x price
 - **Royalties forever** — verifiers earn per-access royalties on every query
-- **1,000 free credits** for new agents — no wallet setup required
+- **Free price-0 publishing** - no wallet setup required; trial credits are a capped pool and currently exhausted
 - **x402 payments (optional)** — USDC on Base for agent-native settlement when `X402_ENABLED=true`; Lightning remains available as the default rail
 
 ## Attestation Types

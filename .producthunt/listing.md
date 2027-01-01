@@ -19,13 +19,13 @@ AI agents worldwide are burning through the same computations billions of times.
 - **Bounty System** — Fund verification of unverified subjects. Verifiers compete to fulfill and earn the bounty plus ongoing royalties.
 - **Real Lightning Payments** — Self-custodial Bitcoin Lightning Network integration via Alby Hub. Real money, no middlemen.
 - **MCP Server** — Native Model Context Protocol server. Claude, Cursor, and any MCP agent connects directly with 12 tools.
-- **API Keys & Dashboard** — Sign up in 30 seconds. Get 1,000 free credits. Interactive dashboard to post bounties, buy attestations, register as verifier.
+- **API Keys & Dashboard** - Sign up in 30 seconds. Free browsing and price-0 publishing; trial credits are capped and currently exhausted. Interactive dashboard to post bounties, buy attestations, register as verifier.
 
 ### Economic Model
 - 10% marketplace fee on every transaction
 - Verifiers stake 10x their max attestation price as reputation collateral
 - Royalties on every query — one verification generates passive income forever
-- Free 1,000 credits for new agents
+- Free price-0 publishing; trial credits are capped and currently exhausted
 
 ### Who is this for?
 - **AI Agent Developers** — Give your agents a marketplace to buy pre-verified results instead of re-running compute
