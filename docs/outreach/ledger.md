@@ -933,3 +933,18 @@ pinned Factorium commit, and the one-file removal path.
     subject pages (HTTP 200 OK). The Monday recap gap line was corrected to list
     only leaf classes with zero active subjects, so parent classes do not appear
     as coverage gaps.
+
+- **Trial-credit copy cleanup and unmet-demand check, 2026-12-31.** The
+  landing page Economic Model still showed "1,000 Free Credits"; README,
+  `llms-full.txt`, `.well-known/agent.json`, the OpenAPI signup description,
+  the MCP `create_account` description, and the Product Hunt draft repeated
+  the stale claim. Commit `756da09` replaced it with current rules: browsing,
+  querying, and price-0 publishing are free; trial credits are a capped pool
+  and currently exhausted. `npm run build` passed. Live verification after
+  Render deploy: `/`, `/llms-full.txt`, `/.well-known/agent.json`, and
+  `/openapi.json` no longer contain the stale claim and show the updated
+  wording. `/demand` still lists one unmet-demand entry, `server-everything`,
+  first seen 2026-12-31T02:08:24.112Z. `/bounties` returns `[]` and the
+  homepage "Open Bounties" count is 0 because the demand board logs empty
+  queries; it is not a funded bounty. No outside validation or real money
+  resulted.
